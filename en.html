@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-lang="en" data-docs-version="2.0.2">
+<html lang="en" data-lang="en" data-docs-version="stable">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,7 +20,7 @@
         </select>
         <span class="version-bar-label">Version</span>
         <select id="docs-version" aria-label="Select EzLib docs version">
-            <option value="2.0.2" selected>2.0.2</option>
+            <option value="stable" selected>stable</option>
             <option value="2.0.1">2.0.1</option>
             <option value="2.0.0">2.0.0</option>
         </select>
@@ -34,7 +34,7 @@
             </button>
             <div class="header-title">
                 <span class="page-icon" style="font-size: 20px;">🤖</span>
-                <span class="header-text">EzLib · 2.0.2</span>
+                <span class="header-text">EzLib · stable</span>
             </div>
         </div>
     </header>
@@ -52,6 +52,7 @@
         <div class="nav-group">
             <a href="#intro" class="nav-link">📘 Intro: Core ideas</a>
             <a href="#version-notes" class="nav-link">🏷️ Version notes</a>
+            <a href="#changelog" class="nav-link">📜 Changelog</a>
             <a href="#preface" class="nav-link">⚠️ Preface: Read before use</a>
             <a href="#ch0-start" class="nav-link">🚀 Start here (recommended)</a>
         </div>
@@ -116,12 +117,12 @@
         </div>
 
         <div class="nav-group only-v202">
-            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">Chapter 8 (2.0.2)</div>
+            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">Chapter 8 · Lift arm</div>
             <a href="#ch8-liftsys" class="nav-link">🦾 Lift arm (LiftSys) intro</a>
         </div>
 
         <div class="nav-group only-v201">
-            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">Chapter 8 (2.0.1)</div>
+            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">Chapter 8 · Liftlib (archive)</div>
             <a href="#ch8-liftlib" class="nav-link">🦾 Lift arm (Liftlib) intro</a>
         </div>
 
@@ -169,50 +170,31 @@
                     </div>
                 </div>
 
-                <div id="version-notes">
+                                <div id="version-notes">
+                <div class="callout info">
+                    <div class="callout-icon">🏷️</div>
+                    <div class="callout-content">
+                        <h4>Docs channel</h4>
+                        <p>You are on the <strong>stable</strong> tutorial. See the <a href="#changelog">Changelog</a> for history; top-right switches archived <strong>2.0.1</strong> / <strong>2.0.0</strong> panes.</p>
+                    </div>
+                </div>
                 <div class="callout success only-v200">
-                    <div class="callout-icon">🏷️</div>
+                    <div class="callout-icon">📂</div>
                     <div class="callout-content">
-                        <h4>You are viewing: 2.0.0</h4>
-                        <p>This version teaches chassis drive/turn, writing auton, Brain Dash, and PID tuning. Top-right: switch to <strong>2.0.2</strong> (LiftSys, default) or <strong>2.0.1</strong> (Liftlib).</p>
-                        <ul>
-                            <li>Matching code branch: <code>EzLib_2.0.0_beta</code> (PROS 4.2.3)</li>
-                            <li>Brain: Dash / PID / anim; autons via <code>auton_select</code></li>
-                            <li>When ready, try the <a href="#ch8-quiz">judge interview practice</a></li>
-                        </ul>
+                        <h4>Archive: 2.0.0 view</h4>
+                        <p>Early chassis / Dash / PID docs (no LiftSys / CONSOLE). Full diff in the <a href="#changelog">Changelog</a>.</p>
                     </div>
                 </div>
-
                 <div class="callout success only-v201">
-                    <div class="callout-icon">🏷️</div>
+                    <div class="callout-icon">📂</div>
                     <div class="callout-content">
-                        <h4>You are viewing: 2.0.1</h4>
-                        <p>On top of 2.0.0, you get three extras you will use a lot:</p>
-                        <ul>
-                            <li><strong>Lift arm</strong> (Liftlib) — see <a href="#ch8-liftlib">Chapter 8</a>, with copy-paste examples</li>
-                            <li><strong>Brain right CONSOLE</strong> — use <code>ezlib::printf</code> for live values (like a notebook)</li>
-                            <li>Pressing <strong>Dash</strong> from the PID page clears the PID UI automatically (no more red monitor surprises)</li>
-                        </ul>
-                        <p>You do not need to read everything at once. Copy the examples first, then change ports and angles.</p>
+                        <h4>Archive: 2.0.1 view</h4>
+                        <p>Liftlib + CONSOLE panes. Prefer stable LiftSys today. See <a href="#changelog">Changelog</a>.</p>
                     </div>
+                </div>
                 </div>
 
-                <div class="callout success only-v202">
-                    <div class="callout-icon">🏷️</div>
-                    <div class="callout-content">
-                        <h4>You are viewing: 2.0.2 (default)</h4>
-                        <p>On top of 2.0.1, lift is now built-in <strong>ezlib::LiftSys</strong> (no liftlib motor lift):</p>
-                        <ul>
-                            <li><strong>LiftSys</strong> — soft limits, raise/lower gains, <code>alwaysCoast</code>, <code>setCoastBelow</code>, <code>teleop</code>/<code>teleopAnalog</code>, <code>moveTo</code>/hold — see <a href="#ch8-liftsys">Chapter 8</a></li>
-                            <li>Keeps Brain right <strong>CONSOLE</strong> (<code>ezlib::printf</code>) and PID↔Dash teardown</li>
-                            <li>Code branch: <code>EzLib_2.0.2_liftSys</code></li>
-                        </ul>
-                        <p>Older docs: top-right <strong>2.0.1</strong> (Liftlib) / <strong>2.0.0</strong>.</p>
-                    </div>
-                </div>
-                </div>
-                
-                <!-- Preface: Warning Section -->
+            <!-- Preface: Warning Section -->
             <section id="preface">
                 <h1 class="page-title"><span class="page-icon">⚠️</span>Read before use: important warnings</h1>
                 <p style="color: var(--text-muted); font-size: 18px; margin-top: -10px; margin-bottom: 20px;">Please read the following carefully before using EzLib</p>
@@ -1231,7 +1213,7 @@ ezlib::<span class="c-fn">printf</span>(<span class="c-st">"color %d\n"</span>, 
                         <li><strong>DOWN</strong>: stop anim, return to Dash</li>
                         <li>Implementation: one <code>lv_img</code> swapping src; gauges hide while playing</li>
                     </ul>
-                    <p>Memory: <code>LV_MEM_CUSTOM 1</code> (malloc). For Brain debug text use <code>ezlib::printf</code> (2.0.1 PID CONSOLE).</p>
+                    <p>Memory: <code>LV_MEM_CUSTOM 1</code> (malloc). For Brain debug text use <code>ezlib::printf</code> (PID CONSOLE).</p>
                 </div>
             </div>
 
@@ -1239,7 +1221,7 @@ ezlib::<span class="c-fn">printf</span>(<span class="c-st">"color %d\n"</span>, 
 
             <section id="ch8-liftlib" class="only-v201">
                 <h2>Chapter 8: Lift arm intro (Liftlib)</h2>
-                <p>Want a motor lift / elevator? 2.0.1 uses Liftlib. Start with one motor, then two.</p>
+                <p>Want a motor lift / elevator? This archive view uses Liftlib. Start with one motor, then two.</p>
 
                 <h3>1. Declare the arm in main.cpp</h3>
                 <p>Assume motor port <strong>1</strong>, gearing motor 12T → arm 84T, soft limits 0°–50° (output degrees):</p>
@@ -1399,7 +1381,39 @@ armLift.<span class="c-fn">waitUntilDone</span>();
 
 <div class="section-divider"></div>
 
-            <!-- Judge interview quiz -->
+
+            <div class="section-divider"></div>
+
+            <section id="changelog">
+                <h2>Changelog</h2>
+                <p style="color: var(--text-muted); margin-bottom: 16px;">Version differences live here. Tutorials follow <strong>stable</strong>; use the top-right control for archived 2.0.1 / 2.0.0 panes.</p>
+
+                <h3 style="margin-top: 8px;">stable (current default)</h3>
+                <ul>
+                    <li>Built-in <code>ezlib::LiftSys</code> (replaces liftlib motor lift): soft limits, raise/lower gains, <code>alwaysCoast</code>, <code>setCoastBelow</code>, <code>teleop</code>/<code>teleopAnalog</code>, <code>moveTo</code>/hold</li>
+                    <li>Dash temps via <code>customs/dash_config</code>; <code>LiftSys.getTemperature</code></li>
+                    <li>Tutorial rewritten from declare/init; embedded LemLib Drivetrain/OdomSensors/offsets; standalone <a href="/api-en.html">API reference</a></li>
+                    <li>Prefer <code>ezPID.turn</code>; tuner order turn → drive → head; field/busy notes (<code>force_idle</code>)</li>
+                </ul>
+
+                <h3 style="margin-top: 24px;">2.0.1</h3>
+                <ul>
+                    <li><strong>Liftlib</strong> arm integration in the docs</li>
+                    <li>Brain right <strong>CONSOLE</strong> (<code>ezlib::printf</code> / <code>set</code>)</li>
+                    <li>Safer PID ↔ Dash switching</li>
+                </ul>
+
+                <h3 style="margin-top: 24px;">2.0.0</h3>
+                <ul>
+                    <li>LemLib + EzDrive (<code>ezPID</code>) hybrid chassis; shared PID after bind</li>
+                    <li>Brain Dash, PID tuner, SD CSV, <code>auton_select</code></li>
+                    <li><code>wallReset</code> / <code>getRealPose</code> mid-auton correction</li>
+                    <li>Judge interview practice quiz</li>
+                </ul>
+            </section>
+
+
+                        <!-- Judge interview quiz -->
             <section id="ch8-quiz">
                 <h2><span class="only-v200">Chapter 8</span><span class="only-v201">Chapter 9</span><span class="only-v202">Chapter 9</span>: Judge interview practice</h2>
                 <p>Self-test on current docs (zip install, odom offsets, prefer <code>ezPID.turn</code>, tuner order, LiftSys <code>alwaysCoast</code>, swing <code>DriveSide</code>, …). Instant feedback; score at the end. Choose <strong>Easy</strong> or <strong>Hard</strong>.</p>

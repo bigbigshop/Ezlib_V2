@@ -13,9 +13,16 @@ function docsPageForLang(lang) {
     return lang === 'en' ? '/en.html' : '/';
 }
 
+function normalizeDocsVersion(v) {
+    if (v === '2.0.2' || v === 'stable' || !v) return 'stable';
+    if (v === '2.0.0' || v === '2.0.1') return v;
+    return 'stable';
+}
+
 function buildDocsUrl(lang, version, hash) {
     const url = new URL(docsPageForLang(lang), window.location.origin);
-    if (version && version !== '2.0.2') url.searchParams.set('v', version);
+    const v = normalizeDocsVersion(version);
+    if (v !== 'stable') url.searchParams.set('v', v);
     url.hash = hash || '';
     return url.pathname + url.search + url.hash;
 }
@@ -25,16 +32,20 @@ function buildDocsUrl(lang, version, hash) {
     const langSelect = document.getElementById('docs-lang');
 
     function applyDocsVersion(v, pushUrl) {
-        if (v !== '2.0.0' && v !== '2.0.1' && v !== '2.0.2') v = '2.0.2';
+        v = normalizeDocsVersion(v);
         document.documentElement.setAttribute('data-docs-version', v);
         if (verSelect) verSelect.value = v;
         const mobileTitle = document.querySelector('.mobile-header .header-text');
-        if (mobileTitle) mobileTitle.textContent = 'EzLib · ' + v;
-        document.title = (isEnglishDocs() ? 'EzLib Docs · ' : 'EzLib說明書 · ') + v;
+        const isApi = /api(-en)?\.html$/i.test(window.location.pathname || '');
+        const base = isEnglishDocs()
+            ? (isApi ? 'EzLib API · ' : 'EzLib Docs · ')
+            : (isApi ? 'EzLib API · ' : 'EzLib說明書 · ');
+        if (mobileTitle) mobileTitle.textContent = (isApi ? 'EzLib API · ' : 'EzLib · ') + v;
+        document.title = base + v;
 
         if (pushUrl) {
             const url = new URL(window.location.href);
-            if (v === '2.0.2') url.searchParams.delete('v');
+            if (v === 'stable') url.searchParams.delete('v');
             else url.searchParams.set('v', v);
             history.replaceState(null, '', url.pathname + url.search + url.hash);
         }
@@ -56,8 +67,7 @@ function buildDocsUrl(lang, version, hash) {
     }
 
     const params = new URLSearchParams(window.location.search);
-    const rawVer = params.get('v');
-    const initialVer = (rawVer === '2.0.0' || rawVer === '2.0.1' || rawVer === '2.0.2') ? rawVer : '2.0.2';
+    const initialVer = normalizeDocsVersion(params.get('v'));
     applyDocsVersion(initialVer, false);
 
     if (verSelect) {

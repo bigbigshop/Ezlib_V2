@@ -9,9 +9,11 @@ Top-right controls:
 | Control | Default | Notes |
 | --- | --- | --- |
 | **Lang** | 中文 (`/`) | English = [`/en.html`](https://ezlib.ykyle.eu/en.html) |
-| **Version** | **2.0.2** | Same-page panes (`only-v200` / `only-v201` / `only-v202` / `since-v201`); `?v=2.0.1` / `?v=2.0.0` deep-links |
+| **Version** | **stable** | Same-page panes (`only-v200` / `only-v201` / `only-v202` / `since-v201`); `?v=2.0.1` / `?v=2.0.0` archives. `?v=2.0.2` aliases to stable. |
 
 Lang switch keeps the current Version and `#hash`. Compat paths `/2.0.1/` and `/2.0.2/` redirect into the single-page docs.
+
+See in-page **Changelog** for what each channel changed.
 
 ## Tutorial order
 
@@ -26,7 +28,7 @@ Docs are written **in sequence from declare / init**: install → motors/IMU →
 | `api.html` / `api-en.html` | API reference (zh / en) |
 | `style.css` / `script.js` | Shared UI, version panes, bilingual quiz |
 | `2.0.1/index.html` | Compat redirect → `/?v=2.0.1` |
-| `2.0.2/index.html` | Compat redirect → `/` (2.0.2 default) |
+| `2.0.2/index.html` | Compat redirect → `/` (stable) |
 | `CNAME` | `ezlib.ykyle.eu` |
 
 Do not change the in-page download zip URL when editing docs.

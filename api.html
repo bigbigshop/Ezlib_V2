@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-HK" data-lang="zh" data-docs-version="2.0.2">
+<html lang="zh-HK" data-lang="zh" data-docs-version="stable">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,7 +20,7 @@
         </select>
         <span class="version-bar-label">Version</span>
         <select id="docs-version" aria-label="Select EzLib docs version">
-            <option value="2.0.2" selected>2.0.2</option>
+            <option value="stable" selected>stable</option>
             <option value="2.0.1">2.0.1</option>
             <option value="2.0.0">2.0.0</option>
         </select>
@@ -33,7 +33,7 @@
             </button>
             <div class="header-title">
                 <span class="page-icon" style="font-size: 20px;">📚</span>
-                <span class="header-text">EzLib API · 2.0.2</span>
+                <span class="header-text">EzLib API · stable</span>
             </div>
         </div>
     </header>
@@ -64,7 +64,7 @@
             <a href="#api-reset" class="nav-link">wallReset / getRealPose</a>
         </div>
         <div class="nav-group only-v202">
-            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">2.0.2</div>
+            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">LiftSys</div>
             <a href="#api-liftsys" class="nav-link">LiftSys</a>
             <a href="#api-console" class="nav-link">console / printf</a>
         </div>
@@ -181,7 +181,7 @@
             <div class="section-divider"></div>
 
             <section id="api-liftsys" class="only-v202">
-                <h2>ezlib::LiftSys（2.0.2）</h2>
+                <h2>ezlib::LiftSys</h2>
                 <table class="notion-table">
                     <tr><th>API</th><th>說明</th></tr>
                     <tr><td>ctor(motors[], raiseGains, lowerGains, min, max)</td><td>馬達 <code>{port, reversed, gear}</code>；gains 用 <code>ezlib::gains(...)</code></td></tr>

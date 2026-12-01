@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-HK" data-lang="zh" data-docs-version="2.0.2">
+<html lang="zh-HK" data-lang="zh" data-docs-version="stable">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,7 +20,7 @@
         </select>
         <span class="version-bar-label">Version</span>
         <select id="docs-version" aria-label="Select EzLib docs version">
-            <option value="2.0.2" selected>2.0.2</option>
+            <option value="stable" selected>stable</option>
             <option value="2.0.1">2.0.1</option>
             <option value="2.0.0">2.0.0</option>
         </select>
@@ -34,7 +34,7 @@
             </button>
             <div class="header-title">
                 <span class="page-icon" style="font-size: 20px;">🤖</span>
-                <span class="header-text">EzLib · 2.0.2</span>
+                <span class="header-text">EzLib · stable</span>
             </div>
         </div>
     </header>
@@ -52,6 +52,7 @@
         <div class="nav-group">
             <a href="#intro" class="nav-link">📘 序言：系統核心理念</a>
             <a href="#version-notes" class="nav-link">🏷️ 版本近況</a>
+            <a href="#changelog" class="nav-link">📜 Changelog</a>
             <a href="#preface" class="nav-link">⚠️ 序章：使用前必讀警告</a>
             <a href="#ch0-start" class="nav-link">🚀 由零開始（推薦路徑）</a>
         </div>
@@ -116,12 +117,12 @@
         </div>
 
         <div class="nav-group only-v202">
-            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">第八章（2.0.2）</div>
+            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">第八章 · 升降臂</div>
             <a href="#ch8-liftsys" class="nav-link">🦾 升降臂（LiftSys）入門</a>
         </div>
 
         <div class="nav-group only-v201">
-            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">第八章（2.0.1）</div>
+            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">第八章 · Liftlib（archive）</div>
             <a href="#ch8-liftlib" class="nav-link">🦾 升降臂（Liftlib）入門</a>
         </div>
 
@@ -169,50 +170,31 @@
                     </div>
                 </div>
 
-                <div id="version-notes">
+                                <div id="version-notes">
+                <div class="callout info">
+                    <div class="callout-icon">🏷️</div>
+                    <div class="callout-content">
+                        <h4>說明書版本</h4>
+                        <p>而家睇嘅係 <strong>stable</strong> 教學。改動摘要見<a href="#changelog">Changelog</a>；右上角可切去舊檔 <strong>2.0.1</strong>／<strong>2.0.0</strong> 說明頁。</p>
+                    </div>
+                </div>
                 <div class="callout success only-v200">
-                    <div class="callout-icon">🏷️</div>
+                    <div class="callout-icon">📂</div>
                     <div class="callout-content">
-                        <h4>你而家睇緊：2.0.0</h4>
-                        <p>呢個版本教你：底盤點行、點轉、點寫 auton、Brain 畫面（Dash）同 PID 調校。右上角可切去 <strong>2.0.2</strong>（LiftSys，預設）或 <strong>2.0.1</strong>（Liftlib）。</p>
-                        <ul>
-                            <li>對應程式 branch：<code>EzLib_2.0.0_beta</code>（PROS 4.2.3）</li>
-                            <li>Brain：Dash／PID 頁／動畫；auton 用 <code>auton_select</code></li>
-                            <li>做完可去<a href="#ch8-quiz">裁判訪問練習</a>自測</li>
-                        </ul>
+                        <h4>Archive：2.0.0 視圖</h4>
+                        <p>顯示早期底盤／Dash／PID 說明（未含 LiftSys／CONSOLE）。完整差異見<a href="#changelog">Changelog</a>。</p>
                     </div>
                 </div>
-
                 <div class="callout success only-v201">
-                    <div class="callout-icon">🏷️</div>
+                    <div class="callout-icon">📂</div>
                     <div class="callout-content">
-                        <h4>你而家睇緊：2.0.1</h4>
-                        <p>喺 2.0.0 基礎上，多咗三樣成日會用到嘅嘢：</p>
-                        <ul>
-                            <li><strong>升降臂</strong>（Liftlib）— 見<a href="#ch8-liftlib">第八章</a>，有抄得走嘅例子</li>
-                            <li><strong>Brain 右邊 CONSOLE</strong> — 用 <code>ezlib::printf</code> 睇 live 數值（好似印筆記）</li>
-                            <li>PID 頁撳 <strong>Dash</strong> 返去會自動清走 PID 畫面（唔使驚爆紅 mon）</li>
-                        </ul>
-                        <p>唔使一次讀晒。先跟例子抄，再慢慢改 port／度數。</p>
+                        <h4>Archive：2.0.1 視圖</h4>
+                        <p>顯示 Liftlib 升降同 CONSOLE 相關說明。現時建議用 stable 嘅 LiftSys。差異見<a href="#changelog">Changelog</a>。</p>
                     </div>
                 </div>
-                <div class="callout success only-v202">
-                    <div class="callout-icon">🏷️</div>
-                    <div class="callout-content">
-                        <h4>你而家睇緊：2.0.2（預設）</h4>
-                        <p>喺 2.0.1 基礎上，升降改用內建 <strong>ezlib::LiftSys</strong>（唔再靠 liftlib 馬達升降）：</p>
-                        <ul>
-                            <li><strong>LiftSys</strong> — soft limit、raise／lower gains、<code>alwaysCoast</code>、<code>setCoastBelow</code>、<code>teleop</code>／<code>teleopAnalog</code>、<code>moveTo</code>／hold — 見<a href="#ch8-liftsys">第八章</a></li>
-                            <li>保留 Brain 右邊 <strong>CONSOLE</strong>（<code>ezlib::printf</code>）同 PID Dash 互切</li>
-                            <li>對應程式 branch：<code>EzLib_2.0.2_liftSys</code></li>
-                        </ul>
-                        <p>舊版說明仍可喺右上角切 <strong>2.0.1</strong>（Liftlib）／<strong>2.0.0</strong>。</p>
-                    </div>
                 </div>
 
-                </div>
-                
-                <!-- Preface: Warning Section -->
+            <!-- Preface: Warning Section -->
             <section id="preface">
                 <h1 class="page-title"><span class="page-icon">⚠️</span>使用前必讀：重要警告</h1>
                 <p style="color: var(--text-muted); font-size: 18px; margin-top: -10px; margin-bottom: 20px;">在使用 EzLib 之前，請務必仔細閱讀以下內容</p>
@@ -1364,7 +1346,7 @@ ezlib::<span class="c-fn">printf</span>(<span class="c-st">"color %d\n"</span>, 
                         <li><strong>DOWN</strong>：關動畫，返 Dash</li>
                         <li>實作：一個 <code>lv_img</code> 換 src；開播時隱藏 gauge</li>
                     </ul>
-                    <p>記憶體：<code>LV_MEM_CUSTOM 1</code>（malloc）。要喺 Brain 印 debug 字，用 <code>ezlib::printf</code>（2.0.1 PID 頁右邊 CONSOLE）。</p>
+                    <p>記憶體：<code>LV_MEM_CUSTOM 1</code>（malloc）。要喺 Brain 印 debug 字，用 <code>ezlib::printf</code>（PID 頁右邊 CONSOLE）。</p>
                 </div>
             </div>
 
@@ -1372,7 +1354,7 @@ ezlib::<span class="c-fn">printf</span>(<span class="c-st">"color %d\n"</span>, 
 
             <section id="ch8-liftlib" class="only-v201">
                 <h2>第八章：升降臂入門（Liftlib）</h2>
-                <p>想用馬達抬臂／升降？2.0.1 用 Liftlib。下面由「一粒馬達」開始，再講兩粒點寫。</p>
+                <p>想用馬達抬臂／升降？呢個 archive 視圖用 Liftlib。下面由「一粒馬達」開始，再講兩粒點寫。</p>
 
                 <h3>1. 先喺 main.cpp 宣告臂</h3>
                 <p>假設馬達 port <strong>1</strong>、齒比馬達 12T → 臂 84T、軟限位 0°～50°（輸出端度數）：</p>
@@ -1540,7 +1522,39 @@ armLift.<span class="c-fn">waitUntilDone</span>();
 
 <div class="section-divider"></div>
 
-            <!-- Judge interview quiz -->
+
+            <div class="section-divider"></div>
+
+            <section id="changelog">
+                <h2>Changelog</h2>
+                <p style="color: var(--text-muted); margin-bottom: 16px;">版本差異集中喺呢度睇。教學正文跟 <strong>stable</strong>；右上角可切去舊檔說明（2.0.1／2.0.0）。</p>
+
+                <h3 style="margin-top: 8px;">stable（現時預設）</h3>
+                <ul>
+                    <li>內建 <code>ezlib::LiftSys</code>（取代 liftlib 馬達升降）：soft limit、raise／lower gains、<code>alwaysCoast</code>、<code>setCoastBelow</code>、<code>teleop</code>／<code>teleopAnalog</code>、<code>moveTo</code>／hold</li>
+                    <li>Dash 溫度改由 <code>customs/dash_config</code> 設定；支援 <code>LiftSys.getTemperature</code></li>
+                    <li>教學改為由宣告／init 起順讀；內嵌 LemLib Drivetrain／OdomSensors／offset；獨立 <a href="/api.html">API 說明書</a></li>
+                    <li>明確優先 <code>ezPID.turn</code>；PID 調校次序 turn → drive → head；場控／busy 用 <code>force_idle</code> 等實務說明</li>
+                </ul>
+
+                <h3 style="margin-top: 24px;">2.0.1</h3>
+                <ul>
+                    <li>升降臂改用 <strong>Liftlib</strong> 整合教學</li>
+                    <li>Brain 右邊 <strong>CONSOLE</strong>（<code>ezlib::printf</code>／<code>set</code>）</li>
+                    <li>PID 頁同 Dash 互切更穩（唔易爆 mon）</li>
+                </ul>
+
+                <h3 style="margin-top: 24px;">2.0.0</h3>
+                <ul>
+                    <li>LemLib + EzDrive（<code>ezPID</code>）混合底盤；bind 後共用 PID</li>
+                    <li>Brain Dash、PID 調校器、SD CSV、<code>auton_select</code></li>
+                    <li><code>wallReset</code>／<code>getRealPose</code> 中段校正</li>
+                    <li>裁判訪問練習（Judge Interview）</li>
+                </ul>
+            </section>
+
+
+                        <!-- Judge interview quiz -->
             <section id="ch8-quiz">
                 <h2><span class="only-v200">第八章</span><span class="only-v201">第九章</span><span class="only-v202">第九章</span>：裁判訪問練習（Judge Interview）</h2>
                 <p>用本站已寫的 EzLib 概念自測（安裝 zip、odom offset、優先 <code>ezPID.turn</code>、PID 調校次序、LiftSys <code>alwaysCoast</code>、swing <code>DriveSide</code> 等）。答完即時看對錯；全部做完計分。可選<strong>容易</strong>或<strong>困難</strong>。</p>
