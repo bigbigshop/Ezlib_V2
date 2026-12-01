@@ -168,12 +168,13 @@
                 <h2>ezlib::LiftSys (2.0.2)</h2>
                 <table class="notion-table">
                     <tr><th>API</th><th>Notes</th></tr>
-                    <tr><td>ctor / <code>begin()</code></td><td>Motors + raise/lower gains + soft limits</td></tr>
-                    <tr><td><code>teleop</code> / <code>teleopAnalog</code></td><td>Manual with soft limits</td></tr>
-                    <tr><td><code>moveTo</code> / <code>hold</code></td><td>PID go-to / FF hold</td></tr>
-                    <tr><td><code>alwaysCoast(bool)</code></td><td>Manual always COAST; moveTo/hold still HOLD</td></tr>
+                    <tr><td>ctor(motors, raise, lower, min, max) / <code>begin()</code></td><td>Motors + raise/lower gains + soft limits</td></tr>
+                    <tr><td><code>teleop</code> / <code>teleopAnalog</code></td><td>Manual + soft limits; Analog ignores stick during moveTo</td></tr>
+                    <tr><td><code>moveTo</code> / <code>waitUntilDone</code> / <code>hold</code></td><td>PID go-to → HOLD (not affected by alwaysCoast)</td></tr>
+                    <tr><td><code>alwaysCoast(bool)</code> / <code>getAlwaysCoast()</code></td><td>Manual always COAST; closed-loop still HOLD</td></tr>
                     <tr><td><code>setCoastBelow(deg)</code></td><td>Extra coast below angle</td></tr>
-                    <tr><td><code>addPosition</code> / <code>setPositionSource</code></td><td>Named poses / rotation feedback</td></tr>
+                    <tr><td><code>addPosition</code> / <code>setPositionSource</code> / <code>setCosineFf</code></td><td>Named poses / rotation / gravity FF</td></tr>
+                    <tr><td><code>getTemperature(index)</code></td><td>Ctor motor order; for Dash</td></tr>
                 </table>
             </section>
 

@@ -186,14 +186,15 @@
                     <tr><th>API</th><th>說明</th></tr>
                     <tr><td>ctor(motors[], raiseGains, lowerGains, min, max)</td><td>馬達 <code>{port, reversed, gear}</code>；gains 用 <code>ezlib::gains(...)</code></td></tr>
                     <tr><td><code>begin()</code></td><td>啟動背景 task</td></tr>
-                    <tr><td><code>teleop(power)</code> / <code>teleopAnalog(axis)</code></td><td>手動；受 soft limit</td></tr>
-                    <tr><td><code>moveTo(deg_or_name)</code></td><td>PID 去位；會 HOLD</td></tr>
-                    <tr><td><code>hold()</code> / Idle</td><td>抗重力 FF hold</td></tr>
-                    <tr><td><code>alwaysCoast(bool)</code></td><td>手動永遠 COAST；moveTo／hold 仍 HOLD</td></tr>
+                    <tr><td><code>teleop(...)</code> / <code>teleopAnalog(...)</code></td><td>手動；soft limit。Analog：Move 忽略 stick；Hold 要過死區先接管</td></tr>
+                    <tr><td><code>moveTo(deg_or_name)</code> / <code>waitUntilDone</code></td><td>PID 去位 → HOLD（唔受 alwaysCoast）</td></tr>
+                    <tr><td><code>hold()</code> / <code>holdAt</code></td><td>抗重力 FF hold</td></tr>
+                    <tr><td><code>alwaysCoast(bool)</code> / <code>getAlwaysCoast()</code></td><td>手動永遠 COAST；閉環仍 HOLD</td></tr>
                     <tr><td><code>setCoastBelow(deg)</code></td><td>低於此角額外 coast</td></tr>
                     <tr><td><code>addPosition(name, deg)</code></td><td>具名位置</td></tr>
-                    <tr><td><code>setPositionSource(rot[, gear])</code></td><td>改用 rotation 做回饋</td></tr>
+                    <tr><td><code>setPositionSource(rot[, gear])</code></td><td>rotation 回饋</td></tr>
                     <tr><td><code>setCosineFf(kg, offsetDeg)</code></td><td>pivot 臂重力補償</td></tr>
+                    <tr><td><code>getTemperature(index)</code></td><td>ctor 馬達次序；供 Dash</td></tr>
                 </table>
             </section>
 

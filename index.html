@@ -202,7 +202,7 @@
                         <h4>你而家睇緊：2.0.2（預設）</h4>
                         <p>喺 2.0.1 基礎上，升降改用內建 <strong>ezlib::LiftSys</strong>（唔再靠 liftlib 馬達升降）：</p>
                         <ul>
-                            <li><strong>LiftSys</strong> — soft limit 擋手動、raise／lower gains、<code>teleop</code>／<code>moveTo</code>／FF hold — 見<a href="#ch8-liftsys">第八章</a></li>
+                            <li><strong>LiftSys</strong> — soft limit、raise／lower gains、<code>alwaysCoast</code>、<code>setCoastBelow</code>、<code>teleop</code>／<code>teleopAnalog</code>、<code>moveTo</code>／hold — 見<a href="#ch8-liftsys">第八章</a></li>
                             <li>保留 Brain 右邊 <strong>CONSOLE</strong>（<code>ezlib::printf</code>）同 PID Dash 互切</li>
                             <li>對應程式 branch：<code>EzLib_2.0.2_liftSys</code></li>
                         </ul>
@@ -562,7 +562,7 @@ ez_compat::PidTuner pidTuner(ezPID);
     ezPID.<span class="c-fn">set_turn_velocity_threshold</span>(<span class="c-st">0.25</span>);
     ezPID.<span class="c-fn">set_heading_velocity_threshold</span>(<span class="c-st">0.25</span>);
 
-    <span class="c-co">// only-v202: armLift.begin(); alwaysCoast / setCoastBelow / addPosition …</span>
+    <span class="c-co">// LiftSys：begin(); alwaysCoast(true); setCoastBelow(...); addPosition(...)</span>
 
     ez_init::<span class="c-fn">finish</span>();
     pidTuner.<span class="c-fn">start</span>(); <span class="c-co">// 場控接上會自動 teardown</span>
@@ -1447,50 +1447,53 @@ liftlib::Subsystem armLift(
 
             <section id="ch8-liftsys" class="only-v202">
                 <h2>第八章：升降臂入門（ezlib::LiftSys）</h2>
-                <p>2.0.2 升降用內建 <code>ezlib::LiftSys</code>（取代 liftlib 馬達部分，<strong>無氣動</strong>）。單位：輸出端度數；<strong>抬起 = <code>getPosition()</code> 增加</strong>。</p>
+                <p>內建 <code>ezlib::LiftSys</code>（取代 liftlib 馬達升降，<strong>無氣動</strong>）。單位：輸出端度數；<strong>抬起 = <code>getPosition()</code> 增加</strong>。Port 只寫 <code>1..21</code>，反轉用 <code>reversed = true</code>（唔好負 port；<code>gear_ratio &gt; 0</code>）。</p>
 
-                <div class="callout info">
-                    <div class="callout-icon">📌</div>
-                    <div class="callout-content">
-                        <h4>反轉約定（同 liftlib 唔一樣）</h4>
-                        <ul>
-                            <li>Port 只寫 <code>1..21</code>，<strong>不要負 port</strong></li>
-                            <li>要反轉用 <code>reversed = true</code>；<code>gear_ratio</code> 必須 <code>&gt; 0</code></li>
-                        </ul>
-                    </div>
-                </div>
-
-                <h3>1. 單馬達 + soft limit</h3>
+                <h3>1. 宣告（raise／lower 兩套 gains）</h3>
                 <div class="code-block-wrapper">
-                    <div class="code-header">📁 main.cpp：一粒馬達</div>
+                    <div class="code-header">📁 main.cpp（對齊範例）</div>
                     <div class="code-block">
-<span class="c-pp">#include</span> <span class="c-st">"ezlib/lift_sys.hpp"</span>
-
-<span class="c-kw">constexpr</span> <span class="c-kw">float</span> k_arm_gear = <span class="c-st">12.f</span> / <span class="c-st">84.f</span>;
+<span class="c-kw">constexpr</span> <span class="c-kw">float</span> k_arm_gear = <span class="c-st">12.f</span> / <span class="c-st">60.f</span>;
 
 ezlib::LiftSys armLift(
-    {{<span class="c-st">10</span>, <span class="c-kw">false</span>, k_arm_gear}},
-    ezlib::<span class="c-fn">gains</span>(<span class="c-st">5.4f</span>, <span class="c-st">0.f</span>, <span class="c-st">1.f</span>, <span class="c-st">2.f</span>, <span class="c-st">127.f</span>, <span class="c-st">20.f</span>, <span class="c-st">4.f</span>),
-    <span class="c-st">0.f</span>, <span class="c-st">90.f</span>);
+    {{<span class="c-st">11</span>, <span class="c-kw">true</span>, k_arm_gear}}, <span class="c-co">// 雙馬達：再加 {port, reversed, gear}</span>
+    ezlib::<span class="c-fn">gains</span>(<span class="c-st">2.5f</span>, <span class="c-st">0</span>, <span class="c-st">6</span>, <span class="c-st">2</span>, <span class="c-st">100</span>, <span class="c-st">20</span>, <span class="c-st">10</span>), <span class="c-co">// raise</span>
+    ezlib::<span class="c-fn">gains</span>(<span class="c-st">2.f</span>, <span class="c-st">0</span>, <span class="c-st">6</span>, <span class="c-st">2</span>, <span class="c-st">60</span>, <span class="c-st">20</span>, <span class="c-st">10</span>),  <span class="c-co">// lower</span>
+    <span class="c-st">0.f</span>, <span class="c-st">480.f</span>); <span class="c-co">// soft min / max</span>
                     </div>
                 </div>
+                <p><code>ezlib::gains(kp, ki, kd, settle, maxV, kg, slew)</code>。<code>error≥0</code>（抬）用 raise；<code>error&lt;0</code>（落）用 lower。</p>
 
-                <h3>2. initialize() 開機開一次</h3>
+                <h3>2. initialize()</h3>
                 <div class="code-block-wrapper">
                     <div class="code-header">📁 initialize()</div>
                     <div class="code-block">
 armLift.<span class="c-fn">begin</span>();
-armLift.<span class="c-fn">setCoastBelow</span>(<span class="c-st">10.f</span>);
-armLift.<span class="c-fn">addPosition</span>(<span class="c-st">"high"</span>, <span class="c-st">90</span>);
-armLift.<span class="c-fn">addPosition</span>(<span class="c-st">"mid"</span>, <span class="c-st">50</span>);
-<span class="c-co">// 可選外部 rotation：armLift.setPositionSource(arm_rot);</span>
-<span class="c-co">// 升／落唔同 PID：armLift.setGains(raiseG, lowerG);</span>
+armLift.<span class="c-fn">alwaysCoast</span>(<span class="c-kw">true</span>);  <span class="c-co">// 手動永遠 COAST；moveTo／hold 仍然 HOLD</span>
+armLift.<span class="c-fn">setCoastBelow</span>(<span class="c-st">50.f</span>); <span class="c-co">// 低於此角額外 coast（防過熱）</span>
+armLift.<span class="c-fn">addPosition</span>(<span class="c-st">"high"</span>, <span class="c-st">230</span>);
+armLift.<span class="c-fn">addPosition</span>(<span class="c-st">"mid"</span>, <span class="c-st">90</span>);
+<span class="c-co">// armLift.setPositionSource(arm_rot);              // 輸出端 rotation</span>
+<span class="c-co">// armLift.setPositionSource(arm_rot, k_arm_gear); // 馬達軸 rotation</span>
+<span class="c-co">// armLift.setCosineFf(25.f, 0.f);                  // pivot 臂抗重力</span>
                     </div>
                 </div>
 
-                <h3>3. opcontrol（main 只綁掣）</h3>
+                <div class="callout success">
+                    <div class="callout-icon">🧊</div>
+                    <div class="callout-content">
+                        <h4><code>alwaysCoast</code> vs <code>setCoastBelow</code></h4>
+                        <ul>
+                            <li><code>alwaysCoast(true)</code>：<strong>手動</strong>（teleop／setVoltage）推住郁、鬆掣 → <strong>0V + COAST</strong>。唔會用 HOLD 夾住臂。</li>
+                            <li><code>moveTo</code>／<code>hold</code>／auton 閉環 → 仍然 <strong>HOLD + FF</strong>（唔受 alwaysCoast 影響）。</li>
+                            <li><code>setCoastBelow(deg)</code>：位置低過呢度時額外 coast（例如 auton 完低位唔好 stall 過熱）。</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>3. opcontrol</h3>
                 <div class="code-block-wrapper">
-                    <div class="code-header">📁 opcontrol</div>
+                    <div class="code-header">📁 掣／stick</div>
                     <div class="code-block">
 <span class="c-kw">if</span> (controller.<span class="c-fn">get_digital_new_press</span>(DIGITAL_Y))
     armLift.<span class="c-fn">moveTo</span>(<span class="c-st">"high"</span>, <span class="c-kw">true</span>, <span class="c-st">600</span>);
@@ -1501,25 +1504,15 @@ armLift.<span class="c-fn">teleop</span>(
     controller.<span class="c-fn">get_digital</span>(DIGITAL_R1),
     controller.<span class="c-fn">get_digital</span>(DIGITAL_R2),
     <span class="c-st">100.f</span>, <span class="c-st">50.f</span>);
-<span class="c-co">// stick：teleopAnalog(RIGHT_Y, 死區, 上升比例, 下降比例, invert)</span>
+
+<span class="c-co">// 或者 stick（每幀）：</span>
+<span class="c-co">// armLift.teleopAnalog(controller.get_analog(E_CONTROLLER_ANALOG_RIGHT_Y));</span>
+<span class="c-co">// Move 途中會 ignore stick；Hold 要 stick 過死區先手動接管</span>
                     </div>
                 </div>
 
-                <h3>4. 雙馬達／Auton</h3>
+                <h3>4. Auton</h3>
                 <div class="code-block-wrapper">
-                    <div class="code-header">📁 兩粒馬達（對面 reversed）</div>
-                    <div class="code-block">
-ezlib::LiftSys armLift(
-    {
-        {<span class="c-st">10</span>, <span class="c-kw">false</span>, k_arm_gear},
-        {<span class="c-st">11</span>, <span class="c-kw">true</span>,  k_arm_gear},
-    },
-    ezlib::<span class="c-fn">gains</span>(<span class="c-st">5.4f</span>, <span class="c-st">0</span>, <span class="c-st">1</span>, <span class="c-st">2</span>, <span class="c-st">127</span>, <span class="c-st">20</span>, <span class="c-st">4</span>),
-    <span class="c-st">0.f</span>, <span class="c-st">90.f</span>);
-                    </div>
-                </div>
-                <div class="code-block-wrapper">
-                    <div class="code-header">📁 Auton</div>
                     <div class="code-block">
 armLift.<span class="c-fn">moveTo</span>(<span class="c-st">"high"</span>, <span class="c-kw">true</span>, <span class="c-st">1000</span>);
 armLift.<span class="c-fn">waitUntilDone</span>();
@@ -1530,17 +1523,19 @@ armLift.<span class="c-fn">waitUntilDone</span>();
                 <div class="callout warning">
                     <div class="callout-icon">⚠️</div>
                     <div class="callout-content">
-                        <h4>行為重點</h4>
+                        <h4>行為重點（最新）</h4>
                         <ul>
                             <li><strong>Soft limit</strong>：手動／PID 都硬擋；反向永遠可拉離。</li>
-                            <li><strong>鬆手</strong>：teleop 唔殺進行中 <code>moveTo</code>；Idle 用 brake + FF hold（唔係每幀叫 hold）。</li>
-                            <li><strong>低位 coast</strong>：<code>setCoastBelow</code> 以下 COAST，防過熱。</li>
-                            <li><strong>slew</strong>：增益入面嗰個；細啲＝起步更軟。</li>
-                            <li><strong>raise／lower gains</strong>：ctor 或 <code>setGains(raise, lower)</code>；<code>error≥0</code> 用 raise。</li>
+                            <li><strong>alwaysCoast</strong>：手動 COAST；閉環 <code>moveTo</code>／<code>hold</code> 仍然 HOLD。</li>
+                            <li><strong>setCoastBelow</strong>：低位防過熱 coast。</li>
+                            <li><strong>teleopAnalog</strong>：<code>moveTo</code> 途中唔搶 stick；Hold 要明顯偏轉先接管。</li>
+                            <li><strong>slew</strong>：gains 入面；細＝起步更軟。</li>
+                            <li><strong>Dash 溫度</strong>：<code>armLift.getTemperature(index)</code>（ctor 馬達次序）。</li>
+                            <li>可選：<code>setPositionSource</code>、<code>setCosineFf</code>、<code>setGainSchedule</code>。</li>
                         </ul>
                     </div>
                 </div>
-                <p>完整 API 見 repo <code>docs/LiftSys.md</code>。branch：<code>EzLib_2.0.2_liftSys</code>。</p>
+                <p>完整 API：站內 <a href="/api.html#api-liftsys">API · LiftSys</a>；repo <code>docs/LiftSys.md</code>。</p>
             </section>
 
 <div class="section-divider"></div>
