@@ -399,11 +399,31 @@ lemlib::Drivetrain drivetrain(&amp;leftMotors, &amp;rightMotors,
                 <tr><td>Horizontal</td><td>Back</td><td>−</td></tr>
                 <tr><td>Horizontal</td><td>Front</td><td>+</td></tr>
             </table>
+            <p>Change ports / offsets to match your robot.</p>
             <div class="code-block-wrapper">
-                <div class="code-header">IMU-only (good starting point)</div>
+                <div class="code-header">📁 TrackingWheel example (copy when you have wheels)</div>
                 <div class="code-block">
-lemlib::OdomSensors sensors(<span class="c-kw">nullptr</span>, <span class="c-kw">nullptr</span>, <span class="c-kw">nullptr</span>, <span class="c-kw">nullptr</span>, &amp;imu);
-<span class="c-co">// with wheels: OdomSensors(&amp;vertical, nullptr, &amp;horizontal, nullptr, &amp;imu);</span>
+pros::Rotation horizontalEnc(-<span class="c-st">21</span>); <span class="c-co">// negative = reverse; change port</span>
+pros::Rotation verticalEnc(<span class="c-st">10</span>);
+
+lemlib::TrackingWheel horizontal(&amp;horizontalEnc, lemlib::Omniwheel::NEW_2, -<span class="c-st">5.39</span>);
+lemlib::TrackingWheel vertical(&amp;verticalEnc, lemlib::Omniwheel::NEW_2, -<span class="c-st">0.708</span>);
+                </div>
+            </div>
+            <div class="code-block-wrapper">
+                <div class="code-header">📁 A) IMU only (no tracking wheels yet)</div>
+                <div class="code-block">
+lemlib::OdomSensors sensors(
+    <span class="c-kw">nullptr</span>, <span class="c-kw">nullptr</span>, <span class="c-kw">nullptr</span>, <span class="c-kw">nullptr</span>, &amp;imu
+);
+                </div>
+            </div>
+            <div class="code-block-wrapper">
+                <div class="code-header">📁 B) Vertical + horizontal tracking wheels</div>
+                <div class="code-block">
+lemlib::OdomSensors sensors(
+    &amp;vertical, <span class="c-kw">nullptr</span>, &amp;horizontal, <span class="c-kw">nullptr</span>, &amp;imu
+);
                 </div>
             </div>
 

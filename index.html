@@ -456,22 +456,23 @@ pros::Imu imu(<span class="c-st">3</span>); <span class="c-co">// smart port</sp
                 <tr><td>水平</td><td>後</td><td>負（−）</td></tr>
                 <tr><td>水平</td><td>前</td><td>正（＋）</td></tr>
             </table>
-            <p>例：左垂直 −5.39"、後水平 −0.7"。齒輪比（driven／driving）；無齒輪填 <code>1</code>。</p>
+            <p>例：左垂直 −5.39"、後水平 −0.7"。齒輪比（driven／driving）；無齒輪填 <code>1</code>。改 port／offset 成你部車嘅數值即可。</p>
 
             <div class="code-block-wrapper">
-                <div class="code-header">📁 TrackingWheel 例子</div>
+                <div class="code-header">📁 TrackingWheel 例子（有追蹤輪時抄呢段）</div>
                 <div class="code-block">
-<span class="c-co">// pros::Rotation horizontalEnc(-21);</span>
-<span class="c-co">// pros::Rotation verticalEnc(10);</span>
-<span class="c-co">// lemlib::TrackingWheel horizontal(&amp;horizontalEnc, lemlib::Omniwheel::NEW_2, -5.39);</span>
-<span class="c-co">// lemlib::TrackingWheel vertical(&amp;verticalEnc, lemlib::Omniwheel::NEW_2, -0.708);</span>
+pros::Rotation horizontalEnc(-<span class="c-st">21</span>); <span class="c-co">// 負 = reverse；改你嘅 port</span>
+pros::Rotation verticalEnc(<span class="c-st">10</span>);
+
+lemlib::TrackingWheel horizontal(&amp;horizontalEnc, lemlib::Omniwheel::NEW_2, -<span class="c-st">5.39</span>); <span class="c-co">// 後／左 → 負 offset</span>
+lemlib::TrackingWheel vertical(&amp;verticalEnc, lemlib::Omniwheel::NEW_2, -<span class="c-st">0.708</span>);
                 </div>
             </div>
 
             <h3 style="margin-top: 20px;">OdomSensors</h3>
-            <p>參數次序：垂直1、垂直2、水平1、水平2、IMU。冇就填 <code>nullptr</code>。</p>
+            <p>參數次序：垂直1、垂直2、水平1、水平2、IMU。冇嗰個就填 <code>nullptr</code>。</p>
             <div class="code-block-wrapper">
-                <div class="code-header">📁 只用 IMU（最常見起步）</div>
+                <div class="code-header">📁 A）只用 IMU（未裝追蹤輪）</div>
                 <div class="code-block">
 lemlib::OdomSensors sensors(
     <span class="c-kw">nullptr</span>, <span class="c-co">// vertical 1</span>
@@ -480,9 +481,18 @@ lemlib::OdomSensors sensors(
     <span class="c-kw">nullptr</span>, <span class="c-co">// horizontal 2</span>
     &amp;imu
 );
-
-<span class="c-co">// 有追蹤輪時：</span>
-<span class="c-co">// lemlib::OdomSensors sensors(&amp;vertical, nullptr, &amp;horizontal, nullptr, &amp;imu);</span>
+                </div>
+            </div>
+            <div class="code-block-wrapper">
+                <div class="code-header">📁 B）有垂直＋水平追蹤輪</div>
+                <div class="code-block">
+lemlib::OdomSensors sensors(
+    &amp;vertical,   <span class="c-co">// vertical 1</span>
+    <span class="c-kw">nullptr</span>,    <span class="c-co">// vertical 2</span>
+    &amp;horizontal, <span class="c-co">// horizontal 1</span>
+    <span class="c-kw">nullptr</span>,    <span class="c-co">// horizontal 2</span>
+    &amp;imu
+);
                 </div>
             </div>
 
