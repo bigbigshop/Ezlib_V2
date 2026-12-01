@@ -58,7 +58,7 @@
         
         <div class="nav-group">
             <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">第一章 · 宣告與 Chassis</div>
-            <a href="#ch1-install" class="nav-link">📦 安裝 PROS／LemLib／EzLib</a>
+            <a href="#ch1-install" class="nav-link">📦 安裝 EzLib（zip）</a>
             <a href="#ch1-structure" class="nav-link">🗂️ 專案結構</a>
             <a href="#ch1-declare" class="nav-link">🔌 宣告馬達／IMU</a>
             <a href="#ch1-drivetrain" class="nav-link">🛞 Drivetrain（輪距／輪徑）</a>
@@ -279,7 +279,7 @@
                 <h2>由零開始（推薦路徑）</h2>
                 <p style="color: var(--text-muted); margin-bottom: 16px;">跟住下面次序做，由宣告硬件到 <code>initialize()</code>，唔使來回切 <a href="https://lemlib.readthedocs.io/en/stable/tutorials/1_getting_started.html" target="_blank" style="color: var(--accent-blue);">LemLib Getting Started</a>／<a href="https://lemlib.readthedocs.io/en/stable/tutorials/2_configuration.html" target="_blank" style="color: var(--accent-blue);">Configuration</a>——本頁已寫齊 chassis／odom／offset。細節查詢用<a href="/api.html">API 說明書</a>。</p>
                 <ol>
-                    <li>下載 EzLib zip → 用 PROS 開專案（或套用 template）</li>
+                    <li>下載 EzLib zip → 用 PROS 開專案（LemLib 已內含，唔使另裝）</li>
                     <li>改 <code>main.cpp</code> 頂部：馬達 port、IMU、輪距、輪徑、odom</li>
                     <li>組裝 <code>Drivetrain</code> → <code>OdomSensors</code> → <code>Chassis</code> → <code>ezPID</code></li>
                     <li>喺 <code>initialize()</code>：<code>ez_init</code>／calibrate／set PID／LiftSys</li>
@@ -290,37 +290,26 @@
             <div class="section-divider"></div>
 
             <!-- Chapter 1 -->
-            <h2 id="ch1-install">第一章：安裝 PROS／LemLib／EzLib</h2>
+            <h2 id="ch1-install">第一章：安裝 EzLib</h2>
 
-            <h3 style="margin-top: 8px;">1. VS Code＋PROS</h3>
-            <p>建議用 <a href="https://code.visualstudio.com/" target="_blank" style="color: var(--accent-blue);">VS Code</a>，安裝 <a href="https://marketplace.visualstudio.com/items?itemName=sigbots.pros" target="_blank" style="color: var(--accent-blue);">PROS</a> extension，再跟提示安裝 toolchain。新建專案選 <strong>v5</strong>，kernel 建議 <strong>4.2.x</strong>（EzLib 範例用 4.2.3）。</p>
-            <p>建議同時裝 <a href="https://marketplace.visualstudio.com/items?itemName=llvm-vs-code-extensions.vscode-clangd" target="_blank" style="color: var(--accent-blue);">clangd</a> 做補全／lint。</p>
-
-            <h3 style="margin-top: 24px;">2. LemLib（若由空 PROS 專案開始）</h3>
-            <p>開 PROS integrated terminal，執行：</p>
-            <div class="code-block-wrapper">
-                <div class="code-header">Terminal</div>
-                <div class="code-block">
-pros c add-depot LemLib https://raw.githubusercontent.com/LemLib/LemLib/depot/stable.json
-pros c apply LemLib
-                </div>
-            </div>
-            <p>喺 <code>main.cpp</code> 頂部加：</p>
-            <div class="code-block-wrapper">
-                <div class="code-block">
-<span class="c-kw">#include</span> <span class="c-st">"lemlib/api.hpp"</span> <span class="c-co">// IWYU pragma: keep</span>
-                </div>
-            </div>
-
-            <h3 style="margin-top: 24px;">3. EzLib</h3>
             <div class="callout success">
                 <div class="callout-icon">📥</div>
                 <div class="callout-content">
-                    <h4>下載完整專案（最簡單）</h4>
-                    <p><a href="https://gofile.io/d/ltHiTh" target="_blank" style="color: var(--accent-blue); font-weight: 700;">下載 ezLib.zip</a> → 解壓 → PROS 開呢個資料夾。入面已有 LemLib＋EzLib＋範例 <code>main.cpp</code>。</p>
+                    <h4>直接裝 EzLib zip 就得</h4>
+                    <p><a href="https://gofile.io/d/ltHiTh" target="_blank" style="color: var(--accent-blue); font-weight: 700;">下載 ezLib.zip</a> → 解壓 → 用 PROS／VS Code 開呢個資料夾。完成。</p>
+                    <p>Zip 入面已包含 <strong>EzLib + LemLib + 範例 <code>main.cpp</code></strong>。後面會用到 <code>chassis</code>／odom 等 LemLib API，但<strong>唔使另外 <code>pros c apply LemLib</code></strong>——已經裝喺專案入面。</p>
                 </div>
             </div>
-            <p>若只套 template library：用 <code>pros c apply</code> 套入對應版本嘅 <code>ezlib@x.y.z.zip</code>（見發佈包說明）。</p>
+
+            <div class="callout info">
+                <div class="callout-icon">🛠️</div>
+                <div class="callout-content">
+                    <h4>唯一前提：VS Code＋PROS</h4>
+                    <p>用 <a href="https://code.visualstudio.com/" target="_blank" style="color: var(--accent-blue);">VS Code</a> 裝 <a href="https://marketplace.visualstudio.com/items?itemName=sigbots.pros" target="_blank" style="color: var(--accent-blue);">PROS</a> extension＋toolchain，先可以 build／upload。建議一併裝 <a href="https://marketplace.visualstudio.com/items?itemName=llvm-vs-code-extensions.vscode-clangd" target="_blank" style="color: var(--accent-blue);">clangd</a>。Kernel 跟 zip 內專案即可（範例 4.2.3）。</p>
+                </div>
+            </div>
+
+            <p>開檔後 <code>main.cpp</code> 頂部已有 <code>#include "lemlib/api.hpp"</code>；之後章節只教你<strong>改 port／輪距／odom／PID</strong>，唔使由空專案再裝庫。</p>
 
             <div class="section-divider"></div>
 

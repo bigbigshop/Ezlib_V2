@@ -58,7 +58,7 @@
         
         <div class="nav-group">
             <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">Chapter 1 · Declare &amp; Chassis</div>
-            <a href="#ch1-install" class="nav-link">📦 Install PROS / LemLib / EzLib</a>
+            <a href="#ch1-install" class="nav-link">📦 Install EzLib (zip)</a>
             <a href="#ch1-structure" class="nav-link">🗂️ Project layout</a>
             <a href="#ch1-declare" class="nav-link">🔌 Declare motors / IMU</a>
             <a href="#ch1-drivetrain" class="nav-link">🛞 Drivetrain (track / wheels)</a>
@@ -278,7 +278,7 @@
                 <h2>Start here (recommended path)</h2>
                 <p style="color: var(--text-muted); margin-bottom: 16px;">Follow this order from hardware declare → <code>initialize()</code>. You do not need to bounce between the LemLib site for chassis / odom / offsets — it is covered here. For lookups use the <a href="/api-en.html">API reference</a>. Upstream: <a href="https://lemlib.readthedocs.io/en/stable/tutorials/1_getting_started.html" target="_blank" style="color: var(--accent-blue);">Getting Started</a>, <a href="https://lemlib.readthedocs.io/en/stable/tutorials/2_configuration.html" target="_blank" style="color: var(--accent-blue);">Configuration</a>.</p>
                 <ol>
-                    <li>Download the EzLib zip → open with PROS</li>
+                    <li>Download the EzLib zip → open with PROS (LemLib is already included)</li>
                     <li>Edit top of <code>main.cpp</code>: motor ports, IMU, track width, wheel size, odom</li>
                     <li>Build <code>Drivetrain</code> → <code>OdomSensors</code> → <code>Chassis</code> → <code>ezPID</code></li>
                     <li>In <code>initialize()</code>: calibrate, set PID, LiftSys</li>
@@ -288,32 +288,26 @@
 
             <div class="section-divider"></div>
 
-            <h2 id="ch1-install">Chapter 1: Install PROS / LemLib / EzLib</h2>
-            <h3 style="margin-top: 8px;">1. VS Code + PROS</h3>
-            <p>Use <a href="https://code.visualstudio.com/" target="_blank" style="color: var(--accent-blue);">VS Code</a> + the <a href="https://marketplace.visualstudio.com/items?itemName=sigbots.pros" target="_blank" style="color: var(--accent-blue);">PROS</a> extension and toolchain. Create a <strong>v5</strong> project; kernel <strong>4.2.x</strong> (EzLib samples use 4.2.3). Install <a href="https://marketplace.visualstudio.com/items?itemName=llvm-vs-code-extensions.vscode-clangd" target="_blank" style="color: var(--accent-blue);">clangd</a> for lint/completion.</p>
+            <h2 id="ch1-install">Chapter 1: Install EzLib</h2>
 
-            <h3 style="margin-top: 24px;">2. LemLib (empty PROS project)</h3>
-            <div class="code-block-wrapper">
-                <div class="code-header">Terminal</div>
-                <div class="code-block">
-pros c add-depot LemLib https://raw.githubusercontent.com/LemLib/LemLib/depot/stable.json
-pros c apply LemLib
-                </div>
-            </div>
-            <div class="code-block-wrapper">
-                <div class="code-block">
-<span class="c-kw">#include</span> <span class="c-st">"lemlib/api.hpp"</span> <span class="c-co">// IWYU pragma: keep</span>
-                </div>
-            </div>
-
-            <h3 style="margin-top: 24px;">3. EzLib</h3>
             <div class="callout success">
                 <div class="callout-icon">📥</div>
                 <div class="callout-content">
-                    <h4>Full project zip (easiest)</h4>
-                    <p><a href="https://gofile.io/d/ltHiTh" target="_blank" style="color: var(--accent-blue); font-weight: 700;">Download ezLib.zip</a> → unzip → open in PROS. LemLib + EzLib + sample <code>main.cpp</code> included.</p>
+                    <h4>Just install the EzLib zip</h4>
+                    <p><a href="https://gofile.io/d/ltHiTh" target="_blank" style="color: var(--accent-blue); font-weight: 700;">Download ezLib.zip</a> → unzip → open that folder in PROS / VS Code. Done.</p>
+                    <p>The zip already includes <strong>EzLib + LemLib + sample <code>main.cpp</code></strong>. You will use LemLib APIs (<code>chassis</code>, odom, etc.), but you do <strong>not</strong> need a separate <code>pros c apply LemLib</code> — it is already in the project.</p>
                 </div>
             </div>
+
+            <div class="callout info">
+                <div class="callout-icon">🛠️</div>
+                <div class="callout-content">
+                    <h4>Only prerequisite: VS Code + PROS</h4>
+                    <p>Install the <a href="https://marketplace.visualstudio.com/items?itemName=sigbots.pros" target="_blank" style="color: var(--accent-blue);">PROS</a> extension + toolchain in <a href="https://code.visualstudio.com/" target="_blank" style="color: var(--accent-blue);">VS Code</a> so you can build/upload. <a href="https://marketplace.visualstudio.com/items?itemName=llvm-vs-code-extensions.vscode-clangd" target="_blank" style="color: var(--accent-blue);">clangd</a> is recommended. Use the kernel that ships in the zip (samples: 4.2.3).</p>
+                </div>
+            </div>
+
+            <p><code>main.cpp</code> already has <code>#include "lemlib/api.hpp"</code>. Later chapters only cover changing ports / geometry / odom / PID — not installing libraries from scratch.</p>
 
             <div class="section-divider"></div>
 
