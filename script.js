@@ -406,6 +406,17 @@ const questionBankZhEasy = [
             explain: "拔場控，X+A。"
         },
         {
+            q: "PID 頁 Brain「Manual」掣做咩？",
+            choices: [
+                "永久退出 tuner",
+                "暫時切手控推車／機構，再撳關返繼續調",
+                "只 Print CSV",
+                "等同 force_idle 每 tick"
+            ],
+            answer: 1,
+            explain: "Manual 暫時恢復搖桿手控，方便測完推返位；再開返繼續用 L1／B 等測。"
+        },
+        {
             q: "timeout 單位？",
             choices: ["秒", "毫秒；到期停該次運動", "LVGL 幀", "tick 後 wallReset"],
             answer: 1,
@@ -534,6 +545,17 @@ const questionBankZhEasy = [
             explain: "Field unplugged; X+A."
         },
         {
+            q: "Brain PID page Manual button does what?",
+            choices: [
+                "Exits the tuner for good",
+                "Temporarily hand-drive / mechanisms; tap again to keep tuning",
+                "Only prints CSV",
+                "force_idle every tick"
+            ],
+            answer: 1,
+            explain: "Manual restores sticks so you can reposition between test runs, then turn it off to resume L1/B tests."
+        },
+        {
             q: "timeout unit?",
             choices: ["Seconds", "Milliseconds; ends that motion", "LVGL frames", "Ticks then wallReset"],
             answer: 1,
@@ -659,6 +681,17 @@ const questionBankZhEasy = [
             choices: ["清 traveled", "跑 autonomous()", "開 tuner", "刪 LVGL"],
             answer: 1,
             explain: "DOWN+B 執行 autonomous()。"
+        },
+        {
+            q: "PID Manual 開住時，邊啲會發生？",
+            choices: [
+                "仍鎖死搖桿，只改畫面邊框",
+                "搖桿推底盤；mechanism 可用；掣面顯示 Manual*",
+                "自動跑 ±12″ drive",
+                "等同接場控 teardown"
+            ],
+            answer: 1,
+            explain: "manual_override 時 apply_drive；掣顯示 Manual*；退出／場控會自動關。"
         },
         {
             q: "ezPID.waitUntilDone 大致等？",
@@ -794,6 +827,17 @@ const questionBankZhEasy = [
             explain: "DOWN+B runs autonomous()."
         },
         {
+            q: "With PID Manual on, what happens?",
+            choices: [
+                "Sticks still locked; border only",
+                "Sticks drive chassis; mechanisms work; button shows Manual*",
+                "Auto-runs ±12″ drive",
+                "Same as field-control teardown"
+            ],
+            answer: 1,
+            explain: "manual_override runs apply_drive; Manual* on UI; exit/field clears it."
+        },
+        {
             q: "ezPID.waitUntilDone waits until?",
             choices: ["1 ms", "motions_pending==0 and chassis not inMotion", "SD flush", "LiftSys only"],
             answer: 1,
@@ -835,12 +879,12 @@ const questionBankZhEasy = [
     function leadForDifficulty() {
         if (en) {
             return difficulty === 'hard'
-                ? 'Hard · 20 edge cases (async, wallReset, turn direction, alwaysCoast, teleopAnalog, offsets, …).'
-                : 'Easy · 20 basics (units, prefer ezPID.turn, zip install, odom offsets, tuner order, LiftSys, swing DriveSide).';
+                ? 'Hard · 21 edge cases (async, wallReset, turn direction, alwaysCoast, Manual mode, offsets, …).'
+                : 'Easy · 21 basics (units, prefer ezPID.turn, zip install, odom offsets, tuner order, Manual, LiftSys).';
         }
         return difficulty === 'hard'
-            ? '困難 · 20 題邊界（async、wallReset、轉向方向、alwaysCoast、teleopAnalog、offset 等）。'
-            : '容易 · 20 題基礎（單位、優先 ezPID.turn、zip 安裝、odom offset、調校次序、LiftSys、swing DriveSide）。';
+            ? '困難 · 21 題邊界（async、wallReset、轉向方向、alwaysCoast、Manual mode、offset 等）。'
+            : '容易 · 21 題基礎（單位、優先 ezPID.turn、zip 安裝、odom offset、調校次序、Manual、LiftSys）。';
     }
 
 let session = [];
