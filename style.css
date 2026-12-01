@@ -98,14 +98,19 @@ h2, h3 {
     text-align: center;
 }
 .docs-figure img {
-    max-width: min(100%, 320px);
+    max-width: min(100%, 280px);
     width: auto;
-    max-height: 240px;
+    max-height: 200px;
     height: auto;
     object-fit: contain;
     border-radius: 8px;
     border: 1px solid var(--border-color);
     background: #fff;
+}
+/* Square offset diagram is denser — keep it smaller so labels stay readable without dominating the page */
+.docs-figure--offset img {
+    max-width: min(100%, 200px);
+    max-height: 200px;
 }
 .docs-figure figcaption {
     margin-top: 10px;
