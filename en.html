@@ -362,11 +362,15 @@ pros::Imu imu(<span class="c-st">3</span>);
 
             <h2 id="ch1-drivetrain">Drivetrain</h2>
             <ul>
-                <li><strong>Track width</strong> — center-to-center left/right drive wheels (inches)</li>
+                <li><strong>Track width</strong> — center-to-center left/right drive wheels (inches); see diagram</li>
                 <li><strong>Wheel diameter</strong> — use <code>lemlib::Omniwheel::NEW_*</code> constants</li>
                 <li><strong>RPM</strong> — wheel-end rpm after gearing (often 360 with blue)</li>
                 <li><strong>Horizontal drift</strong> — start with 2–8</li>
             </ul>
+            <figure class="docs-figure">
+                <img src="assets/lemlib/track_width.png" alt="LemLib track width diagram: distance between left and right drive wheel centers" loading="lazy">
+                <figcaption>Track width = distance between drive-wheel <strong>centers</strong>.<br>Image from <a href="https://lemlib.readthedocs.io/en/stable/tutorials/2_configuration.html" target="_blank">LemLib Configuration</a></figcaption>
+            </figure>
             <div class="code-block-wrapper">
                 <div class="code-block">
 lemlib::Drivetrain drivetrain(&amp;leftMotors, &amp;rightMotors,
@@ -378,6 +382,16 @@ lemlib::Drivetrain drivetrain(&amp;leftMotors, &amp;rightMotors,
 
             <h2 id="ch1-odom">OdomSensors, TrackingWheel, offsets</h2>
             <p>Best setup: <strong>1× IMU + 1× vertical + 1× horizontal</strong> tracking wheel. Vertical = parallel to drive; horizontal = perpendicular.</p>
+            <figure class="docs-figure">
+                <img src="assets/lemlib/tracking_wheel.png" alt="LemLib tracking wheel photo / diagram" loading="lazy">
+                <figcaption>Independent tracking wheel + encoder (not a drive wheel).<br>Image from <a href="https://lemlib.readthedocs.io/en/stable/tutorials/2_configuration.html" target="_blank">LemLib Configuration</a></figcaption>
+            </figure>
+            <p>Push forward → vertical counts should <strong>increase</strong>; push right (robot frame) → horizontal should increase (else reverse).</p>
+            <p><strong>Offset</strong> = distance from the tracking center along the line perpendicular to the wheel (inches). Diagram example: left vertical 4.6", right vertical 1.7", rear horizontal 4.5" (add ± when coding).</p>
+            <figure class="docs-figure">
+                <img src="assets/lemlib/tracking_wheel_distance.png" alt="LemLib tracking wheel offset diagram with example distances" loading="lazy">
+                <figcaption>Offset = perpendicular distance from wheel to tracking center.<br>Image from <a href="https://lemlib.readthedocs.io/en/stable/tutorials/2_configuration.html" target="_blank">LemLib Configuration</a></figcaption>
+            </figure>
             <table class="notion-table">
                 <tr><th>Wheel</th><th>Side</th><th>Offset sign</th></tr>
                 <tr><td>Vertical</td><td>Left</td><td>−</td></tr>
@@ -385,7 +399,6 @@ lemlib::Drivetrain drivetrain(&amp;leftMotors, &amp;rightMotors,
                 <tr><td>Horizontal</td><td>Back</td><td>−</td></tr>
                 <tr><td>Horizontal</td><td>Front</td><td>+</td></tr>
             </table>
-            <p>Offset = distance from tracking center along the line perpendicular to the wheel (inches). Push forward → vertical counts should <strong>increase</strong>; push right → horizontal should increase (else reverse).</p>
             <div class="code-block-wrapper">
                 <div class="code-header">IMU-only (good starting point)</div>
                 <div class="code-block">

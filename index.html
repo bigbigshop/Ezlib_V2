@@ -384,9 +384,13 @@ pros::Imu imu(<span class="c-st">3</span>);
             <h2 id="ch1-drivetrain">Drivetrain（輪距、輪徑、RPM、drift）</h2>
             <p><code>lemlib::Drivetrain</code> 把左右馬達同物理尺寸交給 LemLib：</p>
             <ul>
-                <li><strong>Track width（輪距）</strong>：左右驅動輪中心之間距離（吋）。量中心到中心。</li>
+                <li><strong>Track width（輪距）</strong>：左右驅動輪中心之間距離（吋）。量中心到中心（見下圖）。</li>
                 <li><strong>Wheel diameter</strong>：用 LemLib 常數（市售標稱同實際略有差）：</li>
             </ul>
+            <figure class="docs-figure">
+                <img src="assets/lemlib/track_width.png" alt="LemLib track width diagram: distance between left and right drive wheel centers" loading="lazy">
+                <figcaption>Track width＝左右驅動輪<strong>中心</strong>之間距離。<br>圖來源：<a href="https://lemlib.readthedocs.io/en/stable/tutorials/2_configuration.html" target="_blank">LemLib Configuration</a></figcaption>
+            </figure>
             <table class="notion-table">
                 <tr><th>輪</th><th>常數</th></tr>
                 <tr><td>New 2"</td><td><code>lemlib::Omniwheel::NEW_2</code></td></tr>
@@ -427,6 +431,10 @@ pros::Imu imu(<span class="c-st">3</span>); <span class="c-co">// smart port</sp
 
             <h3 style="margin-top: 20px;">Tracking wheels（可選）</h3>
             <p><strong>垂直輪</strong>＝同驅動輪平行；<strong>水平輪</strong>＝垂直於驅動輪。Encoder 可用 ADI Optical Shaft 或 V5 Rotation。</p>
+            <figure class="docs-figure">
+                <img src="assets/lemlib/tracking_wheel.png" alt="LemLib tracking wheel photo / diagram" loading="lazy">
+                <figcaption>獨立追蹤輪＋encoder（唔係驅動輪）。<br>圖來源：<a href="https://lemlib.readthedocs.io/en/stable/tutorials/2_configuration.html" target="_blank">LemLib Configuration</a></figcaption>
+            </figure>
             <div class="callout info">
                 <div class="callout-icon">↔️</div>
                 <div class="callout-content">
@@ -436,7 +444,11 @@ pros::Imu imu(<span class="c-st">3</span>); <span class="c-co">// smart port</sp
             </div>
 
             <h3 style="margin-top: 20px;">Offset（極重要）</h3>
-            <p>Offset = 由<strong>追蹤中心</strong>沿垂直於該輪嘅線，量到輪嘅距離（吋）。符號：</p>
+            <p>Offset = 由<strong>追蹤中心</strong>沿垂直於該輪嘅線，量到輪嘅距離（吋）。下圖例：左垂直 4.6"、右垂直 1.7"、後水平 4.5"（填 code 時要加正負號）。</p>
+            <figure class="docs-figure">
+                <img src="assets/lemlib/tracking_wheel_distance.png" alt="LemLib tracking wheel offset diagram with example distances" loading="lazy">
+                <figcaption>Offset＝輪到 tracking center 嘅垂直距離（吋）。<br>圖來源：<a href="https://lemlib.readthedocs.io/en/stable/tutorials/2_configuration.html" target="_blank">LemLib Configuration</a></figcaption>
+            </figure>
             <table class="notion-table">
                 <tr><th>輪類型</th><th>位置</th><th>符號</th></tr>
                 <tr><td>垂直</td><td>左</td><td>負（−）</td></tr>

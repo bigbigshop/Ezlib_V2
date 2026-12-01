@@ -92,6 +92,29 @@ h2, h3 {
     }
 }
 
+/* --- LemLib / tutorial figures --- */
+.docs-figure {
+    margin: 20px 0 28px;
+    text-align: center;
+}
+.docs-figure img {
+    max-width: min(100%, 560px);
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: #fff;
+}
+.docs-figure figcaption {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+.docs-figure figcaption a {
+    color: var(--accent-blue);
+}
+
 /* --- Section Divider --- */
 .section-divider {
     width: 100%;
