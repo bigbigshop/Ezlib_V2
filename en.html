@@ -1108,9 +1108,22 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
             <p>To tune chassis “how hard it pushes / how hard it brakes”: unplug field control, press controller <strong>X+A</strong> (or the PID button on Brain Dash).</p>
             <p>Brain layout roughly:</p>
             <ul>
-                <li><strong>Left</strong>: which value you are tuning, live readout, <strong>Dash</strong> (back to main), <strong>Manual</strong> (when on, you can push with the stick while tuning)</li>
+                <li><strong>Left</strong>: which value you are tuning, live readout, <strong>Dash</strong> (back to main), <strong>Manual</strong> (see below)</li>
                 <li><strong>Right CONSOLE</strong>: text your program prints (see next section)</li>
             </ul>
+            <div class="callout success">
+                <div class="callout-icon">🕹️</div>
+                <div class="callout-content">
+                    <h4>Manual mode (temporary driver control)</h4>
+                    <p>After you open the PID page, arcade is off and tuner buttons own the pad—you cannot drive normally. Tap <strong>Manual</strong> on the left of the Brain screen to <strong>temporarily switch to hand control</strong>:</p>
+                    <ul>
+                        <li>When on, the button shows <strong>Manual*</strong> and a thick border; sticks drive the chassis again and mechanisms work</li>
+                        <li>Use it between ±90° / ±12″ runs to drive back to the start / against a wall without leaving the tuner</li>
+                        <li>Tap <strong>Manual</strong> again to turn it off, then continue with L1/R1/B/Y tests</li>
+                        <li>Leaving the tuner (<strong>Dash</strong> / controller <strong>X</strong>) or plugging in field control clears Manual automatically</li>
+                    </ul>
+                </div>
+            </div>
             <div class="callout info">
                 <div class="callout-icon">🧪</div>
                 <div class="callout-content">
@@ -1118,6 +1131,7 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
                     <ol>
                         <li>Clear the field, unplug competition cable; <strong>X+A</strong> enter PID</li>
                         <li><strong>① turnPID</strong>: ←→ turn fields; L1/R1 ±90° until turns settle cleanly</li>
+                        <li>Need to reposition? Tap <strong>Manual</strong>, drive back, then turn Manual off and keep testing</li>
                         <li><strong>② drivePID</strong>: then drive fields; B/Y ±12″; watch overshoot / oscillation</li>
                         <li><strong>③ headPID</strong>: last, heading while driving so the nose does not weave</li>
                         <li>Copy Print / on-screen values into <code>set_turn_constants</code> / <code>set_drive_constants</code> / <code>set_heading_constants</code></li>

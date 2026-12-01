@@ -1241,9 +1241,22 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
             <p>想調底盤「推幾硬／煞幾急」：拔場控，手掣 <strong>X+A</strong>（或者 Brain Dash 上嘅 PID 掣）。</p>
             <p>Brain 畫面大概係：</p>
             <ul>
-                <li><strong>左邊</strong>：而家調緊邊個數、live 讀數、<strong>Dash</strong>（返主畫面）、<strong>Manual</strong>（開咗可以邊調邊用手掣推車）</li>
+                <li><strong>左邊</strong>：而家調緊邊個數、live 讀數、<strong>Dash</strong>（返主畫面）、<strong>Manual</strong>（見下）</li>
                 <li><strong>右邊 CONSOLE</strong>：你用程式印出嚟嘅字（見下一節）</li>
             </ul>
+            <div class="callout success">
+                <div class="callout-icon">🕹️</div>
+                <div class="callout-content">
+                    <h4>Manual mode（暫時手控）</h4>
+                    <p>入咗 PID 頁之後，預設會停 arcade／鎖 tuner 按鍵，唔可以正常推車。撳 Brain 左邊嘅 <strong>Manual</strong> 掣即可<strong>暫時切去手控</strong>：</p>
+                    <ul>
+                        <li>開咗之後掣面顯示 <strong>Manual*</strong>、畫面有粗邊；搖桿恢復推底盤，mechanism 亦可動</li>
+                        <li>用途：測完一次 ±90°／±12″ 之後，用手掣把車推返原位／對牆，唔使退出 tuner</li>
+                        <li>再撳一次 <strong>Manual</strong> 關返，就繼續用 L1／R1／B／Y 等測 PID</li>
+                        <li>退出 tuner（<strong>Dash</strong>／手掣 <strong>X</strong>）或接上場控會自動關 Manual</li>
+                    </ul>
+                </div>
+            </div>
             <div class="callout info">
                 <div class="callout-icon">🧪</div>
                 <div class="callout-content">
@@ -1251,6 +1264,7 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
                     <ol>
                         <li>場地清空，拔裁判線；<strong>X+A</strong> 入 PID</li>
                         <li><strong>① turnPID</strong>：←→ 揀 turn P／D 等；L1／R1 測 ±90°，調到轉角準、收得定</li>
+                        <li>需要移位就撳 <strong>Manual</strong> 用手掣推返位，再關 Manual 繼續測</li>
                         <li><strong>② drivePID</strong>：再揀 drive field；B／Y 測 ±12″，睇超衝／震盪</li>
                         <li><strong>③ headPID</strong>：最後調 heading；直行時車頭唔好左右扭</li>
                         <li>滿意就 Print／抄畫面，貼返 <code>main.cpp</code> 嘅 <code>set_turn_constants</code>／<code>set_drive_constants</code>／<code>set_heading_constants</code></li>
