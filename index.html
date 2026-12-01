@@ -80,6 +80,7 @@
             <a href="#ch3-movetopoint" class="nav-link">🎯 moveToPoint 直線移動</a>
             <a href="#ch3-movetopose" class="nav-link">🚀 moveToPose 曲線姿態</a>
             <a href="#ch3-turnto" class="nav-link">🧭 turnTo 轉向控制</a>
+            <a href="#ch3-swingto" class="nav-link">↩️ swingTo 單邊擺轉</a>
         </div>
 
         <div class="nav-group">
@@ -765,7 +766,7 @@ chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">24</span>, <span
             </table>
 
             <h3 id="ch3-turnto" style="margin-top: 30px;">3. turnToHeading & turnToPoint</h3>
-            <p>專注於原地轉向 (Pivot Turn)。bind 後角向 PID 與 <code>ezPID.turn</code> 相同。</p>
+            <p>專注於原地轉向 (Pivot Turn)——兩邊輪一正一反。bind 後角向 PID 與 <code>ezPID.turn</code> 相同。</p>
 
             <div class="code-block-wrapper">
                 <div class="code-block">
@@ -776,6 +777,85 @@ chassis.<span class="c-fn">turnToPoint</span>(<span class="c-st">24</span>, <spa
     .<span class="c-vr">direction</span> = AngularDirection::CW_CLOCKWISE,
     .<span class="c-vr">minSpeed</span> = <span class="c-st">15</span>
 });
+                </div>
+            </div>
+
+            <h3 id="ch3-swingto" style="margin-top: 30px;">4. swingToHeading &amp; swingToPoint</h3>
+            <p><strong>Swing</strong>＝只郁一邊驅動輪，另一邊<strong>鎖死</strong>（pivot 喺鎖定側）。比起 <code>turnTo*</code> 佔位較小、弧線不同，適合貼牆／intake 側微轉、唔想兩邊都轉。</p>
+            <p>官方 API：<a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis14swingToHeadingEf9DriveSidei20SwingToHeadingParamsb" target="_blank" style="color: var(--accent-blue);">swingToHeading</a>／<a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis12swingToPointEff9DriveSidei18SwingToPointParamsb" target="_blank" style="color: var(--accent-blue);">swingToPoint</a>。EzLib bind 後角向仍走 <code>ezPID</code> turn PID。</p>
+
+            <figure class="docs-figure">
+                <img src="assets/lemlib/swing-turn.svg" alt="LemLib swing turn diagram: one side locked, other side drives an arc" loading="lazy">
+                <figcaption>單邊擺轉示意（鎖一邊、另一邊行弧）。<br>圖來源：<a href="https://lemlib.readthedocs.io/en/stable/tutorials/5_angular_motion.html" target="_blank">LemLib Angular Motions</a></figcaption>
+            </figure>
+
+            <div class="callout info">
+                <div class="callout-icon">🔒</div>
+                <div class="callout-content">
+                    <h4><code>DriveSide</code>（必填）</h4>
+                    <p><code>DriveSide::LEFT</code>＝鎖<strong>左</strong>輪組，右輪出力去轉；<code>DriveSide::RIGHT</code>＝鎖右、左輪出力。選邊會改變旋轉中心同弧線方向，試場時兩邊都試一次最穩。</p>
+                </div>
+            </div>
+
+            <div class="code-block-wrapper">
+                <div class="code-header">📁 swingToHeading — 轉到絕對航向</div>
+                <div class="code-block">
+chassis.<span class="c-fn">setPose</span>(<span class="c-st">0</span>, <span class="c-st">0</span>, <span class="c-st">0</span>);
+
+<span class="c-co">// 鎖左邊，擺到面向 135°</span>
+chassis.<span class="c-fn">swingToHeading</span>(<span class="c-st">135</span>, DriveSide::LEFT, <span class="c-st">1000</span>, {}, <span class="c-kw">false</span>);
+
+<span class="c-co">// 鎖右邊，限速，順時針／逆時針可指定</span>
+chassis.<span class="c-fn">swingToHeading</span>(<span class="c-st">230.5</span>, DriveSide::RIGHT, <span class="c-st">2000</span>, {
+    .<span class="c-vr">maxSpeed</span> = <span class="c-st">60</span>
+}, <span class="c-kw">false</span>);
+
+chassis.<span class="c-fn">swingToHeading</span>(-<span class="c-st">90</span>, DriveSide::LEFT, <span class="c-st">1500</span>, {
+    .<span class="c-vr">direction</span> = AngularDirection::CCW_COUNTERCLOCKWISE
+}, <span class="c-kw">false</span>);
+                </div>
+            </div>
+
+            <div class="code-block-wrapper">
+                <div class="code-header">📁 swingToPoint — 轉到面向場上某點</div>
+                <div class="code-block">
+<span class="c-co">// 鎖左，面向 (45, -45)</span>
+chassis.<span class="c-fn">swingToPoint</span>(<span class="c-st">45</span>, -<span class="c-st">45</span>, DriveSide::LEFT, <span class="c-st">1000</span>, {}, <span class="c-kw">false</span>);
+
+<span class="c-co">// 車尾對準該點（forwards = false），鎖右</span>
+chassis.<span class="c-fn">swingToPoint</span>(<span class="c-st">45</span>, -<span class="c-st">45</span>, DriveSide::RIGHT, <span class="c-st">1000</span>, {
+    .<span class="c-vr">forwards</span> = <span class="c-kw">false</span>
+}, <span class="c-kw">false</span>);
+
+<span class="c-co">// 連招：minSpeed + earlyExitRange → 接近目標就提早切下一動</span>
+chassis.<span class="c-fn">swingToPoint</span>(<span class="c-st">7.5</span>, <span class="c-st">7.5</span>, DriveSide::RIGHT, <span class="c-st">2000</span>, {
+    .<span class="c-vr">minSpeed</span> = <span class="c-st">60</span>,
+    .<span class="c-vr">earlyExitRange</span> = <span class="c-st">5</span>
+}, <span class="c-kw">false</span>);
+                </div>
+            </div>
+
+            <table class="notion-table">
+                <tr><th>參數</th><th>說明</th></tr>
+                <tr><td><code>theta</code> / <code>x,y</code></td><td>目標絕對航向（度），或要面向嘅場上點（吋）</td></tr>
+                <tr><td><code>lockedSide</code></td><td><code>DriveSide::LEFT</code> 或 <code>RIGHT</code>——邊邊唔郁</td></tr>
+                <tr><td><code>timeout</code></td><td>最長時間（ms）；到期即停</td></tr>
+                <tr><td><code>direction</code></td><td><code>AUTO</code>（預設）／<code>CW_CLOCKWISE</code>／<code>CCW_COUNTERCLOCKWISE</code></td></tr>
+                <tr><td><code>maxSpeed</code> / <code>minSpeed</code></td><td>0–127；<code>minSpeed &gt; 0</code> 時 settle 較鬆、較平滑</td></tr>
+                <tr><td><code>earlyExitRange</code></td><td>距目標幾多度就提早 exit（通常配 <code>minSpeed</code>）</td></tr>
+                <tr><td><code>forwards</code></td><td>僅 <code>swingToPoint</code>：<code>false</code>＝用車尾對準該點</td></tr>
+                <tr><td><code>async</code></td><td>預設 <code>true</code>；auton 想阻塞就傳 <code>false</code> 或之後 <code>waitUntilDone()</code></td></tr>
+            </table>
+
+            <div class="callout warning">
+                <div class="callout-icon">⚠️</div>
+                <div class="callout-content">
+                    <h4>同 turnTo 點揀</h4>
+                    <ul>
+                        <li>要<strong>原地轉、兩邊對稱</strong> → <code>turnToHeading</code>／<code>ezPID.turn</code></li>
+                        <li>要<strong>弧線、鎖一邊、少佔空間</strong>（例如 intake 側貼 stake）→ <code>swingTo*</code></li>
+                        <li><code>swingToPoint</code> 目標太近（&lt;~10"）會好難準——同 turnToPoint 一樣，距離遠啲較穩</li>
+                    </ul>
                 </div>
             </div>
 

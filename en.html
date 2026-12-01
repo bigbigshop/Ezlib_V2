@@ -80,6 +80,7 @@
             <a href="#ch3-movetopoint" class="nav-link">🎯 moveToPoint straight</a>
             <a href="#ch3-movetopose" class="nav-link">🚀 moveToPose curved pose</a>
             <a href="#ch3-turnto" class="nav-link">🧭 turnTo heading control</a>
+            <a href="#ch3-swingto" class="nav-link">↩️ swingTo one-side swing</a>
         </div>
 
         <div class="nav-group">
@@ -642,7 +643,7 @@ chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">24</span>, <span
             </table>
 
             <h3 id="ch3-turnto" style="margin-top: 30px;">3. turnToHeading &amp; turnToPoint</h3>
-            <p>In-place pivot turns. After bind, angular PID matches <code>ezPID.turn</code>.</p>
+            <p>In-place pivot turns (both sides opposite). After bind, angular PID matches <code>ezPID.turn</code>.</p>
 
             <div class="code-block-wrapper">
                 <div class="code-block">
@@ -653,6 +654,75 @@ chassis.<span class="c-fn">turnToPoint</span>(<span class="c-st">24</span>, <spa
     .<span class="c-vr">direction</span> = AngularDirection::CW_CLOCKWISE,
     .<span class="c-vr">minSpeed</span> = <span class="c-st">15</span>
 });
+                </div>
+            </div>
+
+            <h3 id="ch3-swingto" style="margin-top: 30px;">4. swingToHeading &amp; swingToPoint</h3>
+            <p>A <strong>swing</strong> drives only one half of the drivetrain while the other side is <strong>locked</strong> (pivot on the locked side). Different footprint than <code>turnTo*</code> — useful when you want an arc or to keep one side planted.</p>
+            <p>API: <a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis14swingToHeadingEf9DriveSidei20SwingToHeadingParamsb" target="_blank" style="color: var(--accent-blue);">swingToHeading</a> / <a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis12swingToPointEff9DriveSidei18SwingToPointParamsb" target="_blank" style="color: var(--accent-blue);">swingToPoint</a>. After EzLib bind, angular output still uses <code>ezPID</code> turn gains.</p>
+
+            <figure class="docs-figure">
+                <img src="assets/lemlib/swing-turn.svg" alt="LemLib swing turn diagram: one side locked, other side drives an arc" loading="lazy">
+                <figcaption>One side locked; the other drives an arc.<br>Image from <a href="https://lemlib.readthedocs.io/en/stable/tutorials/5_angular_motion.html" target="_blank">LemLib Angular Motions</a></figcaption>
+            </figure>
+
+            <div class="callout info">
+                <div class="callout-icon">🔒</div>
+                <div class="callout-content">
+                    <h4><code>DriveSide</code> (required)</h4>
+                    <p><code>DriveSide::LEFT</code> locks the <strong>left</strong> motors (right side powers the turn); <code>DriveSide::RIGHT</code> locks the right. Which side you lock changes the pivot and arc — try both on the field.</p>
+                </div>
+            </div>
+
+            <div class="code-block-wrapper">
+                <div class="code-header">📁 swingToHeading — absolute heading</div>
+                <div class="code-block">
+chassis.<span class="c-fn">setPose</span>(<span class="c-st">0</span>, <span class="c-st">0</span>, <span class="c-st">0</span>);
+chassis.<span class="c-fn">swingToHeading</span>(<span class="c-st">135</span>, DriveSide::LEFT, <span class="c-st">1000</span>, {}, <span class="c-kw">false</span>);
+chassis.<span class="c-fn">swingToHeading</span>(<span class="c-st">230.5</span>, DriveSide::RIGHT, <span class="c-st">2000</span>, {
+    .<span class="c-vr">maxSpeed</span> = <span class="c-st">60</span>
+}, <span class="c-kw">false</span>);
+chassis.<span class="c-fn">swingToHeading</span>(-<span class="c-st">90</span>, DriveSide::LEFT, <span class="c-st">1500</span>, {
+    .<span class="c-vr">direction</span> = AngularDirection::CCW_COUNTERCLOCKWISE
+}, <span class="c-kw">false</span>);
+                </div>
+            </div>
+
+            <div class="code-block-wrapper">
+                <div class="code-header">📁 swingToPoint — face a field point</div>
+                <div class="code-block">
+chassis.<span class="c-fn">swingToPoint</span>(<span class="c-st">45</span>, -<span class="c-st">45</span>, DriveSide::LEFT, <span class="c-st">1000</span>, {}, <span class="c-kw">false</span>);
+chassis.<span class="c-fn">swingToPoint</span>(<span class="c-st">45</span>, -<span class="c-st">45</span>, DriveSide::RIGHT, <span class="c-st">1000</span>, {
+    .<span class="c-vr">forwards</span> = <span class="c-kw">false</span>
+}, <span class="c-kw">false</span>);
+chassis.<span class="c-fn">swingToPoint</span>(<span class="c-st">7.5</span>, <span class="c-st">7.5</span>, DriveSide::RIGHT, <span class="c-st">2000</span>, {
+    .<span class="c-vr">minSpeed</span> = <span class="c-st">60</span>,
+    .<span class="c-vr">earlyExitRange</span> = <span class="c-st">5</span>
+}, <span class="c-kw">false</span>);
+                </div>
+            </div>
+
+            <table class="notion-table">
+                <tr><th>Param</th><th>Notes</th></tr>
+                <tr><td><code>theta</code> / <code>x,y</code></td><td>Absolute heading (°), or point to face (inches)</td></tr>
+                <tr><td><code>lockedSide</code></td><td><code>DriveSide::LEFT</code> or <code>RIGHT</code></td></tr>
+                <tr><td><code>timeout</code></td><td>Hard limit (ms)</td></tr>
+                <tr><td><code>direction</code></td><td><code>AUTO</code> / <code>CW_CLOCKWISE</code> / <code>CCW_COUNTERCLOCKWISE</code></td></tr>
+                <tr><td><code>maxSpeed</code> / <code>minSpeed</code></td><td>0–127; non-zero <code>minSpeed</code> → smoother, looser settle</td></tr>
+                <tr><td><code>earlyExitRange</code></td><td>Exit early within N° (pair with <code>minSpeed</code>)</td></tr>
+                <tr><td><code>forwards</code></td><td><code>swingToPoint</code> only: <code>false</code> = face with the back</td></tr>
+                <tr><td><code>async</code></td><td>Default <code>true</code>; pass <code>false</code> to block in auton</td></tr>
+            </table>
+
+            <div class="callout warning">
+                <div class="callout-icon">⚠️</div>
+                <div class="callout-content">
+                    <h4>vs turnTo</h4>
+                    <ul>
+                        <li>Symmetric in-place turn → <code>turnToHeading</code> / <code>ezPID.turn</code></li>
+                        <li>Arc / one side planted → <code>swingTo*</code></li>
+                        <li>Avoid facing points closer than ~10″ — same tip as <code>turnToPoint</code></li>
+                    </ul>
                 </div>
             </div>
 

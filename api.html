@@ -125,11 +125,13 @@
                 <tr><td><code>getPose()</code> / <code>setPose(...)</code></td><td>讀／寫位姿</td></tr>
                 <tr><td><code>moveToPoint(x, y, timeout, params{})</code></td><td>直線去點</td></tr>
                 <tr><td><code>moveToPose(x, y, theta, timeout, params{})</code></td><td>曲線到位姿</td></tr>
-                <tr><td><code>turnToHeading</code> / <code>turnToPoint</code></td><td>轉向</td></tr>
-                <tr><td><code>swingToHeading</code> / <code>swingToPoint</code></td><td>單邊擺轉</td></tr>
+                <tr><td><code>turnToHeading</code> / <code>turnToPoint</code></td><td>兩邊 pivot 轉向</td></tr>
+                <tr><td><code>swingToHeading(theta, lockedSide, timeout, params{}, async)</code></td><td>鎖一邊擺到絕對航向</td></tr>
+                <tr><td><code>swingToPoint(x, y, lockedSide, timeout, params{}, async)</code></td><td>鎖一邊擺到面向點</td></tr>
                 <tr><td><code>tank</code> / <code>arcade</code> / <code>curvature</code></td><td>手制（教學 opcontrol）</td></tr>
             </table>
-            <p>常用 params 欄位：<code>forwards</code>、<code>maxSpeed</code>、<code>minSpeed</code>、<code>earlyExitRange</code>、<code>horizontalDrift</code> 等（見 LemLib <code>MoveToPoseParams</code>）。</p>
+            <p><strong>swing</strong> 必填 <code>DriveSide::LEFT</code>／<code>RIGHT</code>（邊邊鎖死）。Params：<code>direction</code>、<code>maxSpeed</code>、<code>minSpeed</code>、<code>earlyExitRange</code>；<code>swingToPoint</code> 另有 <code>forwards</code>。教學見 <a href="/#ch3-swingto">swingTo 單邊擺轉</a>；官方 <a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis14swingToHeadingEf9DriveSidei20SwingToHeadingParamsb" target="_blank" style="color: var(--accent-blue);">swingToHeading</a>。</p>
+            <p>其他常用 params：<code>lead</code>、<code>horizontalDrift</code>（<code>MoveToPoseParams</code>）等。</p>
 
             <div class="section-divider"></div>
 

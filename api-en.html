@@ -120,9 +120,12 @@
                 <tr><td><code>calibrate()</code></td><td>IMU / tracking wheels</td></tr>
                 <tr><td><code>getPose()</code> / <code>setPose(...)</code></td><td>Read / write pose</td></tr>
                 <tr><td><code>moveToPoint</code> / <code>moveToPose</code></td><td>Point / pose motions</td></tr>
-                <tr><td><code>turnTo*</code> / <code>swingTo*</code></td><td>Turns / swings</td></tr>
+                <tr><td><code>turnToHeading</code> / <code>turnToPoint</code></td><td>Two-side pivot turns</td></tr>
+                <tr><td><code>swingToHeading(theta, lockedSide, timeout, …)</code></td><td>Lock one side; swing to absolute heading</td></tr>
+                <tr><td><code>swingToPoint(x, y, lockedSide, timeout, …)</code></td><td>Lock one side; swing to face a point</td></tr>
                 <tr><td><code>tank</code> / <code>arcade</code> / <code>curvature</code></td><td>Driver control</td></tr>
             </table>
+            <p><strong>swing</strong> requires <code>DriveSide::LEFT</code> / <code>RIGHT</code>. Params: <code>direction</code>, <code>maxSpeed</code>, <code>minSpeed</code>, <code>earlyExitRange</code>; <code>swingToPoint</code> also has <code>forwards</code>. Tutorial: <a href="/en.html#ch3-swingto">swingTo</a>. Official: <a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis14swingToHeadingEf9DriveSidei20SwingToHeadingParamsb" target="_blank" style="color: var(--accent-blue);">swingToHeading</a>.</p>
 
             <div class="section-divider"></div>
 
