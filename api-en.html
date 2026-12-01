@@ -100,7 +100,7 @@
             <table class="notion-table">
                 <tr><th>Method</th><th>Notes</th></tr>
                 <tr><td><code>drive(inches, max_speed, timeout=1500, async=false)</code></td><td>Straight along current heading; negative = reverse</td></tr>
-                <tr><td><code>turn(angle_deg, max_speed, timeout=1500, async=false)</code></td><td><strong>Absolute</strong> heading</td></tr>
+                <tr><td><code>turn(angle_deg, max_speed, timeout=1500, async=false)</code></td><td><strong>Absolute</strong> heading; both-side pivot, shortest path. <strong>No direction / side lock</strong></td></tr>
                 <tr><td><code>set_drive_constants(kP, kI, kD, startI)</code></td><td>Linear PID</td></tr>
                 <tr><td><code>set_heading_constants(...)</code></td><td>Heading lock while driving</td></tr>
                 <tr><td><code>set_turn_constants(...)</code></td><td>In-place turn (+ LemLib angular after bind)</td></tr>

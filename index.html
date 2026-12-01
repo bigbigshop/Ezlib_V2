@@ -620,6 +620,15 @@ ezPID.<span class="c-fn">turn</span>(<span class="c-st">0</span>, <span class="c
                 </div>
             </div>
 
+            <div class="callout success">
+                <div class="callout-icon">✅</div>
+                <div class="callout-content">
+                    <h4>轉向優先用 <code>ezPID.turn</code></h4>
+                    <p>日常 auton 轉角請先用呢個。佢係<strong>兩邊一齊</strong>嘅 pivot turn，誤差用 wrap180 → <strong>永遠走最短路徑</strong>。</p>
+                    <p><strong>冇得揀左右／順逆時針</strong>：API 無 <code>direction</code>、亦<strong>唔會鎖單邊</strong>（唔係 swing）。若一定要強制 CW／CCW → <code>chassis.turnToHeading(..., {.direction = ...})</code>；若要鎖一邊擺弧 → <code>chassis.swingTo*</code>（見第三章）。</p>
+                </div>
+            </div>
+
             <div class="callout warning">
                 <div class="callout-icon">⚠️</div>
                 <div class="callout-content">
@@ -766,7 +775,7 @@ chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">24</span>, <span
             </table>
 
             <h3 id="ch3-turnto" style="margin-top: 30px;">3. turnToHeading & turnToPoint</h3>
-            <p>專注於原地轉向 (Pivot Turn)——兩邊輪一正一反。bind 後角向 PID 與 <code>ezPID.turn</code> 相同。</p>
+            <p><strong>預設仍然優先 <code>ezPID.turn</code></strong>。只有需要 <code>direction</code>（強制 CW／CCW）、<code>minSpeed</code>／<code>earlyExitRange</code>、或面向場上點（<code>turnToPoint</code>）先用下面。兩邊 pivot；bind 後角向 PID 同 <code>ezPID.turn</code>。</p>
 
             <div class="code-block-wrapper">
                 <div class="code-block">
@@ -850,11 +859,12 @@ chassis.<span class="c-fn">swingToPoint</span>(<span class="c-st">7.5</span>, <s
             <div class="callout warning">
                 <div class="callout-icon">⚠️</div>
                 <div class="callout-content">
-                    <h4>同 turnTo 點揀</h4>
+                    <h4>點揀轉向 API</h4>
                     <ul>
-                        <li>要<strong>原地轉、兩邊對稱</strong> → <code>turnToHeading</code>／<code>ezPID.turn</code></li>
-                        <li>要<strong>弧線、鎖一邊、少佔空間</strong>（例如 intake 側貼 stake）→ <code>swingTo*</code></li>
-                        <li><code>swingToPoint</code> 目標太近（&lt;~10"）會好難準——同 turnToPoint 一樣，距離遠啲較穩</li>
+                        <li><strong>日常轉角</strong> → <code>ezPID.turn</code>（最短路、兩邊 pivot；<strong>唔可以揀左右</strong>）</li>
+                        <li>要<strong>強制順／逆時針</strong> → <code>chassis.turnToHeading</code>＋<code>.direction</code></li>
+                        <li>要<strong>鎖一邊擺弧</strong> → <code>swingTo*</code>＋<code>DriveSide</code></li>
+                        <li><code>swingToPoint</code>／<code>turnToPoint</code> 目標太近（&lt;~10"）會難準——距離遠啲較穩</li>
                     </ul>
                 </div>
             </div>

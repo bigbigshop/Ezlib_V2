@@ -497,6 +497,15 @@ ezPID.<span class="c-fn">turn</span>(<span class="c-st">0</span>, <span class="c
                 </div>
             </div>
 
+            <div class="callout success">
+                <div class="callout-icon">✅</div>
+                <div class="callout-content">
+                    <h4>Prefer <code>ezPID.turn</code> for turns</h4>
+                    <p>Default auton turns should use this. It is a <strong>both-sides</strong> pivot; wrap180 → always the <strong>shortest path</strong>.</p>
+                    <p><strong>No left/right / CW/CCW choice</strong>: no <code>direction</code> param, and it does <strong>not</strong> lock one side (not a swing). Forced CW/CCW → <code>chassis.turnToHeading(..., {.direction = ...})</code>; lock one side → <code>chassis.swingTo*</code> (Ch.3).</p>
+                </div>
+            </div>
+
             <div class="callout warning">
                 <div class="callout-icon">⚠️</div>
                 <div class="callout-content">
@@ -643,7 +652,7 @@ chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">24</span>, <span
             </table>
 
             <h3 id="ch3-turnto" style="margin-top: 30px;">3. turnToHeading &amp; turnToPoint</h3>
-            <p>In-place pivot turns (both sides opposite). After bind, angular PID matches <code>ezPID.turn</code>.</p>
+            <p><strong>Prefer <code>ezPID.turn</code> for normal auton turns.</strong> Use these only when you need <code>direction</code> (forced CW/CCW), <code>minSpeed</code>/<code>earlyExitRange</code>, or facing a field point (<code>turnToPoint</code>). Both-side pivot; after bind, angular PID matches <code>ezPID.turn</code>.</p>
 
             <div class="code-block-wrapper">
                 <div class="code-block">
@@ -717,11 +726,12 @@ chassis.<span class="c-fn">swingToPoint</span>(<span class="c-st">7.5</span>, <s
             <div class="callout warning">
                 <div class="callout-icon">⚠️</div>
                 <div class="callout-content">
-                    <h4>vs turnTo</h4>
+                    <h4>Which turn API?</h4>
                     <ul>
-                        <li>Symmetric in-place turn → <code>turnToHeading</code> / <code>ezPID.turn</code></li>
-                        <li>Arc / one side planted → <code>swingTo*</code></li>
-                        <li>Avoid facing points closer than ~10″ — same tip as <code>turnToPoint</code></li>
+                        <li><strong>Normal turns</strong> → <code>ezPID.turn</code> (shortest path, both sides; <strong>no L/R choice</strong>)</li>
+                        <li><strong>Forced CW/CCW</strong> → <code>chassis.turnToHeading</code> + <code>.direction</code></li>
+                        <li><strong>Lock one side / arc</strong> → <code>swingTo*</code> + <code>DriveSide</code></li>
+                        <li>Avoid facing points closer than ~10″</li>
                     </ul>
                 </div>
             </div>
