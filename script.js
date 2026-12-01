@@ -273,7 +273,7 @@ function initJudgeQuiz() {
               done: (s, t) => `Done · ${s}/${t}`,
               pass: 'Fluent with EzLib',
               fail: 'Not yet “fluent with EzLib” — re-read the related chapters and retry',
-              passHint: 'Pass line: ≥90% correct. Review Chapter 7 Dash/LVGL, Chapter 2 units, and Chapter 4 reset.',
+              passHint: 'Pass line: ≥90%. Review Ch.1 declare/odom, Ch.2 ezPID.turn, Ch.7 tuner order, Ch.8 LiftSys.',
               retry: 'Try again',
               optGroup: 'Options'
           }
@@ -289,899 +289,529 @@ function initJudgeQuiz() {
               done: (s, t) => `完成 · ${s}/${t}`,
               pass: '熟用 EzLib',
               fail: '未達「熟用 EzLib」——再讀相關章節後重試',
-              passHint: '及格線：答對率 ≥90%。建議對照第七章 Dash／LVGL、第二章單位、第四章 reset。',
+              passHint: '及格線 ≥90%。對照第一章 odom／安裝、第二章 ezPID.turn、第七章調校次序、第八章 LiftSys。',
               retry: '再試一次',
               optGroup: '選項'
           };
-    const questionBankZhEasy = [
+const questionBankZhEasy = [
         {
-            q: "ezPID.drive(distance, …) 的距離單位是？",
-            choices: [
-                "英吋（與行程一致）",
-                "公分（再自行換算）",
-                "編碼器輸出度數",
-                "LemLib 的 tile"
-            ],
+            q: "ezPID.drive 的距離單位是？",
+            choices: ["英吋", "公分", "馬達度數", "tile"],
             answer: 0,
-            explain: "drive 距離單位為英吋。"
+            explain: "drive 用英吋。"
         },
         {
-            q: "ezPID.turn 的目標角度是？",
-            choices: [
-                "相對目前航向差值",
-                "絕對航向（度）值",
-                "以弧度表示目標",
-                "僅輪式角度目標"
-            ],
+            q: "日常 auton 轉向應優先用？",
+            choices: ["chassis.swingToHeading", "ezPID.turn", "只用 turnToPoint", "手推改 θ"],
             answer: 1,
-            explain: "turn 目標為絕對航向（度）。"
+            explain: "優先 ezPID.turn（兩邊 pivot、最短路）。"
         },
         {
-            q: "bindEzDrive 之後，moveToPose 主要使用？",
-            choices: [
-                "建構時 LemLib 增益",
-                "另一套獨立 angular",
-                "與轉向共用 ezPID",
-                "只改畫面不改出力"
-            ],
+            q: "ezPID.turn 可否指定順／逆時針或鎖一邊？",
+            choices: ["可以 direction", "可以 DriveSide", "唔得；永遠最短路、兩邊轉", "只可以鎖左"],
             answer: 2,
-            explain: "bind 後 moveToPose／turnTo* 共用 ezPID。"
+            explain: "無 direction／鎖邊；要強制方向用 turnTo*，鎖邊用 swingTo*。"
         },
         {
-            q: "在 Brain 上查看電量／位姿／溫度，主要靠？",
+            q: "安裝 EzLib 時要另外 pros c apply LemLib 嗎？",
+            choices: ["一定要先裝 LemLib", "唔使；zip 已含 LemLib", "只裝 clangd 就得", "要手動 git clone"],
+            answer: 1,
+            explain: "下載 EzLib zip 開專案即可，LemLib 已內含。"
+        },
+        {
+            q: "垂直追蹤輪在車左邊，offset 符號應係？",
+            choices: ["正（＋）", "負（−）", "永遠 0", "同輪徑一樣"],
+            answer: 1,
+            explain: "垂直輪：左−／右＋；水平輪：後−／前＋。"
+        },
+        {
+            q: "OdomSensors 冇追蹤輪嗰個參數填？",
+            choices: ["0", "false", "nullptr", "空字串"],
+            answer: 2,
+            explain: "冇就填 nullptr。"
+        },
+        {
+            q: "PID 調校建議次序？",
+            choices: ["drive → turn → head", "head → drive → turn", "turn → drive → head", "三套一齊亂調"],
+            answer: 2,
+            explain: "先 turnPID，再 drivePID，最後 headPID。"
+        },
+        {
+            q: "bindEzDrive 之後 moveToPose／turnTo*／swingTo* 出力主要靠？",
+            choices: ["建構時 LemLib gains", "ezPID 同一套", "另一獨立 angular", "只改畫面"],
+            answer: 1,
+            explain: "bind 後共用 ezPID。"
+        },
+        {
+            q: "LiftSys alwaysCoast(true) 的意思？",
             choices: [
-                "PC 端 USB terminal",
-                "Dash（telem_dash）",
-                "只讀 SD 內 CSV",
-                "只靠手掣三行字"
+                "連 moveTo 都永遠 COAST",
+                "手動 COAST；moveTo／hold 仍 HOLD",
+                "關閉 soft limit",
+                "只改顯示唔改 brake"
             ],
             answer: 1,
-            explain: "使用 Brain 上的 Dash。"
+            explain: "手動永遠 COAST；閉環仍 HOLD。"
         },
         {
-            q: "練習場用 ←→ 切換 auton 時，會 set_pose(0,0,0) 嗎？",
-            choices: [
-                "不會，只更換名稱",
-                "會，每次都先歸零",
-                "只清除 X／Y 軸",
-                "會並執行 wallReset"
-            ],
+            q: "setCoastBelow 主要用途？",
+            choices: ["提高 max 限位", "低位額外 coast 防過熱", "強制 raise gains", "取代 alwaysCoast"],
+            answer: 1,
+            explain: "低過 threshold 額外 coast。"
+        },
+        {
+            q: "swingToHeading 必填邊個參數？",
+            choices: ["lead", "DriveSide（鎖邊）", "只填 timeout", "必須 forwards=false"],
+            answer: 1,
+            explain: "要指定 DriveSide::LEFT 或 RIGHT。"
+        },
+        {
+            q: "要改 Dash DRV／MCH 溫度對應，應改？",
+            choices: ["dash_config", "telem_dash.cpp 庫檔", "liblvgl", "auton_select"],
             answer: 0,
-            explain: "←→ 只換名稱，不重設位姿。"
+            explain: "改 customs/dash_config。"
         },
         {
-            q: "練習場單獨按 DOWN（未按 B／Y）會？",
-            choices: [
-                "直接開啟 PID tuner",
-                "刪除全部 LVGL 頁",
-                "返回 Dash（常 reset）",
-                "只寫入 CSV header"
-            ],
-            answer: 2,
-            explain: "DOWN 返回 Dash；練習場通常 reset_pid。"
-        },
-        {
-            q: "長距離 Auto 不宜全程只信 odometry，主因是？",
-            choices: [
-                "ezPID 無法走遠路",
-                "PROS 禁止 getPose",
-                "moveToPose 不用位姿",
-                "會漂移，中段要 reset"
-            ],
-            answer: 3,
-            explain: "碰撞／打滑累積誤差，需中段 reset。"
-        },
-        {
-            q: "getRealPose 的主要用途是？",
-            choices: [
-                "必須先填 CAD offset",
-                "做相對位姿校正用",
-                "等同 wallReset 撞牆",
-                "只改 θ 不改 XY"
-            ],
+            q: "MotorGroup.get_temperature(index) 的 index？",
+            choices: ["smart-port 號", "宣告 list 次序（0 起）", "負 port", "隨縁"],
             answer: 1,
-            explain: "以距離感測做相對位姿校正。"
+            explain: "係 list 次序，唔係 port 號。"
         },
         {
-            q: "要改 DRV／MCH 溫度對應哪顆馬達，應改？",
-            choices: [
-                "dash_config.hpp 對照",
-                "telem_dash.cpp 寫死",
-                "重編 liblvgl.a 庫",
-                "auton_select 註冊表"
-            ],
-            answer: 0,
-            explain: "修改 customs/dash_config.hpp。"
-        },
-        {
-            q: "練習場如何進入 PID tuner？",
-            choices: [
-                "接場控後只按 X",
-                "必須先插入 SD 卡",
-                "拔場控後按 X+A",
-                "DOWN+Y 直接進入"
-            ],
-            answer: 2,
-            explain: "拔除場控後按 X+A。"
-        },
-        {
-            q: "timeout 單位與逾時行為是？",
-            choices: [
-                "秒；只寫一筆 log",
-                "tick；自動 wallReset",
-                "以 LVGL 幀計時",
-                "毫秒；該次運動停止"
-            ],
-            answer: 3,
-            explain: "timeout 為毫秒；届滿停止該次運動。"
-        },
-        {
-            q: "set_heading_constants 主要服務？",
-            choices: [
-                "moveToPose 曲線角向",
-                "drive 直線時鎖航向",
-                "全部 turnTo* 專用",
-                "只改手掣上顯示"
-            ],
+            q: "長 auton 全程只信 odom 有咩問題？",
+            choices: ["ezPID 行唔遠", "會漂移，中段要 reset", "PROS 禁止 getPose", "moveToPose 無位姿"],
             answer: 1,
-            explain: "heading 用於 drive() 直線鎖向。"
+            explain: "碰撞／打滑累積誤差。"
         },
         {
-            q: "MotorGroup.get_temperature(index) 的 index 是？",
-            choices: [
-                "宣告 list 次序（0 起）",
-                "等於 smart-port 號碼",
-                "開機掃到的第一顆",
-                "反轉馬達要用負值"
-            ],
-            answer: 0,
-            explain: "是 MotorGroup 宣告次序，不是 port 號。"
-        },
-        {
-            q: "getRealPose 遇到不可信讀數時通常？",
-            choices: [
-                "仍然強制寫入位姿",
-                "斜角再大也照樣用",
-                "跳過並回傳 expected",
-                "固定回 -1 令崩潰"
-            ],
-            answer: 2,
-            explain: "低可信或大斜角會跳過該次修正。"
-        },
-        {
-            q: "手推車量測 For PID Distance，應看？",
-            choices: [
-                "只能看 PC terminal",
-                "必須開著 PID tuner",
-                "只能事後開 CSV 檔",
-                "手掣 menu 1 的 D:"
-            ],
-            answer: 3,
-            explain: "displayMenu=1 顯示 get_traveled()（英吋）。"
-        },
-        {
-            q: "練習場按下 DOWN+B 會？",
-            choices: [
-                "只清除 traveled 值",
-                "執行 autonomous()",
-                "開啟 PID tuner 頁",
-                "刪 LVGL 重建 Dash"
-            ],
+            q: "getRealPose 主要做咩？",
+            choices: ["必須 CAD offset", "距離感測相對校正", "等同 wallReset", "只改 θ"],
             answer: 1,
-            explain: "DOWN+B 執行 autonomous()。"
+            explain: "用距離感測做相對位姿校正。"
         },
         {
-            q: "inline PID {.p,.i,.d} 跑完之後？",
-            choices: [
-                "恢復原來的全域增益",
-                "永久覆寫全域設定",
-                "連 startI 一併永改",
-                "只改顯示不改出力"
-            ],
-            answer: 0,
-            explain: "單次覆寫，結束後恢復全域。"
-        },
-        {
-            q: "場控接上後，PID tuner 會？",
-            choices: [
-                "保持開啟方便場邊調",
-                "只停動畫仍會刷新",
-                "關閉並釋放 PID UI",
-                "自動跑 autonomous()"
-            ],
-            answer: 2,
-            explain: "場控會 force_off／釋放 PID UI。"
-        },
-        {
-            q: "LV_MEM_CUSTOM 設為 1 表示？",
-            choices: [
-                "固定 256KB 禁 malloc",
-                "必須用 10MB 內建池",
-                "softfp 可配 hardfp",
-                "LVGL 改用系統 malloc"
-            ],
-            answer: 3,
-            explain: "CUSTOM=1 使用系統 malloc／free。"
-        },
-        {
-            q: "如何切換目前 auton？",
-            choices: [
-                "必須點 Brain Selector",
-                "控制器 ←→ 換名稱",
-                "main.cpp 只能寫死",
-                "只靠 SD 檔名決定"
-            ],
+            q: "練習場入 PID tuner？",
+            choices: ["接場控後撳 X", "拔場控後 X+A", "一定要有 SD", "DOWN+Y"],
             answer: 1,
-            explain: "auton_select + 控制器 ←→ 換名。"
+            explain: "拔場控，X+A。"
+        },
+        {
+            q: "timeout 單位？",
+            choices: ["秒", "毫秒；到期停該次運動", "LVGL 幀", "tick 後 wallReset"],
+            answer: 1,
+            explain: "毫秒。"
+        },
+        {
+            q: "set_heading_constants 服務邊個？",
+            choices: ["moveToPose 角向", "drive 直線鎖向", "全部 swingTo", "只改手掣字"],
+            answer: 1,
+            explain: "heading PID 服務 ezPID.drive 鎖向。"
+        },
+        {
+            q: "LiftSys port 反轉點寫？",
+            choices: ["負 port", "reversed = true", "負 gear_ratio", "setVoltage 負號就得"],
+            answer: 1,
+            explain: "port 1..21；reversed=true；gear_ratio>0。"
+        },
+        {
+            q: "場控接上後 PID tuner？",
+            choices: ["繼續開住調", "關閉／teardown UI", "自動 autonomous", "只停動畫"],
+            answer: 1,
+            explain: "場控會關 tuner／釋放 PID UI。"
         }
     ];
 
     const questionBankEnEasy = [
         {
-            q: "What unit does ezPID.drive(distance, …) use?",
-            choices: [
-                "Inches (matches travel)",
-                "Centimeters (convert later)",
-                "Motor encoder degrees",
-                "LemLib tile units"
-            ],
+            q: "Unit for ezPID.drive distance?",
+            choices: ["Inches", "Centimeters", "Motor degrees", "Tiles"],
             answer: 0,
-            explain: "Drive distance is inches."
+            explain: "Drive uses inches."
         },
         {
-            q: "What does ezPID.turn target?",
-            choices: [
-                "Relative delta heading",
-                "Absolute heading (deg)",
-                "Target in radians",
-                "Wheel angle only"
-            ],
+            q: "Preferred API for normal auton turns?",
+            choices: ["chassis.swingToHeading", "ezPID.turn", "turnToPoint only", "Push the bot"],
             answer: 1,
-            explain: "Turn targets absolute heading in degrees."
+            explain: "Prefer ezPID.turn (both sides, shortest path)."
         },
         {
-            q: "After bindEzDrive, moveToPose mainly uses?",
-            choices: [
-                "Ctor LemLib gain sets",
-                "A separate angular set",
-                "Shared ezPID gains",
-                "Display only, no motors"
-            ],
+            q: "Can ezPID.turn pick CW/CCW or lock one side?",
+            choices: ["Yes, direction", "Yes, DriveSide", "No; shortest path, both sides", "Left only"],
             answer: 2,
-            explain: "After bind, moveToPose/turnTo* share ezPID."
+            explain: "No direction/side lock; use turnTo* or swingTo* when needed."
         },
         {
-            q: "Where do you read battery/pose/temps on Brain?",
+            q: "Must you pros c apply LemLib separately for EzLib zip?",
+            choices: ["Always first", "No; zip already includes LemLib", "clangd only", "git clone LemLib"],
+            answer: 1,
+            explain: "Open the EzLib zip project; LemLib is bundled."
+        },
+        {
+            q: "Vertical tracking wheel on the left — offset sign?",
+            choices: ["Positive (+)", "Negative (−)", "Always 0", "Same as diameter"],
+            answer: 1,
+            explain: "Vertical: left− / right+; horizontal: back− / front+."
+        },
+        {
+            q: "Unused OdomSensors slot should be?",
+            choices: ["0", "false", "nullptr", '""'],
+            answer: 2,
+            explain: "Pass nullptr if unused."
+        },
+        {
+            q: "PID tuner order?",
+            choices: ["drive → turn → head", "head → drive → turn", "turn → drive → head", "All at once"],
+            answer: 2,
+            explain: "turnPID, then drivePID, then headPID."
+        },
+        {
+            q: "After bindEzDrive, moveToPose / turnTo* / swingTo* use?",
+            choices: ["Ctor LemLib gains", "Shared ezPID", "Separate angular set", "UI only"],
+            answer: 1,
+            explain: "Bound motions share ezPID."
+        },
+        {
+            q: "alwaysCoast(true) means?",
             choices: [
-                "PC USB terminal view",
-                "Dash (telem_dash) UI",
-                "SD CSV files only",
-                "Controller lines only"
+                "Even moveTo always COAST",
+                "Manual COAST; moveTo/hold still HOLD",
+                "Disables soft limits",
+                "Display-only"
             ],
             answer: 1,
-            explain: "Use the Brain Dash (telem_dash)."
+            explain: "Manual COAST; closed-loop still HOLD."
         },
         {
-            q: "Does practice ←→ changing auton also set_pose(0,0,0)?",
-            choices: [
-                "No; name change only",
-                "Yes; zeros pose always",
-                "Clears X/Y axes only",
-                "Yes, plus wallReset"
-            ],
+            q: "setCoastBelow is mainly for?",
+            choices: ["Raising max limit", "Extra low-angle coast vs heat", "Forcing raise gains", "Replacing alwaysCoast"],
+            answer: 1,
+            explain: "Coast below a threshold to reduce stall heat."
+        },
+        {
+            q: "swingToHeading requires which argument?",
+            choices: ["lead", "DriveSide (locked side)", "timeout only", "forwards=false always"],
+            answer: 1,
+            explain: "DriveSide::LEFT or RIGHT is required."
+        },
+        {
+            q: "Where do you map Dash DRV/MCH temps?",
+            choices: ["dash_config", "telem_dash.cpp library", "liblvgl", "auton_select"],
             answer: 0,
-            explain: "←→ only changes the auton name."
+            explain: "Edit customs/dash_config."
         },
         {
-            q: "Solo DOWN in practice (no B/Y held) does?",
-            choices: [
-                "Opens the PID tuner",
-                "Deletes every LVGL page",
-                "Returns Dash (often reset)",
-                "Writes CSV header only"
-            ],
-            answer: 2,
-            explain: "DOWN returns to Dash; practice usually reset_pid."
-        },
-        {
-            q: "Why not trust odometry alone for a long Auto?",
-            choices: [
-                "ezPID cannot go far",
-                "PROS forbids getPose",
-                "moveToPose needs no pose",
-                "Drift; reset mid-run"
-            ],
-            answer: 3,
-            explain: "Bumps/slip accumulate error; reset mid-run."
-        },
-        {
-            q: "What is getRealPose mainly for?",
-            choices: [
-                "Needs a CAD offset first",
-                "Relative pose correction",
-                "Same as wallReset hits",
-                "Only changes θ, not XY"
-            ],
+            q: "MotorGroup.get_temperature(index) index is?",
+            choices: ["Smart-port number", "Ctor list order (0-based)", "Negative port", "Random"],
             answer: 1,
-            explain: "Relative pose correction from ranging."
+            explain: "List order, not port number."
         },
         {
-            q: "Where do you map DRV/MCH temperature motors?",
-            choices: [
-                "dash_config.hpp map",
-                "telem_dash.cpp ports",
-                "Rebuild liblvgl.a",
-                "auton_select registry"
-            ],
-            answer: 0,
-            explain: "Edit customs/dash_config.hpp."
-        },
-        {
-            q: "How do you open the PID tuner in practice?",
-            choices: [
-                "Field on, press X only",
-                "SD card is required",
-                "Unplug field, then X+A",
-                "DOWN+Y opens tuner"
-            ],
-            answer: 2,
-            explain: "Unplug field control, then X+A."
-        },
-        {
-            q: "timeout unit and behavior on expiry?",
-            choices: [
-                "Seconds; log only",
-                "Ticks; auto wallReset",
-                "Counted in LVGL frames",
-                "Milliseconds; stop move"
-            ],
-            answer: 3,
-            explain: "timeout is ms; that motion stops when time is up."
-        },
-        {
-            q: "set_heading_constants mainly serves?",
-            choices: [
-                "moveToPose curve heading",
-                "drive() heading lock",
-                "All turnTo* calls only",
-                "Controller display only"
-            ],
+            q: "Why not trust odom alone for a full auton?",
+            choices: ["ezPID can't go far", "Drift; mid-run resets needed", "getPose banned", "moveToPose has no pose"],
             answer: 1,
-            explain: "Heading PID locks heading during drive()."
+            explain: "Collisions/slip accumulate error."
         },
         {
-            q: "index in MotorGroup.get_temperature(index)?",
-            choices: [
-                "List order starting at 0",
-                "Equals smart-port number",
-                "First motor found at boot",
-                "Negative if motor reversed"
-            ],
-            answer: 0,
-            explain: "Declaration order, not port number."
-        },
-        {
-            q: "getRealPose on a bad or skewed reading?",
-            choices: [
-                "Still forces a pose write",
-                "Uses raw even if skewed",
-                "Skips / returns expected",
-                "Returns -1 and crashes"
-            ],
-            answer: 2,
-            explain: "Low confidence or large skew skips the correction."
-        },
-        {
-            q: "Where is For PID Distance while pushing?",
-            choices: [
-                "PC terminal readout only",
-                "Only while tuner is open",
-                "Only later via CSV file",
-                "Controller menu 1 D: line"
-            ],
-            answer: 3,
-            explain: "displayMenu=1 shows get_traveled() in inches."
-        },
-        {
-            q: "What does DOWN+B do in practice mode?",
-            choices: [
-                "Only clears traveled",
-                "Runs autonomous() now",
-                "Opens the PID tuner",
-                "Deletes LVGL, rebuilds"
-            ],
+            q: "getRealPose mainly does?",
+            choices: ["Requires CAD offset", "Relative correction via distance sensors", "Same as wallReset", "Theta only"],
             answer: 1,
-            explain: "DOWN+B runs autonomous()."
+            explain: "Relative pose correction from distance sensors."
         },
         {
-            q: "After an inline PID {.p,.i,.d} move?",
-            choices: [
-                "Global gains restore",
-                "Globals stay overwritten",
-                "startI also stays changed",
-                "Display only, no motors"
-            ],
-            answer: 0,
-            explain: "One-shot override; globals restore afterward."
-        },
-        {
-            q: "When field control connects, the PID tuner?",
-            choices: [
-                "Stays open for pit tune",
-                "Anim stops; still refresh",
-                "Closes / releases PID UI",
-                "Auto-runs autonomous()"
-            ],
-            answer: 2,
-            explain: "Field control force_off / releases PID UI."
-        },
-        {
-            q: "LV_MEM_CUSTOM set to 1 means?",
-            choices: [
-                "Fixed 256KB; no malloc",
-                "Must use a 10MB pool",
-                "softfp with hardfp OK",
-                "LVGL uses system malloc"
-            ],
-            answer: 3,
-            explain: "LV_MEM_CUSTOM uses system malloc/free."
-        },
-        {
-            q: "How do you switch the current auton?",
-            choices: [
-                "Brain Selector page only",
-                "Controller ←→ renames",
-                "One hard-coded auton",
-                "SD filename alone picks"
-            ],
+            q: "Open PID tuner in practice?",
+            choices: ["X while field plugged", "Unplug field, then X+A", "SD required", "DOWN+Y"],
             answer: 1,
-            explain: "auton_select + controller ←→ changes the name."
+            explain: "Field unplugged; X+A."
+        },
+        {
+            q: "timeout unit?",
+            choices: ["Seconds", "Milliseconds; ends that motion", "LVGL frames", "Ticks then wallReset"],
+            answer: 1,
+            explain: "Milliseconds."
+        },
+        {
+            q: "set_heading_constants serves?",
+            choices: ["moveToPose angular", "Heading lock during drive()", "All swingTo", "Controller text only"],
+            answer: 1,
+            explain: "Heading PID for ezPID.drive lock."
+        },
+        {
+            q: "How do you reverse a LiftSys motor?",
+            choices: ["Negative port", "reversed = true", "Negative gear_ratio", "Negative setVoltage only"],
+            answer: 1,
+            explain: "Ports 1..21; reversed=true; gear_ratio>0."
+        },
+        {
+            q: "When field control connects, PID tuner?",
+            choices: ["Stays open", "Tears down / closes UI", "Runs autonomous", "Stops anim only"],
+            answer: 1,
+            explain: "Field connection force-offs the tuner UI."
         }
     ];
 
     const questionBankZhHard = [
         {
-            q: "省略 async 時，ezPID.drive 與 LemLib moveToPoint 預設？",
+            q: "省略 async：ezPID.drive vs LemLib moveToPoint 預設？",
             choices: [
-                "兩者皆預設 async 並回傳",
-                "ezPID 預設阻塞；LemLib 多為 async",
-                "兩者皆預設阻塞，要手動非阻塞",
-                "只有 turn 阻塞；drive 與點對點相同"
+                "兩者皆 async",
+                "ezPID 預設阻塞；LemLib 多數 async",
+                "兩者皆阻塞",
+                "只有 turn 阻塞"
             ],
             answer: 1,
             explain: "EzDrive 預設 async=false；LemLib 多數運動預設 true。"
         },
         {
-            q: "wallReset('x', …) 實際會把哪一軸鎖成 0？",
-            choices: [
-                "把 X 設 0，Y／θ 都不變",
-                "把 Y 設 0，字母直覺易反",
-                "X 與 Y 都歸零，只留 θ",
-                "只重設 θ，兩軸都不改"
-            ],
+            q: "wallReset('x', …) 實際鎖邊軸做 0？",
+            choices: ["X=0", "Y=0（字母易反）", "X 同 Y", "只改 θ"],
             answer: 1,
-            explain: "'x' → setPose(x, 0, θ)，鎖定的是 Y=0。"
+            explain: "'x' → setPose(x, 0, θ)，鎖 Y=0。"
         },
         {
-            q: "bindEzDrive 之後，建構時的 LemLib ControllerSettings？",
+            q: "ezPID.turn 內部對誤差大致點處理？",
+            choices: ["永遠順時針", "wrap180 最短路", "永遠逆時針", "跟 DriveSide"],
+            answer: 1,
+            explain: "wrap／最短路徑；無 CW／CCW 參數。"
+        },
+        {
+            q: "強制要逆時針轉到 −90°，應？",
             choices: [
-                "仍是 moveToPose 主增益",
-                "只影響 swing 不影響轉向",
-                "大致擱置，改走 ezPID",
-                "每次 autonomous 自動還原"
+                "ezPID.turn(-90) 保證 CCW",
+                "chassis.turnToHeading(-90, …, {.direction = CCW})",
+                "swingTo 一定 CCW",
+                "set_heading_constants"
             ],
+            answer: 1,
+            explain: "要用 turnToHeading 的 direction。"
+        },
+        {
+            q: "teleopAnalog 喺 moveTo 途中？",
+            choices: ["即刻搶控制", "忽略 stick", "自動 alwaysCoast", "取消 soft limit"],
+            answer: 1,
+            explain: "Mode::Move 會忽略 stick。"
+        },
+        {
+            q: "alwaysCoast(true) 之後 moveTo(\"high\")？",
+            choices: ["到位用 COAST", "仍然 HOLD＋FF", "被拒絕", "變 setVoltage"],
+            answer: 1,
+            explain: "閉環唔受 alwaysCoast 影響，仍 HOLD。"
+        },
+        {
+            q: "水平追蹤輪裝喺車頭（前），offset？",
+            choices: ["負", "正", "必須同垂直一樣", "填輪徑"],
+            answer: 1,
+            explain: "水平：前＋／後−。"
+        },
+        {
+            q: "向前推車垂直 encoder 讀數減少，應？",
+            choices: ["加大 offset", "reverse（負 port／ADI true）", "改 track width", "關 IMU"],
+            answer: 1,
+            explain: "向前應增加；減少就 reverse。"
+        },
+        {
+            q: "頭未穩就先調 headPID 會？",
+            choices: ["更快收斂", "同 drive／turn 拖累，難分邊套", "自動忽略 heading", "只影響 swing"],
+            answer: 1,
+            explain: "drive 用 heading hold；turn／drive 亂就分唔清。"
+        },
+        {
+            q: "LiftSys raise／lower gains：error<0 用邊套？",
+            choices: ["raise", "lower", "永遠 raise", "schedule 先"],
+            answer: 1,
+            explain: "error≥0 raise；error<0 lower。"
+        },
+        {
+            q: "bind 後建構時 LemLib ControllerSettings？",
+            choices: ["仍係主增益", "大致擱置，走 ezPID", "只影響 swing", "auton 自動還原"],
+            answer: 1,
+            explain: "常用 unused_pid；實際走 ezPID。"
+        },
+        {
+            q: "getRealPose 大斜角／低 confidence？",
+            choices: ["照寫", "回 −1 crash", "跳過，回 expected", "改 wallReset"],
             answer: 2,
-            explain: "bind 後主要走 ezPID；建構設定實質 unused。"
+            explain: "不可信就跳過。"
         },
         {
-            q: "getRealPose 在大斜角或低 confidence 時？",
-            choices: [
-                "仍強制寫入並放大修正",
-                "回傳 -1 並令 setPose 崩",
-                "跳過修正，回傳 expected",
-                "改呼叫 wallReset 作後備"
-            ],
-            answer: 2,
-            explain: "不可信或大斜角時跳過，回傳 expected。"
-        },
-        {
-            q: "練習場按住 Y 再按 DOWN（DOWN+Y）會？",
-            choices: [
-                "開啟 tuner 並寫入 CSV",
-                "只清 traveled，車不動",
-                "moveToPose(0,0,0) 回原點",
-                "與單獨 DOWN 一樣回 Dash"
-            ],
-            answer: 2,
-            explain: "DOWN+Y：chassis.moveToPose(0,0,0, …)。"
-        },
-        {
-            q: "set_heading_constants 調的是哪一條迴路？",
-            choices: [
-                "moveToPose 曲線角向 lead",
-                "全部 turnTo／swingTo 專用",
-                "僅 drive() 直線時鎖航向",
-                "只改 Dash 的 θ 顯示值"
-            ],
-            answer: 2,
-            explain: "headingPID 只服務 drive() 鎖向；轉向用 turnPID。"
-        },
-        {
-            q: "inline PID {.p,.i,.d} 對 startI 的影響？",
-            choices: [
-                "一併覆寫且結束不還原",
-                "暫時改 startI 結束再還",
-                "PIDGains 不含 startI",
-                "強制 startI=0 防暴衝"
-            ],
-            answer: 2,
-            explain: "inline 只覆寫 p／i／d；startI 不從 PIDGains 來。"
-        },
-        {
-            q: "場控接上後，PID tuner 與 Dash 分別？",
-            choices: [
-                "兩者銷毀，要重開機",
-                "tuner 釋放；Dash 常保留",
-                "tuner 仍開，只讀增益",
-                "自動重開 tuner 並跑 auton"
-            ],
+            q: "inline PID {.p,.i,.d} 完之後？",
+            choices: ["永久改全域", "恢復全域；startI 唔跟住永改", "連 startI 永改", "只改 UI"],
             answer: 1,
-            explain: "場控 force_off 釋放 PID UI；Dash 一般保留。"
+            explain: "單次覆寫後恢復全域。"
         },
         {
-            q: "getRealPose 成功修正時，單次位移大約？",
-            choices: [
-                "不限制，差值多大寫多大",
-                "固定每次只改 0.1 英吋",
-                "軟夾限約 ±6 英吋",
-                "逾 1 英吋改 wallReset"
-            ],
-            answer: 2,
-            explain: "修正量約有 ±6″ soft clamp。"
-        },
-        {
-            q: "PID tuner 內 LEFT／RIGHT 與練習場 ←→？",
-            choices: [
-                "兩者都只切 auton 名稱",
-                "tuner 切增益欄／可歸零",
-                "tuner 內等同 DOWN+B",
-                "快捷鍵完全同一處理函式"
-            ],
+            q: "swingTo 同 turnTo 最大分別？",
+            choices: ["單位唔同", "swing 鎖一邊；turn 兩邊 pivot", "swing 唔用 PID", "turn 一定 async"],
             answer: 1,
-            explain: "tuner 的 ←→ 切增益欄位／可 zero_pose。"
+            explain: "swing 用 DriveSide 鎖一邊。"
         },
         {
-            q: "LemLib slew step 設成 ≥250（如 255）？",
-            choices: [
-                "代表硬體最大爬升斜率",
-                "視為 0，即關閉 slew",
-                "每 10ms 加 255 近滿出力",
-                "只影響轉向，直線無效"
-            ],
+            q: "練習場 DOWN+B？",
+            choices: ["清 traveled", "跑 autonomous()", "開 tuner", "刪 LVGL"],
             answer: 1,
-            explain: "step≥250 當成 0＝unslewed。"
+            explain: "DOWN+B 執行 autonomous()。"
         },
         {
-            q: "練習場單獨新按下 UP 通常會？",
-            choices: [
-                "開啟 PID tuner 畫面",
-                "立刻執行 autonomous()",
-                "取消運動並 reset_pid",
-                "寫入 auton_sel.txt 檔"
-            ],
-            answer: 2,
-            explain: "練習場 UP：cancel + reset_pid。"
-        },
-        {
-            q: "ezPID.waitUntil 與 chassis.waitUntil 量的距離？",
-            choices: [
-                "完全相同，皆 distTraveled",
-                "ezPID 歐氏距；chassis 累計行程",
-                "兩者皆 IMU 路徑積分",
-                "ezPID 度數；chassis 英吋"
-            ],
+            q: "ezPID.waitUntilDone 大致等？",
+            choices: ["只等 1ms", "motions_pending==0 且底盤唔再 inMotion", "永遠等 SD", "只等 LiftSys"],
             answer: 1,
-            explain: "語意不同：hypot 位移 vs distTraveled。"
+            explain: "等運動清完；長 LemLib 運動可用 chassis.waitUntilDone。"
         },
         {
-            q: "auton_select 名稱在重開機後通常？",
-            choices: [
-                "一定回到清單第一個",
-                "存 SD：auton_sel.txt",
-                "存 EEPROM，與 SD 無關",
-                "僅當次有效，auton 前清"
-            ],
+            q: "同一 port 再宣告 pros::Motor 同 MotorGroup？",
+            choices: ["OK 方便讀溫", "會搶 reverse／encoder，危險", "自動合併", "只影響氣動"],
             answer: 1,
-            explain: "持久化於 SD：/usd/auton_sel.txt。"
+            explain: "禁止重複宣告同一 port。"
         },
         {
-            q: "drive／turn 未給 timeout 時，預設約？",
-            choices: [
-                "無限制直到 settle",
-                "約 1500 ms 後停止",
-                "固定 5000 ms 同 xPose",
-                "約九十個 LVGL 幀"
-            ],
+            q: "setCoastBelow(50) 同 alwaysCoast(true) 可並用？",
+            choices: ["互斥", "可以；低位再額外 coast", "會取消 HOLD 閉環", "只留一個生效"],
             answer: 1,
-            explain: "drive／turn 預設約 1500ms；xPose timeout 必填。"
+            explain: "可並用：手動 COAST＋低位額外防熱。"
         },
         {
-            q: "Dash DRV／MCH 溫度要對到正確馬達？",
-            choices: [
-                "改 telem_dash.cpp port",
-                "改 dash_config；index 為次序",
-                "改 auton_select motor 欄",
-                "改 lv_conf 的 MEM_SIZE"
-            ],
+            q: "turnToPoint／swingToPoint 目標太近（≪10\"）？",
+            choices: ["更準", "較難準，宜遠啲", "自動改 drive", "忽略 timeout"],
             answer: 1,
-            explain: "改 dash_config.hpp；index≠smart-port。"
+            explain: "官方建議勿對太近嘅點轉向。"
         },
         {
-            q: "LV_MEM_CUSTOM=1 時加大 LV_MEM_SIZE？",
-            choices: [
-                "立刻擴大靜態記憶體池",
-                "幾乎無影響，走系統 malloc",
-                "強制 softfp 並禁 realloc",
-                "Dash RAM 改顯示該常數"
-            ],
+            q: "LiftSys soft min／max 對手動？",
+            choices: ["只擋 moveTo", "手動／PID 都硬擋；反向可拉離", "只 warning", "要自己 if"],
             answer: 1,
-            explain: "CUSTOM=1 時靜態池無關，走 libc 配置。"
-        },
-        {
-            q: "←→ 切 auton 與進入 autonomous() 的位姿？",
-            choices: [
-                "兩者都會 set_pose 歸零",
-                "←→ 不重設；跑 auton 常先歸零",
-                "只有 ←→ 重設；auton 保留",
-                "兩者都不動，只改名稱"
-            ],
-            answer: 1,
-            explain: "切名不重設；跑 auton 時 main 常先歸零。"
-        },
-        {
-            q: "moveToPoint／Pose 接近目標（約 <7.5″）？",
-            choices: [
-                "加大 angular 做最終對準",
-                "angular 強制 0，不再扭頭",
-                "改由 headingPID 接管",
-                "用 wallReset 微調 θ"
-            ],
-            answer: 1,
-            explain: "接近目標進入 close，angularOut=0。"
-        },
-        {
-            q: "LiftSys soft min／max 對手動 setVoltage／teleop？",
-            choices: [
-                "只擋 moveTo，手動可衝過",
-                "庫內硬擋；反向永遠可拉離邊界",
-                "只警告，唔停出力",
-                "要自己每幀 if 角度"
-            ],
-            answer: 1,
-            explain: "有 limit 時 setVoltage／PID 都不可突破；反向永遠放行。"
+            explain: "有 limit 時 setVoltage／PID 都不可穿；反向永遠 OK。"
         }
     ];
 
     const questionBankEnHard = [
         {
-            q: "Omitting async: ezPID.drive vs LemLib moveToPoint?",
+            q: "Default async: ezPID.drive vs LemLib moveToPoint?",
             choices: [
-                "Both default async and return",
-                "ezPID blocks; most LemLib are async",
-                "Both block; set true to free",
-                "Only turn blocks; drive matches"
+                "Both async",
+                "ezPID blocks by default; LemLib often async",
+                "Both block",
+                "Only turn blocks"
             ],
             answer: 1,
-            explain: "EzDrive defaults async=false; most LemLib moves default true."
+            explain: "EzDrive default async=false; LemLib motions often default true."
         },
         {
-            q: "wallReset('x', …) locks which axis to 0?",
+            q: "wallReset('x', …) zeros which axis?",
+            choices: ["X=0", "Y=0 (letter is easy to reverse)", "Both X and Y", "Theta only"],
+            answer: 1,
+            explain: "'x' → setPose(x, 0, θ); locks Y=0."
+        },
+        {
+            q: "How does ezPID.turn treat heading error?",
+            choices: ["Always CW", "wrap180 shortest path", "Always CCW", "Follows DriveSide"],
+            answer: 1,
+            explain: "Shortest path; no CW/CCW argument."
+        },
+        {
+            q: "Need forced CCW to −90°?",
             choices: [
-                "Sets X=0; Y/θ unchanged",
-                "Sets Y=0; letter is easy to flip",
-                "Zeros X and Y; keeps θ",
-                "Resets θ only; axes stay"
+                "ezPID.turn(-90) guarantees CCW",
+                "chassis.turnToHeading(-90, …, {.direction = CCW})",
+                "swing always CCW",
+                "set_heading_constants"
             ],
             answer: 1,
-            explain: "'x' → setPose(x, 0, θ), i.e. Y=0."
+            explain: "Use turnToHeading direction."
         },
         {
-            q: "After bindEzDrive, ctor LemLib ControllerSettings?",
-            choices: [
-                "Still main moveToPose gains",
-                "Swing only, not drive/turn",
-                "Mostly unused; ezPID drives",
-                "Restored each autonomous()"
-            ],
+            q: "teleopAnalog during moveTo?",
+            choices: ["Steals control immediately", "Ignores stick", "Forces alwaysCoast", "Clears soft limits"],
+            answer: 1,
+            explain: "Mode::Move ignores stick."
+        },
+        {
+            q: "After alwaysCoast(true), moveTo(\"high\")?",
+            choices: ["Settles in COAST", "Still HOLD + FF", "Rejected", "Becomes setVoltage"],
+            answer: 1,
+            explain: "Closed-loop still HOLD."
+        },
+        {
+            q: "Horizontal tracking wheel at the front — offset?",
+            choices: ["Negative", "Positive", "Must match vertical", "Use diameter"],
+            answer: 1,
+            explain: "Horizontal: front+ / back−."
+        },
+        {
+            q: "Push forward; vertical encoder decreases — fix?",
+            choices: ["Increase offset", "Reverse sensor", "Change track width", "Disable IMU"],
+            answer: 1,
+            explain: "Forward should increase counts."
+        },
+        {
+            q: "Tuning headPID before turn/drive are stable?",
+            choices: ["Faster", "Coupled mess; hard to tell which PID", "Heading auto-disabled", "Only affects swing"],
+            answer: 1,
+            explain: "Drive uses heading hold; tune turn then drive first."
+        },
+        {
+            q: "LiftSys error<0 uses which gains?",
+            choices: ["raise", "lower", "Always raise", "Schedule only"],
+            answer: 1,
+            explain: "error≥0 raise; error<0 lower."
+        },
+        {
+            q: "After bind, ctor LemLib ControllerSettings?",
+            choices: ["Still primary gains", "Mostly unused; ezPID runs", "Swing only", "Restored each auton"],
+            answer: 1,
+            explain: "Often unused_pid(); output via ezPID."
+        },
+        {
+            q: "getRealPose on bad angle / low confidence?",
+            choices: ["Force write", "Return -1 and crash", "Skip; return expected", "Call wallReset"],
             answer: 2,
-            explain: "After bind, motion uses ezPID; ctor settings unused."
+            explain: "Skip unreliable corrections."
         },
         {
-            q: "getRealPose when skew is large or confidence low?",
-            choices: [
-                "Forces write and doubles fix",
-                "Returns -1; setPose crashes",
-                "Skips fix; returns expected",
-                "Falls back to wallReset"
-            ],
-            answer: 2,
-            explain: "Untrusted or skewed readings skip; return expected."
-        },
-        {
-            q: "Practice: hold Y then DOWN (DOWN+Y) does?",
-            choices: [
-                "Opens tuner and writes CSV",
-                "Clears traveled; no motion",
-                "moveToPose(0,0,0) to origin",
-                "Same as solo DOWN to Dash"
-            ],
-            answer: 2,
-            explain: "DOWN+Y: chassis.moveToPose(0,0,0, …)."
-        },
-        {
-            q: "set_heading_constants tunes which loop?",
-            choices: [
-                "moveToPose curve heading/lead",
-                "All turnTo/swingTo calls",
-                "Only drive() heading lock",
-                "Dash θ display only"
-            ],
-            answer: 2,
-            explain: "headingPID serves drive() lock; turns use turnPID."
-        },
-        {
-            q: "Inline PID {.p,.i,.d} effect on startI?",
-            choices: [
-                "Overwrites startI for good",
-                "Changes startI then restores",
-                "PIDGains has no startI",
-                "Forces startI=0 always"
-            ],
-            answer: 2,
-            explain: "Inline overrides p/i/d only; startI not from PIDGains."
-        },
-        {
-            q: "Field connected: tuner vs Dash behavior?",
-            choices: [
-                "Both destroyed; reboot needed",
-                "Tuner released; Dash often stays",
-                "Tuner open, gains read-only",
-                "Reopens tuner and runs auton"
-            ],
+            q: "After inline PID {.p,.i,.d}?",
+            choices: ["Globals stay overwritten", "Globals restore; startI not permanently changed that way", "startI permanently changes", "UI only"],
             answer: 1,
-            explain: "Field force_off releases PID UI; Dash generally kept."
+            explain: "One-shot override then restore."
         },
         {
-            q: "getRealPose successful fix: correction size?",
-            choices: [
-                "Unlimited; raw diff written",
-                "Always 0.1 inches exactly",
-                "Soft-clamped about ±6 in",
-                "Over 1 in uses wallReset"
-            ],
-            answer: 2,
-            explain: "Correction is soft-clamped around ±6″."
-        },
-        {
-            q: "LEFT/RIGHT in PID tuner vs practice ←→?",
-            choices: [
-                "Both only change auton name",
-                "Tuner cycles fields / zero_pose",
-                "Tuner runs same as DOWN+B",
-                "Identical shared key handler"
-            ],
+            q: "Biggest swingTo vs turnTo difference?",
+            choices: ["Units differ", "swing locks one side; turn pivots both", "swing has no PID", "turn is always async"],
             answer: 1,
-            explain: "Tuner ←→ cycles gain fields / may zero_pose."
+            explain: "DriveSide locks one half."
         },
         {
-            q: "LemLib slew step set to ≥250 (e.g. 255)?",
-            choices: [
-                "Max hardware ramp rate",
-                "Treated as 0: slew disabled",
-                "Add 255/10ms near full power",
-                "Turn only; lateral ignores"
-            ],
+            q: "Practice DOWN+B?",
+            choices: ["Clear traveled", "Run autonomous()", "Open tuner", "Wipe LVGL"],
             answer: 1,
-            explain: "step≥250 is treated as 0 = unslewed."
+            explain: "DOWN+B runs autonomous()."
         },
         {
-            q: "Solo new-press UP in practice usually?",
-            choices: [
-                "Opens the PID tuner UI",
-                "Runs autonomous() at once",
-                "Cancel motion and reset_pid",
-                "Writes auton_sel.txt file"
-            ],
-            answer: 2,
-            explain: "Practice UP: cancel + reset_pid."
-        },
-        {
-            q: "ezPID.waitUntil vs chassis.waitUntil measure?",
-            choices: [
-                "Same: both distTraveled",
-                "ezPID hypot; chassis travel",
-                "Both IMU path length only",
-                "ezPID degrees; chassis inches"
-            ],
+            q: "ezPID.waitUntilDone waits until?",
+            choices: ["1 ms", "motions_pending==0 and chassis not inMotion", "SD flush", "LiftSys only"],
             answer: 1,
-            explain: "Different semantics: hypot vs distTraveled."
+            explain: "Waits for motions to clear."
         },
         {
-            q: "After reboot, auton_select name usually?",
-            choices: [
-                "Always first list entry",
-                "SD file auton_sel.txt",
-                "Brain EEPROM; no SD",
-                "Cleared before each auton"
-            ],
+            q: "Second pros::Motor on a MotorGroup port?",
+            choices: ["OK for temps", "Fights reverse/encoder — don't", "Auto-merged", "Pneumatics only"],
             answer: 1,
-            explain: "Persisted on SD: /usd/auton_sel.txt."
+            explain: "Never dual-declare the same port."
         },
         {
-            q: "Default timeout when drive/turn omit it?",
-            choices: [
-                "Unlimited until settle",
-                "About 1500 ms then stop",
-                "Fixed 5000 ms like xPose",
-                "About ninety LVGL frames"
-            ],
+            q: "setCoastBelow + alwaysCoast together?",
+            choices: ["Mutually exclusive", "OK; low-angle extra coast", "Cancels closed-loop HOLD", "Only one applies"],
             answer: 1,
-            explain: "drive/turn default ~1500ms; xPose timeout required."
+            explain: "Can combine: manual COAST + low-angle heat protect."
         },
         {
-            q: "Map Dash DRV/MCH temps to correct motors?",
-            choices: [
-                "Edit telem_dash.cpp ports",
-                "Edit dash_config; list index",
-                "Edit auton_select motors",
-                "Edit lv_conf MEM_SIZE"
-            ],
+            q: "turnToPoint/swingToPoint to a very near point?",
+            choices: ["More accurate", "Harder; prefer farther targets", "Becomes drive", "Ignores timeout"],
             answer: 1,
-            explain: "Edit dash_config.hpp; index ≠ smart-port."
+            explain: "Avoid facing points closer than ~10\"."
         },
         {
-            q: "LV_MEM_CUSTOM=1 and raising LV_MEM_SIZE?",
-            choices: [
-                "Grows LVGL static pool now",
-                "Mostly irrelevant; uses malloc",
-                "Forces softfp; bans realloc",
-                "Dash RAM shows that constant"
-            ],
+            q: "LiftSys soft limits vs manual?",
+            choices: ["Only clamp moveTo", "Hard-block manual/PID; reverse OK", "Warn only", "DIY if each loop"],
             answer: 1,
-            explain: "CUSTOM=1: static pool unused; libc allocation."
-        },
-        {
-            q: "←→ change auton vs enter autonomous() — pose?",
-            choices: [
-                "Both set_pose(0,0,0)",
-                "←→ keeps pose; run often zeros",
-                "Only ←→ resets; auton keeps",
-                "Neither touches pose; name"
-            ],
-            answer: 1,
-            explain: "Name change keeps pose; running auton often zeros."
-        },
-        {
-            q: "Near target (~<7.5″) in moveToPoint/Pose?",
-            choices: [
-                "Raise angular for final snap",
-                "Force angularOut=0 in close",
-                "Hand off to headingPID",
-                "wallReset nudges θ a bit"
-            ],
-            answer: 1,
-            explain: "In close, angularOut=0."
-        },
-        {
-            q: "LiftSys soft min/max vs manual setVoltage/teleop?",
-            choices: [
-                "Only clamps moveTo; manual can overshoot",
-                "Hard-blocked in-lib; reverse always allowed",
-                "Warn only; motors keep pushing",
-                "You must if-angle every loop yourself"
-            ],
-            answer: 1,
-            explain: "With limits, setVoltage/PID cannot breach; reverse always OK."
+            explain: "Limits block setVoltage/PID; reverse always allowed."
         }
     ];
 
@@ -1195,12 +825,12 @@ function initJudgeQuiz() {
     function leadForDifficulty() {
         if (en) {
             return difficulty === 'hard'
-                ? 'Hard · 20 edge-case questions (async defaults, wallReset axes, slew, waitUntil, soft limits, …).'
-                : 'Easy · 20 basics (units, bind, Dash, controls, odom/reset, dash_config, field, LVGL, auton_select).';
+                ? 'Hard · 20 edge cases (async, wallReset, turn direction, alwaysCoast, teleopAnalog, offsets, …).'
+                : 'Easy · 20 basics (units, prefer ezPID.turn, zip install, odom offsets, tuner order, LiftSys, swing DriveSide).';
         }
         return difficulty === 'hard'
-            ? '困難 · 20 題邊界細節（async 預設、wallReset 軸向、slew、waitUntil、軟限位等）。'
-            : '容易 · 20 題基礎（單位、bind、Dash、練習掣、odom／reset、dash_config、場控、LVGL、auton_select）。';
+            ? '困難 · 20 題邊界（async、wallReset、轉向方向、alwaysCoast、teleopAnalog、offset 等）。'
+            : '容易 · 20 題基礎（單位、優先 ezPID.turn、zip 安裝、odom offset、調校次序、LiftSys、swing DriveSide）。';
     }
 
 let session = [];
