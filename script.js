@@ -120,27 +120,34 @@ const backToTopButton = document.getElementById('back-to-top');
 const sidebar = document.querySelector('.sidebar');
 const mobileMenuBtn = document.getElementById('mobile-menu-btn');
 
-// Smooth scroll to section when clicking nav links
+function isInPageHashLink(href) {
+    return typeof href === 'string' && href.startsWith('#') && href.length > 1;
+}
+
+// Smooth scroll only for same-page #anchors; allow normal navigation for /api.html, /, external URLs
 navLinks.forEach(link => {
     link.addEventListener('click', function(e) {
+        const href = this.getAttribute('href') || '';
+        if (!isInPageHashLink(href)) {
+            // Cross-page / external: do not preventDefault
+            if (window.innerWidth <= 600 && sidebar) sidebar.classList.remove('show');
+            return;
+        }
+
         e.preventDefault();
-        const targetId = this.getAttribute('href').substring(1);
+        const targetId = href.slice(1);
         const targetElement = document.getElementById(targetId);
-        
-        if (targetElement) {
-            // Remove active class from all links
+
+        if (targetElement && scrollArea) {
             navLinks.forEach(l => l.classList.remove('active'));
-            // Add active class to clicked link
             this.classList.add('active');
-            
-            // Scroll to target
+
             scrollArea.scrollTo({
                 top: targetElement.offsetTop - 40,
                 behavior: 'smooth'
             });
-            
-            // Close mobile sidebar after clicking
-            if (window.innerWidth <= 600) {
+
+            if (window.innerWidth <= 600 && sidebar) {
                 sidebar.classList.remove('show');
             }
         }
@@ -148,6 +155,7 @@ navLinks.forEach(link => {
 });
 
 // Highlight active nav link on scroll
+if (scrollArea) {
 scrollArea.addEventListener('scroll', function() {
     const scrollPosition = scrollArea.scrollTop + 100;
     
@@ -157,8 +165,10 @@ scrollArea.addEventListener('scroll', function() {
         
         if (sectionTop <= scrollPosition && sectionId) {
             navLinks.forEach(link => {
+                const href = link.getAttribute('href') || '';
+                if (!isInPageHashLink(href)) return;
                 link.classList.remove('active');
-                if (link.getAttribute('href') && link.getAttribute('href').substring(1) === sectionId) {
+                if (href.slice(1) === sectionId) {
                     link.classList.add('active');
                 }
             });
@@ -166,17 +176,21 @@ scrollArea.addEventListener('scroll', function() {
     });
     
     // Show/hide back to top button
-    if (scrollArea.scrollTop > 300) {
-        backToTopButton.classList.add('show');
-    } else {
-        backToTopButton.classList.remove('show');
+    if (backToTopButton) {
+        if (scrollArea.scrollTop > 300) {
+            backToTopButton.classList.add('show');
+        } else {
+            backToTopButton.classList.remove('show');
+        }
     }
 });
+}
 
-// Back to top functionality
-backToTopButton.addEventListener('click', function() {
-    scrollArea.scrollTo({ top: 0, behavior: 'smooth' });
-});
+if (backToTopButton && scrollArea) {
+    backToTopButton.addEventListener('click', function() {
+        scrollArea.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+}
 
 // --- Mobile Menu Toggle ---
 if (mobileMenuBtn && sidebar) {
