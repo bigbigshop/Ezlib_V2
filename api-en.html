@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-docs-version="2.0.2">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EzLib API Reference</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="version-bar" aria-label="Docs controls">
+        <span class="version-bar-label">Lang</span>
+        <select id="docs-lang" aria-label="Language">
+            <option value="zh">繁體中文</option>
+            <option value="en" selected>English</option>
+        </select>
+        <span class="version-bar-label">Version</span>
+        <select id="docs-version" aria-label="Select EzLib docs version">
+            <option value="2.0.2" selected>2.0.2</option>
+            <option value="2.0.1">2.0.1</option>
+            <option value="2.0.0">2.0.0</option>
+        </select>
+    </div>
+
+    <header class="mobile-header">
+        <div class="header-left-group">
+            <button id="mobile-menu-btn" class="mobile-menu-btn" title="Menu">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="header-title">
+                <span class="page-icon" style="font-size: 20px;">📚</span>
+                <span class="header-text">EzLib API · 2.0.2</span>
+            </div>
+        </div>
+    </header>
+
+    <nav class="sidebar">
+        <div class="sidebar-header">API Contents</div>
+        <div class="sidebar-theme-toggle">
+            <span class="theme-label">Dark mode</span>
+            <button id="theme-toggle" class="theme-toggle-btn" title="Toggle dark mode">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+
+        <div class="nav-group">
+            <a href="/en.html" class="nav-link">← Back to tutorial</a>
+            <a href="#api-intro" class="nav-link">Overview</a>
+        </div>
+        <div class="nav-group">
+            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">Chassis</div>
+            <a href="#api-ezdrive" class="nav-link">EzDrive (ezPID)</a>
+            <a href="#api-chassis" class="nav-link">LemLib Chassis</a>
+            <a href="#api-builders" class="nav-link">Drivetrain / Odom / TrackingWheel</a>
+        </div>
+        <div class="nav-group">
+            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">System</div>
+            <a href="#api-ezinit" class="nav-link">ez_init / auton_select</a>
+            <a href="#api-tuner" class="nav-link">PidTuner</a>
+            <a href="#api-reset" class="nav-link">wallReset / getRealPose</a>
+        </div>
+        <div class="nav-group only-v202">
+            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">2.0.2</div>
+            <a href="#api-liftsys" class="nav-link">LiftSys</a>
+            <a href="#api-console" class="nav-link">console / printf</a>
+        </div>
+        <div class="nav-group">
+            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">External</div>
+            <a href="https://lemlib.readthedocs.io/en/stable/api/index.html" class="nav-link" target="_blank">LemLib official API ↗</a>
+        </div>
+    </nav>
+
+    <main class="content-container" id="scroll-area">
+        <div class="page-cover"></div>
+        <div class="page-content">
+
+            <section id="api-intro">
+                <h1 class="page-title"><span class="page-icon">📚</span>EzLib API Reference</h1>
+                <p style="color: var(--text-muted); font-size: 18px; margin-top: -10px; margin-bottom: 20px;">Quick lookup for what you can call and units. Tutorials live on the <a href="/en.html">main docs</a> (start from declare / init).</p>
+                <div class="callout info">
+                    <div class="callout-icon">📌</div>
+                    <div class="callout-content">
+                        <h4>Units</h4>
+                        <ul>
+                            <li>Distance: <strong>inches</strong></li>
+                            <li>Heading: <strong>degrees</strong> (LemLib: 0° toward +Y, clockwise positive)</li>
+                            <li>Timeout: <strong>milliseconds</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <div class="section-divider"></div>
+
+            <h2 id="api-ezdrive">ez_compat::EzDrive (usually <code>ezPID</code>)</h2>
+            <table class="notion-table">
+                <tr><th>Method</th><th>Notes</th></tr>
+                <tr><td><code>drive(inches, max_speed, timeout=1500, async=false)</code></td><td>Straight along current heading; negative = reverse</td></tr>
+                <tr><td><code>turn(angle_deg, max_speed, timeout=1500, async=false)</code></td><td><strong>Absolute</strong> heading</td></tr>
+                <tr><td><code>set_drive_constants(kP, kI, kD, startI)</code></td><td>Linear PID</td></tr>
+                <tr><td><code>set_heading_constants(...)</code></td><td>Heading lock while driving</td></tr>
+                <tr><td><code>set_turn_constants(...)</code></td><td>In-place turn (+ LemLib angular after bind)</td></tr>
+                <tr><td><code>set_drive_slew</code> / <code>set_turn_slew</code></td><td>Accel limit; turn ≥250 ≈ unlimited</td></tr>
+                <tr><td><code>set_drive_exit_conditions(...)</code></td><td>Settle bands (inches)</td></tr>
+                <tr><td><code>set_turn_exit_conditions(...)</code></td><td>Settle bands (degrees)</td></tr>
+                <tr><td><code>force_idle()</code></td><td>Clear busy / stop motion</td></tr>
+                <tr><td><code>is_busy()</code></td><td>Motion still running?</td></tr>
+            </table>
+
+            <div class="section-divider"></div>
+
+            <h2 id="api-chassis">LemLib <code>chassis</code> (after bind)</h2>
+            <p>Motions share <code>ezPID</code> output. Full params: <a href="https://lemlib.readthedocs.io/en/stable/api/chassis.html" target="_blank" style="color: var(--accent-blue);">LemLib Chassis API</a>.</p>
+            <table class="notion-table">
+                <tr><th>Method</th><th>Use</th></tr>
+                <tr><td><code>calibrate()</code></td><td>IMU / tracking wheels</td></tr>
+                <tr><td><code>getPose()</code> / <code>setPose(...)</code></td><td>Read / write pose</td></tr>
+                <tr><td><code>moveToPoint</code> / <code>moveToPose</code></td><td>Point / pose motions</td></tr>
+                <tr><td><code>turnTo*</code> / <code>swingTo*</code></td><td>Turns / swings</td></tr>
+                <tr><td><code>tank</code> / <code>arcade</code> / <code>curvature</code></td><td>Driver control</td></tr>
+            </table>
+
+            <div class="section-divider"></div>
+
+            <h2 id="api-builders">Builder types (file top)</h2>
+            <table class="notion-table">
+                <tr><th>Type</th><th>Key args</th></tr>
+                <tr><td><code>lemlib::Drivetrain</code></td><td>left, right, trackWidth", diameter, rpm, drift</td></tr>
+                <tr><td><code>lemlib::TrackingWheel</code></td><td>encoder*, diameter, <strong>offset"</strong>, gearRatio</td></tr>
+                <tr><td><code>lemlib::OdomSensors</code></td><td>v1, v2, h1, h2, imu* (nullptr if unused)</td></tr>
+                <tr><td><code>ez_compat::unused_pid()</code></td><td>Placeholder for Chassis ctor</td></tr>
+            </table>
+            <p>Offset signs: vertical left− / right+; horizontal back− / front+. See tutorial <a href="/en.html#ch1-odom">OdomSensors</a>.</p>
+
+            <div class="section-divider"></div>
+
+            <h2 id="api-ezinit">ez_init / auton_select</h2>
+            <table class="notion-table">
+                <tr><th>API</th><th>Notes</th></tr>
+                <tr><td><code>ez_init::begin / calibrate / finish</code></td><td>Boot sequence</td></tr>
+                <tr><td><code>auton_select::init({{"name", &amp;fn}, ...})</code></td><td>Auton list; ←→ on controller</td></tr>
+            </table>
+
+            <div class="section-divider"></div>
+
+            <h2 id="api-tuner">PidTuner</h2>
+            <p><code>PidTuner(ezPID)</code> → <code>start()</code>. On field connect it tears down. Prefer <code>force_idle()</code> at auton edges; do not spam <code>force_off()</code> every teleop tick.</p>
+
+            <div class="section-divider"></div>
+
+            <h2 id="api-reset">Pose correction</h2>
+            <table class="notion-table">
+                <tr><th>API</th><th>Notes</th></tr>
+                <tr><td><code>wallReset(...)</code></td><td>Reset after wall square-up</td></tr>
+                <tr><td><code>getRealPose(sensor, offset)</code></td><td>Distance sensor + mount offset</td></tr>
+            </table>
+
+            <div class="section-divider"></div>
+
+            <section id="api-liftsys" class="only-v202">
+                <h2>ezlib::LiftSys (2.0.2)</h2>
+                <table class="notion-table">
+                    <tr><th>API</th><th>Notes</th></tr>
+                    <tr><td>ctor / <code>begin()</code></td><td>Motors + raise/lower gains + soft limits</td></tr>
+                    <tr><td><code>teleop</code> / <code>teleopAnalog</code></td><td>Manual with soft limits</td></tr>
+                    <tr><td><code>moveTo</code> / <code>hold</code></td><td>PID go-to / FF hold</td></tr>
+                    <tr><td><code>alwaysCoast(bool)</code></td><td>Manual always COAST; moveTo/hold still HOLD</td></tr>
+                    <tr><td><code>setCoastBelow(deg)</code></td><td>Extra coast below angle</td></tr>
+                    <tr><td><code>addPosition</code> / <code>setPositionSource</code></td><td>Named poses / rotation feedback</td></tr>
+                </table>
+            </section>
+
+            <section id="api-console" class="since-v201">
+                <h2>CONSOLE</h2>
+                <p><code>ezlib::printf(...)</code> → Brain right-side CONSOLE.</p>
+            </section>
+
+            <div style="margin-top: 80px; padding-top: 20px; border-top: 1px solid var(--border-color); color: var(--text-muted); text-align: center; font-family: 'Fira Code', monospace; font-size: 14px;">
+                // API REF | POWERED BY 15383.
+            </div>
+        </div>
+    </main>
+
+    <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
+    <script src="script.js"></script>
+</body>
+</html>

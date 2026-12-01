@@ -53,12 +53,18 @@
             <a href="#intro" class="nav-link">📘 Intro: Core ideas</a>
             <a href="#version-notes" class="nav-link">🏷️ Version notes</a>
             <a href="#preface" class="nav-link">⚠️ Preface: Read before use</a>
+            <a href="#ch0-start" class="nav-link">🚀 Start here (recommended)</a>
         </div>
         
         <div class="nav-group">
-            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">Chapter 1</div>
-            <a href="#ch1-setup" class="nav-link">⚙️ Setup &amp; initialize</a>
-            <a href="#ch1-structure" class="nav-link">🗂️ Project structure</a>
+            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">Chapter 1 · Declare &amp; Chassis</div>
+            <a href="#ch1-install" class="nav-link">📦 Install PROS / LemLib / EzLib</a>
+            <a href="#ch1-structure" class="nav-link">🗂️ Project layout</a>
+            <a href="#ch1-declare" class="nav-link">🔌 Declare motors / IMU</a>
+            <a href="#ch1-drivetrain" class="nav-link">🛞 Drivetrain (track / wheels)</a>
+            <a href="#ch1-odom" class="nav-link">📡 OdomSensors / TrackingWheel</a>
+            <a href="#ch1-chassis" class="nav-link">🧩 Chassis + EzDrive</a>
+            <a href="#ch1-setup" class="nav-link">⚙️ initialize()</a>
         </div>
 
         <div class="nav-group">
@@ -121,6 +127,11 @@
         <div class="nav-group">
             <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;"><span class="only-v200">Chapter 8</span><span class="only-v201">Chapter 9</span><span class="only-v202">Chapter 9</span></div>
             <a href="#ch8-quiz" class="nav-link">🎤 Judge interview practice</a>
+        </div>
+
+        <div class="nav-group">
+            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">Reference</div>
+            <a href="/api-en.html" class="nav-link">📚 API reference</a>
         </div>
     </nav>
 
@@ -236,17 +247,16 @@
                 <div class="callout success">
                     <div class="callout-icon">📝</div>
                     <div class="callout-content">
-                        <h4>Suggested learning path</h4>
-                        <p>Learn in this order:</p>
+                        <h4>Suggested learning path (in order)</h4>
+                        <p>Start from <strong>declare / init</strong> — no need to bounce to LemLib docs for chassis setup:</p>
                         <ol>
-                            <li>Understand the core ideas (this chapter)</li>
-                            <li>Read Setup &amp; initialize carefully</li>
-                            <li>Learn chassis PID (inches / absolute heading)</li>
-                            <li>Learn LemLib motion commands (shared ezPID after bind)</li>
-                            <li>Apply it in auton writing, and learn Brain UI (standalone LVGL / Type R Dash)</li>
-                            <li>Self-check with <a href="#ch8-quiz">judge interview practice</a> (≥90% = comfortable with EzLib)</li>
+                            <li><a href="#ch0-start">Start here</a> → download / open project</li>
+                            <li><a href="#ch1-declare">Motors / IMU</a> → <a href="#ch1-drivetrain">Drivetrain</a> → <a href="#ch1-odom">Odom / offsets</a> → <a href="#ch1-chassis">Chassis + EzDrive</a></li>
+                            <li><a href="#ch1-setup"><code>initialize()</code></a> calibrate + PID numbers</li>
+                            <li>Ch.2 EzDrive → Ch.3 LemLib motions → Ch.4 reset</li>
+                            <li>Auton / Dash / LiftSys; look up details in the <a href="/api-en.html">API reference</a></li>
+                            <li><a href="#ch8-quiz">Judge interview practice</a> (≥90% = fluent)</li>
                         </ol>
-                        <p>Skipping steps often leads to match-day failure.</p>
                     </div>
                 </div>
             </section>
@@ -264,182 +274,180 @@
 
             <div class="section-divider"></div>
 
-            <!-- Chapter 1 -->
-            <h2 id="ch1-setup">Chapter 1: System setup &amp; initialize</h2>
-            
-            <p>In <code>main.cpp</code>’s <code>initialize()</code>, set up LemLib, EzDrive, and background tasks once. This defines how the robot physically responds.</p>
+            <section id="ch0-start">
+                <h2>Start here (recommended path)</h2>
+                <p style="color: var(--text-muted); margin-bottom: 16px;">Follow this order from hardware declare → <code>initialize()</code>. You do not need to bounce between the LemLib site for chassis / odom / offsets — it is covered here. For lookups use the <a href="/api-en.html">API reference</a>. Upstream: <a href="https://lemlib.readthedocs.io/en/stable/tutorials/1_getting_started.html" target="_blank" style="color: var(--accent-blue);">Getting Started</a>, <a href="https://lemlib.readthedocs.io/en/stable/tutorials/2_configuration.html" target="_blank" style="color: var(--accent-blue);">Configuration</a>.</p>
+                <ol>
+                    <li>Download the EzLib zip → open with PROS</li>
+                    <li>Edit top of <code>main.cpp</code>: motor ports, IMU, track width, wheel size, odom</li>
+                    <li>Build <code>Drivetrain</code> → <code>OdomSensors</code> → <code>Chassis</code> → <code>ezPID</code></li>
+                    <li>In <code>initialize()</code>: calibrate, set PID, LiftSys</li>
+                    <li>Confirm drive direction in teleop, then tune PID and write auton</li>
+                </ol>
+            </section>
 
-            <div class="callout info">
-                <div class="callout-icon">📘</div>
-                <div class="callout-content">
-                    <h4>LemLib chassis setup notes</h4>
-                    <p>For basic LemLib <code>chassis</code> hardware setup (Drivetrain, Sensors, PID declarations), see the <a href="https://lemlib.readthedocs.io/" target="_blank" style="color: var(--accent-blue);">official LemLib docs</a>. This guide focuses on competition logic and integrating EzDrive.</p>
-                    <p><strong>Important:</strong> the <code>EzDrive</code> constructor calls <code>chassis.bindEzDrive(this)</code>. After that, <code>moveToPoint</code>, <code>moveToPose</code>, <code>turnToHeading</code>, <code>turnToPoint</code>, <code>swingToHeading</code>, and <code>swingToPoint</code> <strong>share</strong> <code>ezPID</code>’s drive/turn PID—you do not tune a second set of LemLib angular gains. Any LemLib <code>ControllerSettings</code> left at construct time are mainly for the construct API; after bind, real output comes from <code>ezPID</code>.</p>
-                </div>
-            </div>
+            <div class="section-divider"></div>
 
+            <h2 id="ch1-install">Chapter 1: Install PROS / LemLib / EzLib</h2>
+            <h3 style="margin-top: 8px;">1. VS Code + PROS</h3>
+            <p>Use <a href="https://code.visualstudio.com/" target="_blank" style="color: var(--accent-blue);">VS Code</a> + the <a href="https://marketplace.visualstudio.com/items?itemName=sigbots.pros" target="_blank" style="color: var(--accent-blue);">PROS</a> extension and toolchain. Create a <strong>v5</strong> project; kernel <strong>4.2.x</strong> (EzLib samples use 4.2.3). Install <a href="https://marketplace.visualstudio.com/items?itemName=llvm-vs-code-extensions.vscode-clangd" target="_blank" style="color: var(--accent-blue);">clangd</a> for lint/completion.</p>
+
+            <h3 style="margin-top: 24px;">2. LemLib (empty PROS project)</h3>
             <div class="code-block-wrapper">
-                <div class="code-header">📁 main.cpp -> initialize()</div>
+                <div class="code-header">Terminal</div>
                 <div class="code-block">
-<span class="c-kw">void</span> <span class="c-fn">initialize</span>() {
-    <span class="c-co">// --- 1. LemLib init ---</span>
-    chassis.<span class="c-fn">calibrate</span>(); <span class="c-co">// Required: calibrate IMU and tracking wheels</span>
-
-    <span class="c-co">// --- 2. EzDrive settings (distance unit: inches) ---</span>
-    ezPID.<span class="c-fn">set_x_drive</span>(<span class="c-kw">false</span>);
-
-    <span class="c-co">// [Drive PID] P: push, I: fine integral, D: brake/damping, startI: integral start threshold</span>
-    ezPID.<span class="c-fn">set_drive_constants</span>(<span class="c-st">8.25</span>, <span class="c-st">0</span>, <span class="c-st">42</span>, <span class="c-st">0</span>);
-
-    <span class="c-co">// [Heading-hold PID] only for ezPID.drive() straight moves; not for moveToPose angular</span>
-    ezPID.<span class="c-fn">set_heading_constants</span>(<span class="c-st">4</span>, <span class="c-st">0</span>, <span class="c-st">10</span>, <span class="c-st">0</span>);
-
-    <span class="c-co">// [Turn PID] in-place turns; also used by LemLib turn/curve angular after bind</span>
-    ezPID.<span class="c-fn">set_turn_constants</span>(<span class="c-st">4.1</span>, <span class="c-st">0</span>, <span class="c-st">30</span>, <span class="c-st">15</span>);
-
-    <span class="c-co">// Slew: smaller = gentler start. turn_slew &gt;= 250 means no turn slew limit</span>
-    ezPID.<span class="c-fn">set_drive_slew</span>(<span class="c-st">12</span>);
-    ezPID.<span class="c-fn">set_turn_slew</span>(<span class="c-st">255</span>);
-
-    <span class="c-co">// Exit conditions: (small err, small time ms, large err, large time ms, vel_t)</span>
-    <span class="c-co">// drive error unit: inches; turn error unit: degrees</span>
-    ezPID.<span class="c-fn">set_drive_exit_conditions</span>(<span class="c-st">0.5</span>, <span class="c-st">100</span>, <span class="c-st">2</span>, <span class="c-st">500</span>, <span class="c-st">0</span>);
-    ezPID.<span class="c-fn">set_turn_exit_conditions</span>(<span class="c-st">1</span>, <span class="c-st">100</span>, <span class="c-st">3</span>, <span class="c-st">250</span>, <span class="c-st">0</span>);
-
-    ezPID.<span class="c-fn">set_drive_velocity_threshold</span>(<span class="c-st">0.10</span>);
-    ezPID.<span class="c-fn">set_turn_velocity_threshold</span>(<span class="c-st">0.25</span>);
-    ezPID.<span class="c-fn">set_heading_velocity_threshold</span>(<span class="c-st">0.25</span>);
-
-    <span class="c-co">// --- 3. PID tuner (Brain + controller; auto teardown when field control connects) ---</span>
-    pidTuner.<span class="c-fn">start</span>();
-}
+pros c add-depot LemLib https://raw.githubusercontent.com/LemLib/LemLib/depot/stable.json
+pros c apply LemLib
+                </div>
+            </div>
+            <div class="code-block-wrapper">
+                <div class="code-block">
+<span class="c-kw">#include</span> <span class="c-st">"lemlib/api.hpp"</span> <span class="c-co">// IWYU pragma: keep</span>
                 </div>
             </div>
 
+            <h3 style="margin-top: 24px;">3. EzLib</h3>
             <div class="callout success">
-                <div class="callout-icon">💡</div>
+                <div class="callout-icon">📥</div>
                 <div class="callout-content">
-                    <h4>startI and settle logic</h4>
-                    <p><code>startI</code>: integral only runs when <code>|error|</code> is below this value and <code>startI != 0</code>; integral clears on error sign change.</p>
-                    <p>Settled when error stays in the small/large windows long enough and <code>|derivative| &lt;= velocity_threshold</code> (see exit/vel settings above).</p>
-                    <p><code>ezPID.turn</code> and <code>chassis.turnToHeading</code> share the <strong>same PID</strong> after bind, but motion logic differs slightly (direction / minSpeed / earlyExit, etc.). For everyday auton, <code>ezPID.turn</code> is enough.</p>
+                    <h4>Full project zip (easiest)</h4>
+                    <p><a href="https://gofile.io/d/ltHiTh" target="_blank" style="color: var(--accent-blue); font-weight: 700;">Download ezLib.zip</a> → unzip → open in PROS. LemLib + EzLib + sample <code>main.cpp</code> included.</p>
                 </div>
             </div>
 
-            <h3 id="ch1-structure" style="margin-top: 30px;">Project structure &amp; declaration habits</h3>
+            <div class="section-divider"></div>
 
-            <div class="only-v200">
-            <p>Simple rule: <strong>you edit customs</strong>; library files usually stay untouched. <code>chassis</code> / <code>ezPID</code> / <code>pidTuner</code> are set up in <code>src/main.cpp</code>.</p>
-            <table class="notion-table">
-                <tr><th>Path</th><th>What you need to know</th></tr>
-                <tr><td><code>src/main.cpp</code></td><td>Boot setup, chassis, PID numbers</td></tr>
-                <tr><td><code>include/customs/</code> + <code>src/customs/</code></td><td><strong>Your code</strong>: auton, buttons, mechanisms</td></tr>
-                <tr><td><code>include/ezlib/</code></td><td>Library (usually do not edit)</td></tr>
-            </table>
-            <p>Typical includes: <code>#include "ezlib/ez_compat.hpp"</code>, <code>#include "customs/dash_config.hpp"</code>.</p>
-            </div>
-
-            <div class="only-v201">
-            <p>2.0.1 adds the lift library. Remember folders like this:</p>
-            <table class="notion-table">
-                <tr><th>What you want to change</th><th>Where to go</th></tr>
-                <tr><td>auton / buttons / pneumatics</td><td><code>customs/</code> (your workbook)</td></tr>
-                <tr><td>chassis PID, boot</td><td><code>src/main.cpp</code></td></tr>
-                <tr><td>lift arm</td><td>also declare <code>armLift</code> in <code>main.cpp</code>; details in <a href="#ch8-liftlib">Chapter 8</a></td></tr>
-                <tr><td>Brain print (CONSOLE)</td><td><code>#include "ezlib/console.hpp"</code> then <code>ezlib::printf</code></td></tr>
-            </table>
-            <div class="callout info">
-                <div class="callout-icon">💡</div>
-                <div class="callout-content">
-                    <h4>Beginner mindset</h4>
-                    <p>You do not need to understand every folder at once. Get the drivetrain moving first, then add the arm, then print values. When stuck, copy the examples below and change ports and angles.</p>
-                </div>
-            </div>
-            </div>
-
+            <h3 id="ch1-structure">Project layout</h3>
             <div class="only-v202">
-            <p>2.0.2 keeps lift inside ezlib. Folders:</p>
             <table class="notion-table">
-                <tr><th>You want to change</th><th>Where</th></tr>
+                <tr><th>What you change</th><th>Where</th></tr>
                 <tr><td>auton / buttons / pneumatics</td><td><code>customs/</code></td></tr>
-                <tr><td>chassis PID, boot</td><td><code>src/main.cpp</code></td></tr>
-                <tr><td>lift arm</td><td>declare <code>ezlib::LiftSys armLift</code> in <code>main.cpp</code>; see <a href="#ch8-liftsys">Chapter 8</a></td></tr>
-                <tr><td>Brain text (CONSOLE)</td><td><code>#include "ezlib/console.hpp"</code> then <code>ezlib::printf</code></td></tr>
+                <tr><td>chassis / odom / boot PID</td><td><code>src/main.cpp</code> (this chapter)</td></tr>
+                <tr><td>LiftSys arm</td><td><code>main.cpp</code>; see <a href="#ch8-liftsys">Ch.8</a></td></tr>
+                <tr><td>Dash temps</td><td><code>customs/dash_config.cpp</code></td></tr>
             </table>
             </div>
-            <div class="callout info">
-                <div class="callout-icon">🖥️</div>
+            <div class="only-v201">
+            <table class="notion-table">
+                <tr><th>What you change</th><th>Where</th></tr>
+                <tr><td>auton / buttons</td><td><code>customs/</code></td></tr>
+                <tr><td>chassis PID</td><td><code>src/main.cpp</code></td></tr>
+                <tr><td>Liftlib</td><td>see <a href="#ch8-liftlib">Ch.8</a></td></tr>
+            </table>
+            </div>
+            <div class="only-v200">
+            <table class="notion-table">
+                <tr><th>Path</th><th>Role</th></tr>
+                <tr><td><code>src/main.cpp</code></td><td>hardware, chassis, PID</td></tr>
+                <tr><td><code>customs/</code></td><td>your auton / controls</td></tr>
+                <tr><td><code>include/ezlib/</code></td><td>library (usually leave alone)</td></tr>
+            </table>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <h2 id="ch1-declare">Declare motors &amp; IMU (file top, outside functions)</h2>
+            <p>Per <a href="https://lemlib.readthedocs.io/en/stable/tutorials/2_configuration.html" target="_blank" style="color: var(--accent-blue);">LemLib Configuration</a>: motors / sensors / chassis are <strong>globals</strong>. Confirm ports in Brain Devices.</p>
+            <div class="callout warning">
+                <div class="callout-icon">⚠️</div>
                 <div class="callout-content">
-                    <h4>How Brain UI works</h4>
-                    <p>Use <code>telem_dash</code> (Dash), the PID page, and the anim overlay. Register autons with <code>auton_select::init({name, fn})</code> and switch names with ←→. Details in Chapter 7.</p>
+                    <h4>Left / right &amp; reverse</h4>
+                    <p>From the <strong>robot’s point of view</strong>. Negative port = reversed. Never create a second <code>pros::Motor</code> on a port already in a <code>MotorGroup</code>.</p>
+                </div>
+            </div>
+            <div class="code-block-wrapper">
+                <div class="code-header">📁 src/main.cpp (top)</div>
+                <div class="code-block">
+pros::MotorGroup rightMotors({<span class="c-st">13</span>, <span class="c-st">15</span>}, pros::MotorGearset::blue);
+pros::MotorGroup leftMotors({-<span class="c-st">10</span>, -<span class="c-st">12</span>}, pros::MotorGearset::blue);
+pros::Imu imu(<span class="c-st">3</span>);
                 </div>
             </div>
 
+            <div class="section-divider"></div>
+
+            <h2 id="ch1-drivetrain">Drivetrain</h2>
+            <ul>
+                <li><strong>Track width</strong> — center-to-center left/right drive wheels (inches)</li>
+                <li><strong>Wheel diameter</strong> — use <code>lemlib::Omniwheel::NEW_*</code> constants</li>
+                <li><strong>RPM</strong> — wheel-end rpm after gearing (often 360 with blue)</li>
+                <li><strong>Horizontal drift</strong> — start with 2–8</li>
+            </ul>
             <div class="code-block-wrapper">
-                <div class="code-header">📁 objDeclare.hpp / main.cpp (summary)</div>
                 <div class="code-block">
-<span class="c-co">// include/customs/objDeclare.hpp</span>
-<span class="c-kw">extern</span> lemlib::Chassis chassis;
-<span class="c-kw">extern</span> ez_compat::EzDrive ezPID;
-<span class="c-kw">extern</span> ez_compat::PidTuner pidTuner;
-<span class="c-co">// Auton uses auton_select (headless) — no rd::Selector</span>
-<span class="c-kw">extern</span> pros::Controller controller;
-<span class="c-kw">extern</span> pros::MotorGroup leftMotors;
-<span class="c-kw">extern</span> pros::MotorGroup rightMotors;
-<span class="c-kw">extern</span> pros::Imu imu;
-<span class="c-kw">extern</span> <span class="c-kw">const</span> lv_img_dsc_t robot01; <span class="c-co">// … robot10</span>
+lemlib::Drivetrain drivetrain(&amp;leftMotors, &amp;rightMotors,
+    <span class="c-st">11.45</span>, lemlib::Omniwheel::NEW_325, <span class="c-st">360</span>, <span class="c-st">8</span>);
+                </div>
+            </div>
 
-<span class="c-kw">inline</span> pros::Distance dist_front(<span class="c-st">6</span>);
-<span class="c-kw">inline</span> pros::Distance dist_back(<span class="c-st">21</span>);
-<span class="c-kw">inline</span> pros::Distance dist_left(<span class="c-st">3</span>);
-<span class="c-kw">inline</span> pros::Distance dist_right(<span class="c-st">9</span>);
+            <div class="section-divider"></div>
 
-<span class="c-kw">inline</span> pros::Motor left_intake(<span class="c-st">20</span>);
-<span class="c-kw">inline</span> pros::Motor right_intake(-<span class="c-st">17</span>);
-<span class="c-kw">inline</span> pros::Motor low_roller(<span class="c-st">18</span>);
-<span class="c-kw">inline</span> pros::Motor high_roller(<span class="c-st">19</span>);
-<span class="c-kw">inline</span> pros::MotorGroup intake_motors({<span class="c-st">20</span>, -<span class="c-st">17</span>});
+            <h2 id="ch1-odom">OdomSensors, TrackingWheel, offsets</h2>
+            <p>Best setup: <strong>1× IMU + 1× vertical + 1× horizontal</strong> tracking wheel. Vertical = parallel to drive; horizontal = perpendicular.</p>
+            <table class="notion-table">
+                <tr><th>Wheel</th><th>Side</th><th>Offset sign</th></tr>
+                <tr><td>Vertical</td><td>Left</td><td>−</td></tr>
+                <tr><td>Vertical</td><td>Right</td><td>+</td></tr>
+                <tr><td>Horizontal</td><td>Back</td><td>−</td></tr>
+                <tr><td>Horizontal</td><td>Front</td><td>+</td></tr>
+            </table>
+            <p>Offset = distance from tracking center along the line perpendicular to the wheel (inches). Push forward → vertical counts should <strong>increase</strong>; push right → horizontal should increase (else reverse).</p>
+            <div class="code-block-wrapper">
+                <div class="code-header">IMU-only (good starting point)</div>
+                <div class="code-block">
+lemlib::OdomSensors sensors(<span class="c-kw">nullptr</span>, <span class="c-kw">nullptr</span>, <span class="c-kw">nullptr</span>, <span class="c-kw">nullptr</span>, &amp;imu);
+<span class="c-co">// with wheels: OdomSensors(&amp;vertical, nullptr, &amp;horizontal, nullptr, &amp;imu);</span>
+                </div>
+            </div>
 
-<span class="c-kw">inline</span> pros::adi::Pneumatics arm(<span class="c-st">'A'</span>, <span class="c-kw">false</span>);
-<span class="c-kw">inline</span> pros::adi::Pneumatics cover(<span class="c-st">'D'</span>, <span class="c-kw">false</span>);
-<span class="c-kw">inline</span> pros::adi::Pneumatics hook(<span class="c-st">'B'</span>, <span class="c-kw">false</span>);
-<span class="c-kw">inline</span> pros::adi::Pneumatics matchload(<span class="c-st">'C'</span>, <span class="c-kw">false</span>);
+            <div class="section-divider"></div>
 
-<span class="c-co">// src/main.cpp (chassis-side definitions)</span>
-pros::MotorGroup rightMotors({<span class="c-st">11</span>, <span class="c-st">12</span>, <span class="c-st">13</span>}, pros::MotorGearset::blue);
-pros::MotorGroup leftMotors({-<span class="c-st">14</span>, -<span class="c-st">15</span>, -<span class="c-st">16</span>}, pros::MotorGearset::blue);
-pros::Imu imu(<span class="c-st">5</span>);
-<span class="c-co">// … TrackingWheel / Drivetrain / Chassis …</span>
+            <h2 id="ch1-chassis">Chassis + EzDrive bind</h2>
+            <p>After <code>EzDrive</code> constructs, LemLib motions share <code>ezPID</code> gains. Use <code>ez_compat::unused_pid()</code> in the chassis ctor; set real numbers in <code>initialize()</code>.</p>
+            <div class="code-block-wrapper">
+                <div class="code-block">
+lemlib::Chassis chassis(drivetrain, ez_compat::unused_pid(), ez_compat::unused_pid(),
+                        sensors, &amp;throttleCurve, &amp;steerCurve);
 ez_compat::EzDrive ezPID(chassis, drivetrain);
 ez_compat::PidTuner pidTuner(ezPID);
                 </div>
             </div>
 
-            <div class="callout info">
-                <div class="callout-icon">🌡️</div>
-                <div class="callout-content">
-                    <h4>Dash temperatures: <code>dash_config.hpp</code> (file you must edit)</h4>
-                    <p>Brain Dash <strong>DRV</strong> / <strong>MCH</strong> temperature rows are controlled <strong>only</strong> by <code>include/customs/dash_config.hpp</code>—you do not need to edit <code>ezlib/telem_dash.cpp</code>.</p>
-                    <ul>
-                        <li><strong>DRV</strong>: <code>format_drive_temps</code> — left LF/LM/LB | right RF/RM/RB (<code>leftMotors</code> / <code>rightMotors</code>)</li>
-                        <li><strong>MCH</strong>: <code>format_mech_temps</code> — L_intake / R_intake | low / high roller</li>
-                    </ul>
-                    <p>For MotorGroup use <code>get_temperature(index)</code>: <code>index</code> is the <strong>order inside the list</strong> in <code>main.cpp</code> (0, 1, 2…), <strong>not</strong> the smart-port number. Example: <code>leftMotors({-14, -15, -16})</code> → index <code>0</code> = port 14. Standalone <code>pros::Motor</code> uses <code>motor.get_temperature()</code>.</p>
+            <div class="section-divider"></div>
+
+            <h2 id="ch1-setup">initialize(): calibrate &amp; PID</h2>
+            <div class="code-block-wrapper">
+                <div class="code-header">📁 initialize()</div>
+                <div class="code-block">
+<span class="c-kw">void</span> <span class="c-fn">initialize</span>() {
+    ez_init::<span class="c-fn">begin</span>();
+    auton_select::<span class="c-fn">init</span>({ {<span class="c-st">"Left"</span>, &amp;leftAuton} });
+    ez_init::<span class="c-fn">calibrate</span>();
+    ezPID.<span class="c-fn">set_x_drive</span>(<span class="c-kw">false</span>);
+    ezPID.<span class="c-fn">set_drive_constants</span>(<span class="c-st">8.25</span>, <span class="c-st">0</span>, <span class="c-st">42</span>, <span class="c-st">0</span>);
+    ezPID.<span class="c-fn">set_heading_constants</span>(<span class="c-st">4</span>, <span class="c-st">0</span>, <span class="c-st">10</span>, <span class="c-st">0</span>);
+    ezPID.<span class="c-fn">set_turn_constants</span>(<span class="c-st">4.1</span>, <span class="c-st">0</span>, <span class="c-st">30</span>, <span class="c-st">15</span>);
+    ezPID.<span class="c-fn">set_drive_slew</span>(<span class="c-st">12</span>);
+    ezPID.<span class="c-fn">set_turn_slew</span>(<span class="c-st">255</span>);
+    ezPID.<span class="c-fn">set_drive_exit_conditions</span>(<span class="c-st">0.5</span>, <span class="c-st">100</span>, <span class="c-st">2</span>, <span class="c-st">500</span>, <span class="c-st">0</span>);
+    ezPID.<span class="c-fn">set_turn_exit_conditions</span>(<span class="c-st">1</span>, <span class="c-st">100</span>, <span class="c-st">3</span>, <span class="c-st">250</span>, <span class="c-st">0</span>);
+    ez_init::<span class="c-fn">finish</span>();
+    pidTuner.<span class="c-fn">start</span>();
+}
                 </div>
             </div>
-
             <div class="callout warning">
                 <div class="callout-icon">⚠️</div>
                 <div class="callout-content">
-                    <h4>Motor / pneumatics notes</h4>
-                    <p>Negative port = reversed (e.g. <code>-14</code>). <strong>Do not</strong> declare a second <code>pros::Motor(...)</code> on the same port already in a <code>MotorGroup</code>—they fight over reverse/encoder and break <code>ezPID.drive</code>. Intake uses separate motors; drivetrain uses only <code>leftMotors</code> / <code>rightMotors</code>.</p>
-                    <p>Pneumatics: <code>pros::adi::Pneumatics(port, start_extended)</code>; second arg <code>false</code> = retracted at boot. Driver buttons via <code>pneumaticsBtn()</code> (<code>controls.cpp</code>)—call <strong>only when tuner is off</strong> (avoids X/A conflicts). Common: X = arm/hook sequence, A = <code>hook.toggle()</code>, Y = <code>matchload.toggle()</code>.</p>
+                    <h4>After auton / field disable</h4>
+                    <p>If drive is dead or sluggish, clear busy with <code>ezPID.force_idle()</code> at auton boundaries. Do not spam <code>force_off()</code> every teleop tick.</p>
                 </div>
             </div>
 
             <div class="section-divider"></div>
 
             <!-- Chapter 2 -->
+
             <h2 id="ch2-ezdrive">Chapter 2: EzDrive chassis PID</h2>
             
             <p>In auton, EzDrive (global <code>ezPID</code>) runs the most precise point-to-point moves and turns. Distance is in <strong>inches</strong>; turn targets <strong>absolute heading (degrees)</strong>.</p>

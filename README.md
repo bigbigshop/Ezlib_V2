@@ -13,12 +13,17 @@ Top-right controls:
 
 Lang switch keeps the current Version and `#hash`. Compat paths `/2.0.1/` and `/2.0.2/` redirect into the single-page docs.
 
+## Tutorial order
+
+Docs are written **in sequence from declare / init**: install → motors/IMU → Drivetrain → OdomSensors / TrackingWheel offsets → Chassis + EzDrive → `initialize()` → motions → reset → Dash / LiftSys. LemLib chassis setup is embedded so users need not bounce to the LemLib site for basics.
+
 ## Files
 
 | File | Role |
 | --- | --- |
-| `index.html` | Chinese docs |
-| `en.html` | English docs |
+| `index.html` | Chinese tutorial |
+| `en.html` | English tutorial |
+| `api.html` / `api-en.html` | API reference (zh / en) |
 | `style.css` / `script.js` | Shared UI, version panes, bilingual quiz |
 | `2.0.1/index.html` | Compat redirect → `/?v=2.0.1` |
 | `2.0.2/index.html` | Compat redirect → `/` (2.0.2 default) |

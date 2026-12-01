@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-HK" data-lang="zh" data-docs-version="2.0.2">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EzLib API 說明書</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="version-bar" aria-label="Docs controls">
+        <span class="version-bar-label">Lang</span>
+        <select id="docs-lang" aria-label="Language">
+            <option value="zh" selected>繁體中文</option>
+            <option value="en">English</option>
+        </select>
+        <span class="version-bar-label">Version</span>
+        <select id="docs-version" aria-label="Select EzLib docs version">
+            <option value="2.0.2" selected>2.0.2</option>
+            <option value="2.0.1">2.0.1</option>
+            <option value="2.0.0">2.0.0</option>
+        </select>
+    </div>
+
+    <header class="mobile-header">
+        <div class="header-left-group">
+            <button id="mobile-menu-btn" class="mobile-menu-btn" title="選單">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="header-title">
+                <span class="page-icon" style="font-size: 20px;">📚</span>
+                <span class="header-text">EzLib API · 2.0.2</span>
+            </div>
+        </div>
+    </header>
+
+    <nav class="sidebar">
+        <div class="sidebar-header">API 目錄</div>
+        <div class="sidebar-theme-toggle">
+            <span class="theme-label">暗黑模式</span>
+            <button id="theme-toggle" class="theme-toggle-btn" title="切換暗黑模式">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+
+        <div class="nav-group">
+            <a href="/" class="nav-link">← 返回教學說明書</a>
+            <a href="#api-intro" class="nav-link">概覽</a>
+        </div>
+        <div class="nav-group">
+            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">底盤</div>
+            <a href="#api-ezdrive" class="nav-link">EzDrive (ezPID)</a>
+            <a href="#api-chassis" class="nav-link">LemLib Chassis 常用</a>
+            <a href="#api-builders" class="nav-link">Drivetrain / Odom / TrackingWheel</a>
+        </div>
+        <div class="nav-group">
+            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">系統</div>
+            <a href="#api-ezinit" class="nav-link">ez_init / auton_select</a>
+            <a href="#api-tuner" class="nav-link">PidTuner</a>
+            <a href="#api-reset" class="nav-link">wallReset / getRealPose</a>
+        </div>
+        <div class="nav-group only-v202">
+            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">2.0.2</div>
+            <a href="#api-liftsys" class="nav-link">LiftSys</a>
+            <a href="#api-console" class="nav-link">console / printf</a>
+        </div>
+        <div class="nav-group">
+            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">外部</div>
+            <a href="https://lemlib.readthedocs.io/en/stable/api/index.html" class="nav-link" target="_blank">LemLib 官方 API ↗</a>
+        </div>
+    </nav>
+
+    <main class="content-container" id="scroll-area">
+        <div class="page-cover"></div>
+        <div class="page-content">
+
+            <section id="api-intro">
+                <h1 class="page-title"><span class="page-icon">📚</span>EzLib API 說明書</h1>
+                <p style="color: var(--text-muted); font-size: 18px; margin-top: -10px; margin-bottom: 20px;">速查：可以 call 咩、單位係咩。教學請返<a href="/">主說明書</a>（由 declare／init 開始）。</p>
+                <div class="callout info">
+                    <div class="callout-icon">📌</div>
+                    <div class="callout-content">
+                        <h4>單位</h4>
+                        <ul>
+                            <li>距離：<strong>英吋</strong></li>
+                            <li>航向：<strong>度</strong>（LemLib：0° 朝 +Y，順時針為正）</li>
+                            <li>timeout：<strong>毫秒</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <div class="section-divider"></div>
+
+            <h2 id="api-ezdrive">ez_compat::EzDrive（全域通常叫 <code>ezPID</code>）</h2>
+            <table class="notion-table">
+                <tr><th>方法</th><th>說明</th></tr>
+                <tr><td><code>drive(inches, max_speed, timeout=1500, async=false)</code></td><td>沿當前航向直線；負數＝後退</td></tr>
+                <tr><td><code>turn(angle_deg, max_speed, timeout=1500, async=false)</code></td><td>轉到<strong>絕對</strong>航向</td></tr>
+                <tr><td><code>set_drive_constants(kP, kI, kD, startI)</code></td><td>直行 PID</td></tr>
+                <tr><td><code>set_heading_constants(...)</code></td><td>直行時鎖向</td></tr>
+                <tr><td><code>set_turn_constants(...)</code></td><td>原地轉向（亦供 bind 後 LemLib 角向）</td></tr>
+                <tr><td><code>set_drive_slew(v)</code> / <code>set_turn_slew(v)</code></td><td>加速度限制；turn≥250 約等於唔限</td></tr>
+                <tr><td><code>set_drive_exit_conditions(small, small_ms, big, big_ms, vel_t)</code></td><td>到位帶（吋）</td></tr>
+                <tr><td><code>set_turn_exit_conditions(...)</code></td><td>到位帶（度）</td></tr>
+                <tr><td><code>set_*_velocity_threshold(v)</code></td><td>速度夠慢先算 settle</td></tr>
+                <tr><td><code>set_x_drive(bool)</code></td><td>false＝tank；true 需 xPose 馬達</td></tr>
+                <tr><td><code>force_idle()</code></td><td>清 busy／停運動（auton 邊界常用）</td></tr>
+                <tr><td><code>is_busy()</code></td><td>是否仲喺度郁</td></tr>
+                <tr><td><code>waitUntil(condition)</code> 等</td><td>見教學第二章 async</td></tr>
+            </table>
+            <p>單次運動可覆寫 PID：見教學「專屬距離的自訂 PID」。</p>
+
+            <div class="section-divider"></div>
+
+            <h2 id="api-chassis">LemLib <code>chassis</code>（bind 後）</h2>
+            <p>建構後經 EzDrive bind，以下運動共用 <code>ezPID</code> 出力。完整參數見 <a href="https://lemlib.readthedocs.io/en/stable/api/chassis.html" target="_blank" style="color: var(--accent-blue);">LemLib Chassis API</a>。</p>
+            <table class="notion-table">
+                <tr><th>方法</th><th>用途</th></tr>
+                <tr><td><code>calibrate()</code></td><td>校準 IMU／追蹤輪（EzLib 多用 <code>ez_init::calibrate()</code>）</td></tr>
+                <tr><td><code>getPose()</code> / <code>setPose(...)</code></td><td>讀／寫位姿</td></tr>
+                <tr><td><code>moveToPoint(x, y, timeout, params{})</code></td><td>直線去點</td></tr>
+                <tr><td><code>moveToPose(x, y, theta, timeout, params{})</code></td><td>曲線到位姿</td></tr>
+                <tr><td><code>turnToHeading</code> / <code>turnToPoint</code></td><td>轉向</td></tr>
+                <tr><td><code>swingToHeading</code> / <code>swingToPoint</code></td><td>單邊擺轉</td></tr>
+                <tr><td><code>tank</code> / <code>arcade</code> / <code>curvature</code></td><td>手制（教學 opcontrol）</td></tr>
+            </table>
+            <p>常用 params 欄位：<code>forwards</code>、<code>maxSpeed</code>、<code>minSpeed</code>、<code>earlyExitRange</code>、<code>horizontalDrift</code> 等（見 LemLib <code>MoveToPoseParams</code>）。</p>
+
+            <div class="section-divider"></div>
+
+            <h2 id="api-builders">建構類（檔案頂部）</h2>
+            <table class="notion-table">
+                <tr><th>類型</th><th>重點參數</th></tr>
+                <tr><td><code>lemlib::Drivetrain</code></td><td>left, right, trackWidth", wheelDiameter, rpm, horizontalDrift</td></tr>
+                <tr><td><code>lemlib::TrackingWheel</code></td><td>encoder*, diameter, <strong>offset"</strong>, gearRatio=1</td></tr>
+                <tr><td><code>lemlib::OdomSensors</code></td><td>vert1, vert2, horiz1, horiz2, imu*（冇就 nullptr）</td></tr>
+                <tr><td><code>lemlib::Chassis</code></td><td>drivetrain, lateralPID, angularPID, sensors, curves…</td></tr>
+                <tr><td><code>ez_compat::unused_pid()</code></td><td>填 Chassis 建構位；真 PID 用 ezPID setters</td></tr>
+            </table>
+            <p>Offset 符號：垂直左−／右＋；水平後−／前＋。詳見教學 <a href="/#ch1-odom">OdomSensors</a>。</p>
+
+            <div class="section-divider"></div>
+
+            <h2 id="api-ezinit">ez_init / auton_select</h2>
+            <table class="notion-table">
+                <tr><th>API</th><th>說明</th></tr>
+                <tr><td><code>ez_init::begin()</code></td><td>開機流程開頭</td></tr>
+                <tr><td><code>ez_init::calibrate()</code></td><td>校準底盤感測</td></tr>
+                <tr><td><code>ez_init::finish()</code></td><td>開機流程結尾（UI 等）</td></tr>
+                <tr><td><code>auton_select::init({{"名", &amp;fn}, ...})</code></td><td>auton 清單；手掣 ←→ 揀</td></tr>
+                <tr><td><code>auton_select::run()</code></td><td>跑已選 routine（見 autonomous）</td></tr>
+            </table>
+
+            <div class="section-divider"></div>
+
+            <h2 id="api-tuner">PidTuner</h2>
+            <table class="notion-table">
+                <tr><th>API</th><th>說明</th></tr>
+                <tr><td><code>PidTuner(ezPID)</code></td><td>建構</td></tr>
+                <tr><td><code>start()</code></td><td>開 Brain／手掣調校 UI；場控接上 teardown</td></tr>
+            </table>
+            <p>場上練習：唔好每 tick <code>force_off</code>；auton 完用 <code>force_idle</code> 清 busy。</p>
+
+            <div class="section-divider"></div>
+
+            <h2 id="api-reset">座標校正</h2>
+            <table class="notion-table">
+                <tr><th>API</th><th>說明</th></tr>
+                <tr><td><code>wallReset(...)</code></td><td>撞牆／對牆後重置位姿（見教學第四章）</td></tr>
+                <tr><td><code>getRealPose(sensor, offset)</code></td><td>用距離 sens＋安裝偏移估真實座標</td></tr>
+            </table>
+            <p><code>SensorOffset</code>：相對底盤中心 {x, y} 吋。</p>
+
+            <div class="section-divider"></div>
+
+            <section id="api-liftsys" class="only-v202">
+                <h2>ezlib::LiftSys（2.0.2）</h2>
+                <table class="notion-table">
+                    <tr><th>API</th><th>說明</th></tr>
+                    <tr><td>ctor(motors[], raiseGains, lowerGains, min, max)</td><td>馬達 <code>{port, reversed, gear}</code>；gains 用 <code>ezlib::gains(...)</code></td></tr>
+                    <tr><td><code>begin()</code></td><td>啟動背景 task</td></tr>
+                    <tr><td><code>teleop(power)</code> / <code>teleopAnalog(axis)</code></td><td>手動；受 soft limit</td></tr>
+                    <tr><td><code>moveTo(deg_or_name)</code></td><td>PID 去位；會 HOLD</td></tr>
+                    <tr><td><code>hold()</code> / Idle</td><td>抗重力 FF hold</td></tr>
+                    <tr><td><code>alwaysCoast(bool)</code></td><td>手動永遠 COAST；moveTo／hold 仍 HOLD</td></tr>
+                    <tr><td><code>setCoastBelow(deg)</code></td><td>低於此角額外 coast</td></tr>
+                    <tr><td><code>addPosition(name, deg)</code></td><td>具名位置</td></tr>
+                    <tr><td><code>setPositionSource(rot[, gear])</code></td><td>改用 rotation 做回饋</td></tr>
+                    <tr><td><code>setCosineFf(kg, offsetDeg)</code></td><td>pivot 臂重力補償</td></tr>
+                </table>
+            </section>
+
+            <section id="api-console" class="since-v201">
+                <h2>CONSOLE</h2>
+                <p><code>#include "ezlib/console.hpp"</code> → <code>ezlib::printf(...)</code> 打去 Brain 右邊 CONSOLE。</p>
+            </section>
+
+            <div style="margin-top: 80px; padding-top: 20px; border-top: 1px solid var(--border-color); color: var(--text-muted); text-align: center; font-family: 'Fira Code', monospace; font-size: 14px;">
+                // API REF | POWERED BY 15383.
+            </div>
+        </div>
+    </main>
+
+    <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
+    <script src="script.js"></script>
+</body>
+</html>

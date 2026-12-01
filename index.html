@@ -53,12 +53,18 @@
             <a href="#intro" class="nav-link">📘 序言：系統核心理念</a>
             <a href="#version-notes" class="nav-link">🏷️ 版本近況</a>
             <a href="#preface" class="nav-link">⚠️ 序章：使用前必讀警告</a>
+            <a href="#ch0-start" class="nav-link">🚀 由零開始（推薦路徑）</a>
         </div>
         
         <div class="nav-group">
-            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">第一章</div>
-            <a href="#ch1-setup" class="nav-link">⚙️ 系統初始化與 Setup</a>
-            <a href="#ch1-structure" class="nav-link">🗂️ 專案結構與宣告</a>
+            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">第一章 · 宣告與 Chassis</div>
+            <a href="#ch1-install" class="nav-link">📦 安裝 PROS／LemLib／EzLib</a>
+            <a href="#ch1-structure" class="nav-link">🗂️ 專案結構</a>
+            <a href="#ch1-declare" class="nav-link">🔌 宣告馬達／IMU</a>
+            <a href="#ch1-drivetrain" class="nav-link">🛞 Drivetrain（輪距／輪徑）</a>
+            <a href="#ch1-odom" class="nav-link">📡 OdomSensors／TrackingWheel</a>
+            <a href="#ch1-chassis" class="nav-link">🧩 Chassis＋EzDrive</a>
+            <a href="#ch1-setup" class="nav-link">⚙️ initialize() 開機設定</a>
         </div>
 
         <div class="nav-group">
@@ -121,6 +127,11 @@
         <div class="nav-group">
             <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;"><span class="only-v200">第八章</span><span class="only-v201">第九章</span><span class="only-v202">第九章</span></div>
             <a href="#ch8-quiz" class="nav-link">🎤 裁判訪問練習</a>
+        </div>
+
+        <div class="nav-group">
+            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">參考</div>
+            <a href="/api.html" class="nav-link">📚 API 說明書</a>
         </div>
     </nav>
 
@@ -236,17 +247,16 @@
                 <div class="callout success">
                     <div class="callout-icon">📝</div>
                     <div class="callout-content">
-                        <h4>學習路徑建議</h4>
-                        <p>建議按照以下順序學習：</p>
+                        <h4>學習路徑建議（請順次序）</h4>
+                        <p>由<strong>宣告／init</strong>開始，唔使來回切 LemLib 官網：</p>
                         <ol>
-                            <li>先理解系統核心理念（本章）</li>
-                            <li>仔細閱讀系統初始化與 Setup 章節</li>
-                            <li>掌握底盤 PID 控制原理（英吋／絕對航向）</li>
-                            <li>學習 LemLib 移動指令（bind 後共用 ezPID）</li>
-                            <li>實際應用於 Auto 編寫，並搞清楚 Brain UI（standalone LVGL／Type R Dash）</li>
-                            <li>用<a href="#ch8-quiz">裁判訪問練習</a>自測（≥90%＝熟用 EzLib）</li>
+                            <li><a href="#ch0-start">由零開始</a> → 下載／開專案</li>
+                            <li><a href="#ch1-declare">宣告馬達／IMU</a> → <a href="#ch1-drivetrain">Drivetrain</a> → <a href="#ch1-odom">OdomSensors／TrackingWheel offset</a> → <a href="#ch1-chassis">Chassis＋EzDrive</a></li>
+                            <li><a href="#ch1-setup"><code>initialize()</code></a> 校準同 PID 數字</li>
+                            <li>第二章 EzDrive → 第三章 LemLib 移動 → 第四章 reset</li>
+                            <li>實戰 auton／Dash／LiftSys；查細節去<a href="/api.html">API 說明書</a></li>
+                            <li>用<a href="#ch8-quiz">裁判訪問練習</a>自測（≥90%＝熟用）</li>
                         </ol>
-                        <p>跳過任何步驟都可能導致你在比賽中失敗。</p>
                     </div>
                 </div>
             </section>
@@ -264,54 +274,286 @@
 
             <div class="section-divider"></div>
 
-            <!-- Chapter 1 -->
-            <h2 id="ch1-setup">第一章：系統初始化與 Setup</h2>
-            
-            <p>在 <code>main.cpp</code> 的 <code>initialize()</code> 函數中，我們必須一次過設定好 LemLib、EzDrive 以及背景任務。這決定了整部機器人的物理反應基準。</p>
+            <!-- Chapter 0: recommended path -->
+            <section id="ch0-start">
+                <h2>由零開始（推薦路徑）</h2>
+                <p style="color: var(--text-muted); margin-bottom: 16px;">跟住下面次序做，由宣告硬件到 <code>initialize()</code>，唔使來回切 <a href="https://lemlib.readthedocs.io/en/stable/tutorials/1_getting_started.html" target="_blank" style="color: var(--accent-blue);">LemLib Getting Started</a>／<a href="https://lemlib.readthedocs.io/en/stable/tutorials/2_configuration.html" target="_blank" style="color: var(--accent-blue);">Configuration</a>——本頁已寫齊 chassis／odom／offset。細節查詢用<a href="/api.html">API 說明書</a>。</p>
+                <ol>
+                    <li>下載 EzLib zip → 用 PROS 開專案（或套用 template）</li>
+                    <li>改 <code>main.cpp</code> 頂部：馬達 port、IMU、輪距、輪徑、odom</li>
+                    <li>組裝 <code>Drivetrain</code> → <code>OdomSensors</code> → <code>Chassis</code> → <code>ezPID</code></li>
+                    <li>喺 <code>initialize()</code>：<code>ez_init</code>／calibrate／set PID／LiftSys</li>
+                    <li>先手制郁車確認方向，再調 PID、寫 auton</li>
+                </ol>
+            </section>
 
-            <div class="callout info">
-                <div class="callout-icon">📘</div>
-                <div class="callout-content">
-                    <h4>LemLib Chassis 設定注意事項</h4>
-                    <p>關於 LemLib <code>chassis</code> 基礎硬件設定（例如 Drivetrain、Sensors、PID 參數宣告），請直接參閱 <a href="https://lemlib.readthedocs.io/" target="_blank" style="color: var(--accent-blue);">LemLib 官方說明手冊</a>。本說明書將專注於實戰的進階邏輯與 EzDrive 自訂底盤的整合應用。</p>
-                    <p><strong>重要：</strong><code>EzDrive</code> 建構式會呼叫 <code>chassis.bindEzDrive(this)</code>。因此 <code>moveToPoint</code>、<code>moveToPose</code>、<code>turnToHeading</code>、<code>turnToPoint</code>、<code>swingToHeading</code>、<code>swingToPoint</code> <strong>共用</strong> <code>ezPID</code> 的 drive／turn PID——不必另調一套 LemLib angular gains。建構時留下的 LemLib <code>ControllerSettings</code> 在 bind 之後僅屬建構 API，實際出力走 <code>ezPID</code>。</p>
+            <div class="section-divider"></div>
+
+            <!-- Chapter 1 -->
+            <h2 id="ch1-install">第一章：安裝 PROS／LemLib／EzLib</h2>
+
+            <h3 style="margin-top: 8px;">1. VS Code＋PROS</h3>
+            <p>建議用 <a href="https://code.visualstudio.com/" target="_blank" style="color: var(--accent-blue);">VS Code</a>，安裝 <a href="https://marketplace.visualstudio.com/items?itemName=sigbots.pros" target="_blank" style="color: var(--accent-blue);">PROS</a> extension，再跟提示安裝 toolchain。新建專案選 <strong>v5</strong>，kernel 建議 <strong>4.2.x</strong>（EzLib 範例用 4.2.3）。</p>
+            <p>建議同時裝 <a href="https://marketplace.visualstudio.com/items?itemName=llvm-vs-code-extensions.vscode-clangd" target="_blank" style="color: var(--accent-blue);">clangd</a> 做補全／lint。</p>
+
+            <h3 style="margin-top: 24px;">2. LemLib（若由空 PROS 專案開始）</h3>
+            <p>開 PROS integrated terminal，執行：</p>
+            <div class="code-block-wrapper">
+                <div class="code-header">Terminal</div>
+                <div class="code-block">
+pros c add-depot LemLib https://raw.githubusercontent.com/LemLib/LemLib/depot/stable.json
+pros c apply LemLib
+                </div>
+            </div>
+            <p>喺 <code>main.cpp</code> 頂部加：</p>
+            <div class="code-block-wrapper">
+                <div class="code-block">
+<span class="c-kw">#include</span> <span class="c-st">"lemlib/api.hpp"</span> <span class="c-co">// IWYU pragma: keep</span>
                 </div>
             </div>
 
+            <h3 style="margin-top: 24px;">3. EzLib</h3>
+            <div class="callout success">
+                <div class="callout-icon">📥</div>
+                <div class="callout-content">
+                    <h4>下載完整專案（最簡單）</h4>
+                    <p><a href="https://gofile.io/d/ltHiTh" target="_blank" style="color: var(--accent-blue); font-weight: 700;">下載 ezLib.zip</a> → 解壓 → PROS 開呢個資料夾。入面已有 LemLib＋EzLib＋範例 <code>main.cpp</code>。</p>
+                </div>
+            </div>
+            <p>若只套 template library：用 <code>pros c apply</code> 套入對應版本嘅 <code>ezlib@x.y.z.zip</code>（見發佈包說明）。</p>
+
+            <div class="section-divider"></div>
+
+            <h3 id="ch1-structure">專案結構（你改邊度）</h3>
+            <div class="only-v200">
+            <table class="notion-table">
+                <tr><th>路徑</th><th>你要知咩</th></tr>
+                <tr><td><code>src/main.cpp</code></td><td>硬件宣告、chassis、PID、開機</td></tr>
+                <tr><td><code>include/customs/</code> + <code>src/customs/</code></td><td><strong>你寫嘅</strong>：auton、掣、機構</td></tr>
+                <tr><td><code>include/ezlib/</code></td><td>庫（通常唔改）</td></tr>
+            </table>
+            </div>
+            <div class="only-v201">
+            <table class="notion-table">
+                <tr><th>你想改咩</th><th>去邊</th></tr>
+                <tr><td>auton／掣／氣壓</td><td><code>customs/</code></td></tr>
+                <tr><td>底盤 PID、開機</td><td><code>src/main.cpp</code></td></tr>
+                <tr><td>升降臂（Liftlib）</td><td><code>main.cpp</code>；見<a href="#ch8-liftlib">第八章</a></td></tr>
+                <tr><td>Brain CONSOLE</td><td><code>ezlib::printf</code></td></tr>
+            </table>
+            </div>
+            <div class="only-v202">
+            <table class="notion-table">
+                <tr><th>你想改咩</th><th>去邊</th></tr>
+                <tr><td>auton／掣／氣壓</td><td><code>customs/</code></td></tr>
+                <tr><td>底盤／odom／開機 PID</td><td><code>src/main.cpp</code>（本章）</td></tr>
+                <tr><td>升降臂（LiftSys）</td><td><code>main.cpp</code> 宣告 <code>ezlib::LiftSys</code>；見<a href="#ch8-liftsys">第八章</a></td></tr>
+                <tr><td>Dash 溫度列</td><td><code>customs/dash_config.cpp</code>（唔好改庫檔）</td></tr>
+                <tr><td>Brain CONSOLE</td><td><code>ezlib::printf</code></td></tr>
+            </table>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <h2 id="ch1-declare">宣告馬達、IMU（檔案頂部、函式外）</h2>
+            <p>跟 <a href="https://lemlib.readthedocs.io/en/stable/tutorials/2_configuration.html" target="_blank" style="color: var(--accent-blue);">LemLib Configuration</a>：所有馬達／感測器／chassis <strong>必須喺函式外面</strong>宣告（global）。用 Brain Devices 畫面拔線確認 port。</p>
+
+            <div class="callout warning">
+                <div class="callout-icon">⚠️</div>
+                <div class="callout-content">
+                    <h4>左右同反轉</h4>
+                    <p>「左／右」係<strong>由機器人視角</strong>。正電壓時：左輪若順時針向前 → 要 <strong>reversed（負 port）</strong>；右輪順時針向前 → 正向。每個馬達都要喺 Brain 裝置選單試轉確認。</p>
+                    <p><strong>禁止</strong>對已入 <code>MotorGroup</code> 嘅 port 再宣告另一個 <code>pros::Motor</code>——會搶 reverse／encoder，令 <code>ezPID.drive</code> 失控。</p>
+                </div>
+            </div>
+
+            <table class="notion-table">
+                <tr><th>Cartridge</th><th>RPM</th><th>Code</th></tr>
+                <tr><td>紅</td><td>100</td><td><code>pros::MotorGearset::red</code></td></tr>
+                <tr><td>綠</td><td>200</td><td><code>pros::MotorGearset::green</code></td></tr>
+                <tr><td>藍</td><td>600</td><td><code>pros::MotorGearset::blue</code></td></tr>
+            </table>
+
             <div class="code-block-wrapper">
-                <div class="code-header">📁 main.cpp -> initialize()</div>
+                <div class="code-header">📁 src/main.cpp（頂部）</div>
+                <div class="code-block">
+<span class="c-kw">#include</span> <span class="c-st">"lemlib/api.hpp"</span> <span class="c-co">// IWYU pragma: keep</span>
+<span class="c-kw">#include</span> <span class="c-st">"ezlib/ez_init.hpp"</span>
+<span class="c-co">// … 其他 ezlib／customs include …</span>
+
+pros::Controller controller(pros::E_CONTROLLER_MASTER);
+
+<span class="c-co">// 負數 = 反轉。list 次序 = Dash DRV 溫度 index 0/1/2</span>
+pros::MotorGroup rightMotors({<span class="c-st">13</span>, <span class="c-st">15</span>}, pros::MotorGearset::blue);
+pros::MotorGroup leftMotors({-<span class="c-st">10</span>, -<span class="c-st">12</span>}, pros::MotorGearset::blue);
+pros::Imu imu(<span class="c-st">3</span>);
+                </div>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <h2 id="ch1-drivetrain">Drivetrain（輪距、輪徑、RPM、drift）</h2>
+            <p><code>lemlib::Drivetrain</code> 把左右馬達同物理尺寸交給 LemLib：</p>
+            <ul>
+                <li><strong>Track width（輪距）</strong>：左右驅動輪中心之間距離（吋）。量中心到中心。</li>
+                <li><strong>Wheel diameter</strong>：用 LemLib 常數（市售標稱同實際略有差）：</li>
+            </ul>
+            <table class="notion-table">
+                <tr><th>輪</th><th>常數</th></tr>
+                <tr><td>New 2"</td><td><code>lemlib::Omniwheel::NEW_2</code></td></tr>
+                <tr><td>New 2.75"</td><td><code>lemlib::Omniwheel::NEW_275</code></td></tr>
+                <tr><td>New 3.25"</td><td><code>lemlib::Omniwheel::NEW_325</code></td></tr>
+                <tr><td>New 4"</td><td><code>lemlib::Omniwheel::NEW_4</code></td></tr>
+                <tr><td>其他／半切</td><td>見 LemLib docs；或直接填吋數</td></tr>
+            </table>
+            <ul>
+                <li><strong>Drivetrain RPM</strong>：輪端轉速（例：藍 cartridge＋齒輪比 → 常見 360）</li>
+                <li><strong>Horizontal drift</strong>：初學可先填 <code>2</code>~<code>8</code>；之後再調</li>
+            </ul>
+            <div class="code-block-wrapper">
+                <div class="code-header">📁 Drivetrain</div>
+                <div class="code-block">
+lemlib::Drivetrain drivetrain(
+    &amp;leftMotors,
+    &amp;rightMotors,
+    <span class="c-st">11.45</span>,                      <span class="c-co">// track width（吋）</span>
+    lemlib::Omniwheel::NEW_325, <span class="c-co">// 輪徑</span>
+    <span class="c-st">360</span>,                       <span class="c-co">// 輪端 rpm</span>
+    <span class="c-st">8</span>                          <span class="c-co">// horizontal drift</span>
+);
+                </div>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <h2 id="ch1-odom">OdomSensors、TrackingWheel、offset</h2>
+            <p>Odometry 用 IMU＋（可選）追蹤輪估位姿。推薦配置：<strong>1× IMU ＋ 1× 垂直追蹤輪 ＋ 1× 水平追蹤輪</strong>。只用 IMU／IME 都可以，但水平漂移會大啲（尤其全 omni 底盤）。</p>
+
+            <h3 style="margin-top: 20px;">IMU</h3>
+            <div class="code-block-wrapper">
+                <div class="code-block">
+pros::Imu imu(<span class="c-st">3</span>); <span class="c-co">// smart port</span>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 20px;">Tracking wheels（可選）</h3>
+            <p><strong>垂直輪</strong>＝同驅動輪平行；<strong>水平輪</strong>＝垂直於驅動輪。Encoder 可用 ADI Optical Shaft 或 V5 Rotation。</p>
+            <div class="callout info">
+                <div class="callout-icon">↔️</div>
+                <div class="callout-content">
+                    <h4>點決定 reverse</h4>
+                    <p>開機暫時印 encoder 數值：向前推車 → 垂直輪讀數應<strong>增加</strong>；向右推（相對車）→ 水平輪應<strong>增加</strong>。減少就 reverse（Rotation 用負 port；ADI Encoder 第三參數 <code>true</code>）。</p>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 20px;">Offset（極重要）</h3>
+            <p>Offset = 由<strong>追蹤中心</strong>沿垂直於該輪嘅線，量到輪嘅距離（吋）。符號：</p>
+            <table class="notion-table">
+                <tr><th>輪類型</th><th>位置</th><th>符號</th></tr>
+                <tr><td>垂直</td><td>左</td><td>負（−）</td></tr>
+                <tr><td>垂直</td><td>右</td><td>正（＋）</td></tr>
+                <tr><td>水平</td><td>後</td><td>負（−）</td></tr>
+                <tr><td>水平</td><td>前</td><td>正（＋）</td></tr>
+            </table>
+            <p>例：左垂直 −5.39"、後水平 −0.7"。齒輪比（driven／driving）；無齒輪填 <code>1</code>。</p>
+
+            <div class="code-block-wrapper">
+                <div class="code-header">📁 TrackingWheel 例子</div>
+                <div class="code-block">
+<span class="c-co">// pros::Rotation horizontalEnc(-21);</span>
+<span class="c-co">// pros::Rotation verticalEnc(10);</span>
+<span class="c-co">// lemlib::TrackingWheel horizontal(&amp;horizontalEnc, lemlib::Omniwheel::NEW_2, -5.39);</span>
+<span class="c-co">// lemlib::TrackingWheel vertical(&amp;verticalEnc, lemlib::Omniwheel::NEW_2, -0.708);</span>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 20px;">OdomSensors</h3>
+            <p>參數次序：垂直1、垂直2、水平1、水平2、IMU。冇就填 <code>nullptr</code>。</p>
+            <div class="code-block-wrapper">
+                <div class="code-header">📁 只用 IMU（最常見起步）</div>
+                <div class="code-block">
+lemlib::OdomSensors sensors(
+    <span class="c-kw">nullptr</span>, <span class="c-co">// vertical 1</span>
+    <span class="c-kw">nullptr</span>, <span class="c-co">// vertical 2</span>
+    <span class="c-kw">nullptr</span>, <span class="c-co">// horizontal 1</span>
+    <span class="c-kw">nullptr</span>, <span class="c-co">// horizontal 2</span>
+    &amp;imu
+);
+
+<span class="c-co">// 有追蹤輪時：</span>
+<span class="c-co">// lemlib::OdomSensors sensors(&amp;vertical, nullptr, &amp;horizontal, nullptr, &amp;imu);</span>
+                </div>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <h2 id="ch1-chassis">Chassis ＋ EzDrive（綁定）</h2>
+            <p>LemLib 需要 lateral／angular <code>ControllerSettings</code> 才能建構 <code>Chassis</code>。喺 EzLib，建構後 <code>EzDrive</code> 會 <code>bindEzDrive</code>——之後 <code>moveToPoint</code>／<code>moveToPose</code>／<code>turnTo*</code>／<code>swingTo*</code> <strong>實際出力走 <code>ezPID</code></strong>，唔使另外調一套 LemLib angular gains。常用寫法：用 <code>ez_compat::unused_pid()</code> 填建構位，真正數字喺 <code>initialize()</code> 用 <code>ezPID.set_*_constants</code>。</p>
+
+            <div class="code-block-wrapper">
+                <div class="code-header">📁 Chassis → ezPID</div>
+                <div class="code-block">
+lemlib::ExpoDriveCurve throttleCurve(<span class="c-st">3</span>, <span class="c-st">8</span>, <span class="c-st">1</span>);
+lemlib::ExpoDriveCurve steerCurve(<span class="c-st">3</span>, <span class="c-st">8</span>, <span class="c-st">1</span>);
+
+lemlib::Chassis chassis(
+    drivetrain,
+    ez_compat::unused_pid(),
+    ez_compat::unused_pid(),
+    sensors,
+    &amp;throttleCurve,
+    &amp;steerCurve
+);
+
+ez_compat::EzDrive ezPID(chassis, drivetrain);
+ez_compat::PidTuner pidTuner(ezPID);
+                </div>
+            </div>
+            <div class="callout info">
+                <div class="callout-icon">📘</div>
+                <div class="callout-content">
+                    <h4><code>objDeclare.hpp</code></h4>
+                    <p>其他 .cpp 要用底盤就 <code>extern</code>：<code>chassis</code>、<code>ezPID</code>、<code>pidTuner</code>、<code>leftMotors</code>／<code>rightMotors</code>、<code>imu</code>、<code>controller</code>。機構馬達／氣動可放 <code>customs/</code>。</p>
+                </div>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <h2 id="ch1-setup">initialize()：校準與 PID 數字</h2>
+            <p>開機一定要校準 IMU（同追蹤輪）。EzLib 建議用 <code>ez_init::begin()</code> → 你嘅設定 → <code>ez_init::calibrate()</code> → PID／Lift → <code>ez_init::finish()</code>。</p>
+
+            <div class="code-block-wrapper">
+                <div class="code-header">📁 main.cpp → initialize()</div>
                 <div class="code-block">
 <span class="c-kw">void</span> <span class="c-fn">initialize</span>() {
-    <span class="c-co">// --- 1. LemLib 初始化 ---</span>
-    chassis.<span class="c-fn">calibrate</span>(); <span class="c-co">// 必須執行，校準 IMU 與 Tracking Wheels</span>
+    ez_init::<span class="c-fn">begin</span>();
 
-    <span class="c-co">// --- 2. EzDrive 參數設定（距離單位：英吋） ---</span>
+    auton_select::<span class="c-fn">init</span>({
+        {<span class="c-st">"Left Auton"</span>, &amp;leftAuton},
+        {<span class="c-st">"Skills"</span>, &amp;skill},
+    });
+
+    ez_init::<span class="c-fn">calibrate</span>(); <span class="c-co">// IMU／tracking wheels</span>
+
     ezPID.<span class="c-fn">set_x_drive</span>(<span class="c-kw">false</span>);
 
-    <span class="c-co">// [直行 PID] P:推力, I:微調積分, D:煞車防震, startI:積分啟動閾值</span>
     ezPID.<span class="c-fn">set_drive_constants</span>(<span class="c-st">8.25</span>, <span class="c-st">0</span>, <span class="c-st">42</span>, <span class="c-st">0</span>);
-
-    <span class="c-co">// [直行鎖向 PID] 只服務 ezPID.drive() 直線；不用於 moveToPose 角向</span>
     ezPID.<span class="c-fn">set_heading_constants</span>(<span class="c-st">4</span>, <span class="c-st">0</span>, <span class="c-st">10</span>, <span class="c-st">0</span>);
-
-    <span class="c-co">// [轉向 PID] 控制原地旋轉；亦供 bind 後的 LemLib turn／curve 角向</span>
     ezPID.<span class="c-fn">set_turn_constants</span>(<span class="c-st">4.1</span>, <span class="c-st">0</span>, <span class="c-st">30</span>, <span class="c-st">15</span>);
 
-    <span class="c-co">// Slew：數值愈小起動愈溫和。turn_slew &gt;= 250 時轉向不限斜率</span>
     ezPID.<span class="c-fn">set_drive_slew</span>(<span class="c-st">12</span>);
     ezPID.<span class="c-fn">set_turn_slew</span>(<span class="c-st">255</span>);
 
-    <span class="c-co">// 退出條件: (小誤差, 小誤差時間ms, 大誤差, 大誤差時間ms, vel_t)</span>
-    <span class="c-co">// drive 誤差單位：英吋；turn 誤差單位：度</span>
     ezPID.<span class="c-fn">set_drive_exit_conditions</span>(<span class="c-st">0.5</span>, <span class="c-st">100</span>, <span class="c-st">2</span>, <span class="c-st">500</span>, <span class="c-st">0</span>);
     ezPID.<span class="c-fn">set_turn_exit_conditions</span>(<span class="c-st">1</span>, <span class="c-st">100</span>, <span class="c-st">3</span>, <span class="c-st">250</span>, <span class="c-st">0</span>);
-
     ezPID.<span class="c-fn">set_drive_velocity_threshold</span>(<span class="c-st">0.10</span>);
     ezPID.<span class="c-fn">set_turn_velocity_threshold</span>(<span class="c-st">0.25</span>);
     ezPID.<span class="c-fn">set_heading_velocity_threshold</span>(<span class="c-st">0.25</span>);
 
-    <span class="c-co">// --- 3. PID 調校器（Brain + 手掣；場控接上會自動 teardown） ---</span>
-    pidTuner.<span class="c-fn">start</span>();
+    <span class="c-co">// only-v202: armLift.begin(); alwaysCoast / setCoastBelow / addPosition …</span>
+
+    ez_init::<span class="c-fn">finish</span>();
+    pidTuner.<span class="c-fn">start</span>(); <span class="c-co">// 場控接上會自動 teardown</span>
 }
                 </div>
             </div>
@@ -319,128 +561,32 @@
             <div class="callout success">
                 <div class="callout-icon">💡</div>
                 <div class="callout-content">
-                    <h4>startI 與到位判斷</h4>
-                    <p><code>startI</code>：只有 <code>|error|</code> 小於此值且 <code>startI != 0</code> 才積分；誤差變號時積分清零。</p>
-                    <p>到位條件：誤差在 small／big 區間維持夠久，且 <code>|derivative| &lt;= velocity_threshold</code>（見上方 exit／vel 設定）。</p>
-                    <p><code>ezPID.turn</code> 與 <code>chassis.turnToHeading</code> 在 bind 後<strong>PID 相同</strong>，但 motion 邏輯略有差異（direction／minSpeed／earlyExit 等）。日常 auton 用 <code>ezPID.turn</code> 即可。</p>
-                </div>
-            </div>
-
-            <h3 id="ch1-structure" style="margin-top: 30px;">專案結構與宣告慣例</h3>
-
-            <div class="only-v200">
-            <p>簡單記：<strong>你改 customs</strong>；庫檔一般唔使動。<code>chassis</code>／<code>ezPID</code>／<code>pidTuner</code> 喺 <code>src/main.cpp</code> 整好。</p>
-            <table class="notion-table">
-                <tr><th>路徑</th><th>你要知咩</th></tr>
-                <tr><td><code>src/main.cpp</code></td><td>開機設定、底盤、PID 數字</td></tr>
-                <tr><td><code>include/customs/</code> + <code>src/customs/</code></td><td><strong>你寫嘅</strong>：auton、掣、機構</td></tr>
-                <tr><td><code>include/ezlib/</code></td><td>庫（通常唔改）</td></tr>
-            </table>
-            <p>開頭通常會：<code>#include "ezlib/ez_compat.hpp"</code>、<code>#include "customs/dash_config.hpp"</code>。</p>
-            </div>
-
-            <div class="only-v201">
-            <p>2.0.1 多咗升降臂庫；檔案位置可以咁記：</p>
-            <table class="notion-table">
-                <tr><th>你想改咩</th><th>去邊</th></tr>
-                <tr><td>auton／掣／氣壓</td><td><code>customs/</code>（你嘅功課簿）</td></tr>
-                <tr><td>底盤 PID、開機</td><td><code>src/main.cpp</code></td></tr>
-                <tr><td>升降臂</td><td>都係 <code>main.cpp</code> 宣告 <code>armLift</code>；細節見<a href="#ch8-liftlib">第八章</a></td></tr>
-                <tr><td>Brain 印字（CONSOLE）</td><td><code>#include "ezlib/console.hpp"</code> 之後 <code>ezlib::printf</code></td></tr>
-            </table>
-            <div class="callout info">
-                <div class="callout-icon">💡</div>
-                <div class="callout-content">
-                    <h4>小白心態</h4>
-                    <p>唔使一次搞明全部資料夾。先令車郁、再加臂、再印數值。卡關就抄下面例子改 port 同度數。</p>
-                </div>
-            </div>
-            </div>
-
-            <div class="only-v202">
-            <p>2.0.2 升降喺 ezlib 入面；檔案位置可以咁記：</p>
-            <table class="notion-table">
-                <tr><th>你想改咩</th><th>去邊</th></tr>
-                <tr><td>auton／掣／氣壓</td><td><code>customs/</code></td></tr>
-                <tr><td>底盤 PID、開機</td><td><code>src/main.cpp</code></td></tr>
-                <tr><td>升降臂</td><td><code>main.cpp</code> 宣告 <code>ezlib::LiftSys armLift</code>；細節見<a href="#ch8-liftsys">第八章</a></td></tr>
-                <tr><td>Brain 印字（CONSOLE）</td><td><code>#include "ezlib/console.hpp"</code> 之後 <code>ezlib::printf</code></td></tr>
-            </table>
-            </div>
-
-            <div class="callout info">
-                <div class="callout-icon">🖥️</div>
-                <div class="callout-content">
-                    <h4>Brain UI 點用</h4>
-                    <p>畫面用 <code>telem_dash</code>（Dash）、PID 頁、動畫 overlay。Auton 用 <code>auton_select::init({名, 函數})</code>，手掣 ←→ 換名。細節見第七章。</p>
-                </div>
-            </div>
-
-            <div class="code-block-wrapper">
-                <div class="code-header">📁 objDeclare.hpp / main.cpp（摘要）</div>
-                <div class="code-block">
-<span class="c-co">// include/customs/objDeclare.hpp</span>
-<span class="c-kw">extern</span> lemlib::Chassis chassis;
-<span class="c-kw">extern</span> ez_compat::EzDrive ezPID;
-<span class="c-kw">extern</span> ez_compat::PidTuner pidTuner;
-<span class="c-co">// Auton 用 auton_select（headless）— 無 rd::Selector</span>
-<span class="c-kw">extern</span> pros::Controller controller;
-<span class="c-kw">extern</span> pros::MotorGroup leftMotors;
-<span class="c-kw">extern</span> pros::MotorGroup rightMotors;
-<span class="c-kw">extern</span> pros::Imu imu;
-<span class="c-kw">extern</span> <span class="c-kw">const</span> lv_img_dsc_t robot01; <span class="c-co">// … robot10</span>
-
-<span class="c-kw">inline</span> pros::Distance dist_front(<span class="c-st">6</span>);
-<span class="c-kw">inline</span> pros::Distance dist_back(<span class="c-st">21</span>);
-<span class="c-kw">inline</span> pros::Distance dist_left(<span class="c-st">3</span>);
-<span class="c-kw">inline</span> pros::Distance dist_right(<span class="c-st">9</span>);
-
-<span class="c-kw">inline</span> pros::Motor left_intake(<span class="c-st">20</span>);
-<span class="c-kw">inline</span> pros::Motor right_intake(-<span class="c-st">17</span>);
-<span class="c-kw">inline</span> pros::Motor low_roller(<span class="c-st">18</span>);
-<span class="c-kw">inline</span> pros::Motor high_roller(<span class="c-st">19</span>);
-<span class="c-kw">inline</span> pros::MotorGroup intake_motors({<span class="c-st">20</span>, -<span class="c-st">17</span>});
-
-<span class="c-kw">inline</span> pros::adi::Pneumatics arm(<span class="c-st">'A'</span>, <span class="c-kw">false</span>);
-<span class="c-kw">inline</span> pros::adi::Pneumatics cover(<span class="c-st">'D'</span>, <span class="c-kw">false</span>);
-<span class="c-kw">inline</span> pros::adi::Pneumatics hook(<span class="c-st">'B'</span>, <span class="c-kw">false</span>);
-<span class="c-kw">inline</span> pros::adi::Pneumatics matchload(<span class="c-st">'C'</span>, <span class="c-kw">false</span>);
-
-<span class="c-co">// src/main.cpp（定義底盤側）</span>
-pros::MotorGroup rightMotors({<span class="c-st">11</span>, <span class="c-st">12</span>, <span class="c-st">13</span>}, pros::MotorGearset::blue);
-pros::MotorGroup leftMotors({-<span class="c-st">14</span>, -<span class="c-st">15</span>, -<span class="c-st">16</span>}, pros::MotorGearset::blue);
-pros::Imu imu(<span class="c-st">5</span>);
-<span class="c-co">// … TrackingWheel / Drivetrain / Chassis …</span>
-ez_compat::EzDrive ezPID(chassis, drivetrain);
-ez_compat::PidTuner pidTuner(ezPID);
+                    <h4>startI 與到位</h4>
+                    <p><code>startI</code>：只有 <code>|error|</code> 細過佢且非 0 先積分；誤差變號清零。</p>
+                    <p>到位：誤差喺 small／big 帶維持夠耐，且速度細過 velocity threshold。距離單位<strong>英吋</strong>；轉向<strong>度</strong>。</p>
                 </div>
             </div>
 
             <div class="callout info">
                 <div class="callout-icon">🌡️</div>
                 <div class="callout-content">
-                    <h4>Dash 溫度：<code>dash_config.hpp</code>（必改檔）</h4>
-                    <p>Brain Dash 的 <strong>DRV</strong>／<strong>MCH</strong> 兩行溫度<strong>只</strong>由 <code>include/customs/dash_config.hpp</code> 決定——不用改 <code>ezlib/telem_dash.cpp</code>。</p>
-                    <ul>
-                        <li><strong>DRV</strong>：<code>format_drive_temps</code> — 左 LF/LM/LB｜右 RF/RM/RB（<code>leftMotors</code>／<code>rightMotors</code>）</li>
-                        <li><strong>MCH</strong>：<code>format_mech_temps</code> — L_intake／R_intake｜low／high roller</li>
-                    </ul>
-                    <p>MotorGroup 用 <code>get_temperature(index)</code>：<code>index</code> = 在 <code>main.cpp</code> list <strong>裡面次序</strong>（0、1、2…），<strong>不是</strong> smart-port 號。例：<code>leftMotors({-14, -15, -16})</code> → index <code>0</code>=port 14。獨立 <code>pros::Motor</code> 用 <code>motor.get_temperature()</code>。</p>
+                    <h4>Dash 溫度：<code>dash_config</code></h4>
+                    <p>Brain Dash 嘅 <strong>DRV</strong>／<strong>MCH</strong> 只由 <code>customs/dash_config.cpp</code>（宣言喺 <code>.hpp</code>）決定。MotorGroup 用 <code>get_temperature(index)</code>——index 係 list <strong>次序</strong>，唔係 port 號。</p>
                 </div>
             </div>
 
             <div class="callout warning">
                 <div class="callout-icon">⚠️</div>
                 <div class="callout-content">
-                    <h4>馬達／氣動注意</h4>
-                    <p>負 port = 反轉（例 <code>-14</code>）。<strong>禁止</strong>對同一 port 再宣告一份 <code>pros::Motor(...)</code>——會與 <code>MotorGroup</code> 搶 reverse／encoder，導致 <code>ezPID.drive</code> 異常。Intake 用獨立馬達；底盤只用 <code>leftMotors</code>／<code>rightMotors</code>。</p>
-                    <p>氣動：<code>pros::adi::Pneumatics(port, start_extended)</code>，第二參數 <code>false</code> = 開機收回。手制 <code>pneumaticsBtn()</code>（<code>controls.cpp</code>）——<strong>僅在 tuner 關閉時</strong>呼叫（避免同 X／A 衝突）。常用：X＝arm／hook 序列、A＝<code>hook.toggle()</code>、Y＝<code>matchload.toggle()</code>。</p>
+                    <h4>Auton 完／場控切 driver</h4>
+                    <p>若手制唔郁或好慢：多數係運動 busy／tuner suppress。Auton 開頭同結尾可 <code>ezPID.force_idle()</code>；場上練習用手掣 combo 清 busy。唔好每個 loop 狂 call <code>force_off()</code> 除非你知自己喺做緊咩。</p>
                 </div>
             </div>
 
             <div class="section-divider"></div>
 
             <!-- Chapter 2 -->
+
             <h2 id="ch2-ezdrive">第二章：EzDrive 底盤 PID 控制</h2>
             
             <p>在 Auto 階段，EzDrive（全域 <code>ezPID</code>）負責執行最高精度的點對點移動與轉向。距離以<strong>英吋</strong>計，轉向以<strong>絕對航向（度）</strong>計。</p>

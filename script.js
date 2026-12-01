@@ -7,6 +7,9 @@ function isEnglishDocs() {
 }
 
 function docsPageForLang(lang) {
+    const path = window.location.pathname || '';
+    const onApi = /api(-en)?\.html$/i.test(path);
+    if (onApi) return lang === 'en' ? '/api-en.html' : '/api.html';
     return lang === 'en' ? '/en.html' : '/';
 }
 
