@@ -98,9 +98,11 @@ h2, h3 {
     text-align: center;
 }
 .docs-figure img {
-    max-width: min(100%, 560px);
-    width: 100%;
+    max-width: min(100%, 320px);
+    width: auto;
+    max-height: 240px;
     height: auto;
+    object-fit: contain;
     border-radius: 8px;
     border: 1px solid var(--border-color);
     background: #fff;
