@@ -1105,10 +1105,22 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
             </div>
 
             <h3 id="ch7-tuner" style="margin-top: 30px;">🎛️ PID tuner</h3>
+            <div class="callout warning">
+                <div class="callout-icon">📌</div>
+                <div class="callout-content">
+                    <h4>Tuning order (follow this)</h4>
+                    <ol>
+                        <li><strong>turnPID</strong> (<code>set_turn_constants</code>) — L1/R1 ±90° first; get in-place turns stable, no shake / overshoot</li>
+                        <li><strong>drivePID</strong> (<code>set_drive_constants</code>) — then B/Y ±12″ straight; only after turns are solid</li>
+                        <li><strong>headPID</strong> (<code>set_heading_constants</code>) — last: heading lock while driving; tuning head before drive/turn fights itself</li>
+                    </ol>
+                    <p>Drive uses heading hold. If turn/drive are still messy, you cannot tell which PID is at fault.</p>
+                </div>
+            </div>
             <div class="only-v200">
             <p><code>pidTuner.start()</code> is called in <code>initialize()</code>. Gains write onto <code>ezPID</code>—the <strong>same set</strong> used by auton / chassis motion.</p>
             <p>Brain <strong>PID</strong> page (compact UI): switch field, ± adjust, +12/−12, h±90, Print, Ctrl, Pose0, L10/R10 (ten revolutions). Or tune with controller via <strong>X+A</strong>. Build intuition online first: <a href="https://pid.ykyle.eu" target="_blank" style="color: var(--accent-blue);">pid.ykyle.eu</a>.</p>
-            <p><strong>Suggested practice flow</strong>: unplug field control → power on → <strong>X+A</strong> open tuner → ←→ pick field; ↑↓ change value → B/Y test ±12″ → when happy, copy numbers into <code>initialize()</code> → <strong>X</strong> to exit.</p>
+            <p><strong>Suggested practice flow</strong>: unplug field control → power on → <strong>X+A</strong> open tuner → <strong>turn → drive → head</strong> → copy into <code>initialize()</code> → <strong>X</strong> to exit.</p>
             </div>
             <div class="since-v201">
             <p>To tune chassis “how hard it pushes / how hard it brakes”: unplug field control, press controller <strong>X+A</strong> (or the PID button on Brain Dash).</p>
@@ -1122,11 +1134,11 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
                 <div class="callout-content">
                     <h4>First tuning session</h4>
                     <ol>
-                        <li>Clear the field, unplug competition cable</li>
-                        <li><strong>X+A</strong> enter PID</li>
-                        <li>←→ pick e.g. drive P; ↑↓ nudge a little</li>
-                        <li>B/Y run ±12 inches; watch overshoot</li>
-                        <li>When happy, copy on-screen / Print numbers into <code>main.cpp</code> <code>set_drive_constants(...)</code></li>
+                        <li>Clear the field, unplug competition cable; <strong>X+A</strong> enter PID</li>
+                        <li><strong>① turnPID</strong>: ←→ turn fields; L1/R1 ±90° until turns settle cleanly</li>
+                        <li><strong>② drivePID</strong>: then drive fields; B/Y ±12″; watch overshoot / oscillation</li>
+                        <li><strong>③ headPID</strong>: last, heading while driving so the nose does not weave</li>
+                        <li>Copy Print / on-screen values into <code>set_turn_constants</code> / <code>set_drive_constants</code> / <code>set_heading_constants</code></li>
                         <li>Press Brain <strong>Dash</strong> or controller <strong>X</strong> to leave</li>
                     </ol>
                 </div>

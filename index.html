@@ -1238,10 +1238,22 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
             </div>
 
             <h3 id="ch7-tuner" style="margin-top: 30px;">🎛️ PID 調校器</h3>
+            <div class="callout warning">
+                <div class="callout-icon">📌</div>
+                <div class="callout-content">
+                    <h4>調校次序（一定跟住）</h4>
+                    <ol>
+                        <li><strong>turnPID</strong>（<code>set_turn_constants</code>）— 先用 L1／R1 測 ±90°，令原地轉穩、唔震、唔超衝</li>
+                        <li><strong>drivePID</strong>（<code>set_drive_constants</code>）— 再用 B／Y 測 ±12″ 直行；轉已經穩先好調推／煞</li>
+                        <li><strong>headPID</strong>（<code>set_heading_constants</code>）— 最後調直行時嘅鎖向；drive 未穩就調 head 會互相拖累</li>
+                    </ol>
+                    <p>原因：直行會用到 heading hold；若 turn／drive 仲亂，你唔知係邊套 PID 搞事。</p>
+                </div>
+            </div>
             <div class="only-v200">
             <p><code>pidTuner.start()</code> 在 <code>initialize()</code> 呼叫。增益寫在 <code>ezPID</code> 上，與 auton／底盤 motion <strong>同一套</strong>。</p>
             <p>Brain <strong>PID</strong> 頁（compact UI）：換 field、± 調值、+12／−12、h±90、Print、Ctrl、Pose0、L10／R10（十圈）。亦可 <strong>X+A</strong> 用 controller 調。線上先建立直覺：<a href="https://pid.ykyle.eu" target="_blank" style="color: var(--accent-blue);">pid.ykyle.eu</a>。</p>
-            <p><strong>建議流程（練習場）</strong>：拔場控 → 開機 → <strong>X+A</strong> 開 tuner → ←→ 揀 field；↑↓ 改數 → B／Y 測 ±12″ → 滿意就抄數字返 <code>initialize()</code> → <strong>X</strong> 退出。</p>
+            <p><strong>建議流程（練習場）</strong>：拔場控 → 開機 → <strong>X+A</strong> 開 tuner → <strong>先 turn → 再 drive → 最後 head</strong> → 滿意抄返 <code>initialize()</code> → <strong>X</strong> 退出。</p>
             </div>
             <div class="since-v201">
             <p>想調底盤「推幾硬／煞幾急」：拔場控，手掣 <strong>X+A</strong>（或者 Brain Dash 上嘅 PID 掣）。</p>
@@ -1255,11 +1267,11 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
                 <div class="callout-content">
                     <h4>第一次調校可以咁做</h4>
                     <ol>
-                        <li>場地清空，拔裁判線</li>
-                        <li><strong>X+A</strong> 入 PID</li>
-                        <li>←→ 揀例如 drive P；↑↓ 改細少少</li>
-                        <li>B／Y 叫車行 ±12 吋，睇超唔超衝</li>
-                        <li>滿意就抄畫面／Print 嘅數字，貼返 <code>main.cpp</code> 嘅 <code>set_drive_constants(...)</code></li>
+                        <li>場地清空，拔裁判線；<strong>X+A</strong> 入 PID</li>
+                        <li><strong>① turnPID</strong>：←→ 揀 turn P／D 等；L1／R1 測 ±90°，調到轉角準、收得定</li>
+                        <li><strong>② drivePID</strong>：再揀 drive field；B／Y 測 ±12″，睇超衝／震盪</li>
+                        <li><strong>③ headPID</strong>：最後調 heading；直行時車頭唔好左右扭</li>
+                        <li>滿意就 Print／抄畫面，貼返 <code>main.cpp</code> 嘅 <code>set_turn_constants</code>／<code>set_drive_constants</code>／<code>set_heading_constants</code></li>
                         <li>撳 Brain <strong>Dash</strong> 或手掣 <strong>X</strong> 離開</li>
                     </ol>
                 </div>
