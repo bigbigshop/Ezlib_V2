@@ -21,6 +21,7 @@
         <span class="version-bar-label">Version</span>
         <select id="docs-version" aria-label="Select EzLib docs version">
             <option value="stable" selected>stable</option>
+            <option value="beta">beta</option>
             <option value="2.0.1">2.0.1</option>
             <option value="2.0.0">2.0.0</option>
         </select>
@@ -103,7 +104,8 @@
                 <tr><td><code>turn(angle_deg, max_speed, timeout=1500, async=false)</code></td><td><strong>Absolute</strong> heading; both-side pivot, shortest path. <strong>No direction / side lock</strong></td></tr>
                 <tr><td><code>set_drive_constants(kP, kI, kD, startI)</code></td><td>Linear PID</td></tr>
                 <tr><td><code>set_heading_constants(...)</code></td><td>Heading lock while driving</td></tr>
-                <tr><td><code>set_turn_constants(...)</code></td><td>In-place turn (+ LemLib angular after bind)</td></tr>
+                <tr class="hide-on-beta"><td><code>set_turn_constants(...)</code></td><td>In-place turn (+ LemLib angular after bind)</td></tr>
+                <tr class="only-beta"><td><code>set_turn_constants(...)</code></td><td>Only <code>ezPID.turn</code> (LemLib uses angular ControllerSettings)</td></tr>
                 <tr><td><code>set_drive_slew</code> / <code>set_turn_slew</code></td><td>Accel limit; turn ≥250 ≈ unlimited</td></tr>
                 <tr><td><code>set_drive_exit_conditions(...)</code></td><td>Settle bands (inches)</td></tr>
                 <tr><td><code>set_turn_exit_conditions(...)</code></td><td>Settle bands (degrees)</td></tr>
@@ -113,8 +115,17 @@
 
             <div class="section-divider"></div>
 
-            <h2 id="api-chassis">LemLib <code>chassis</code> (after bind)</h2>
-            <p>Motions share <code>ezPID</code> output. Full params: <a href="https://lemlib.readthedocs.io/en/stable/api/chassis.html" target="_blank" style="color: var(--accent-blue);">LemLib Chassis API</a>.</p>
+            <div class="callout warning only-beta">
+                <div class="callout-icon">🧪</div>
+                <div class="callout-content">
+                    <h4>beta: no bind</h4>
+                    <p><code>moveTo*</code> / <code>turnTo*</code> / <code>swing*</code> use Chassis <code>ControllerSettings</code>; <code>ezPID.set_*_constants</code> only affect <code>drive</code> / <code>turn</code>. See tutorial <a href="/en.html?v=beta#beta-split-pid">split PID</a>.</p>
+                </div>
+            </div>
+            <h2 id="api-chassis" class="hide-on-beta">LemLib <code>chassis</code> (after bind)</h2>
+            <p class="hide-on-beta">Motions share <code>ezPID</code> output. Full params: <a href="https://lemlib.readthedocs.io/en/stable/api/chassis.html" target="_blank" style="color: var(--accent-blue);">LemLib Chassis API</a>.</p>
+            <h2 id="api-chassis-beta" class="only-beta">LemLib <code>chassis</code> (native PID)</h2>
+            <p class="only-beta">Motions use lateral / angular <code>ControllerSettings</code>. Full params: <a href="https://lemlib.readthedocs.io/en/stable/api/chassis.html" target="_blank" style="color: var(--accent-blue);">LemLib Chassis API</a>.</p>
             <table class="notion-table">
                 <tr><th>Method</th><th>Use</th></tr>
                 <tr><td><code>calibrate()</code></td><td>IMU / tracking wheels</td></tr>
@@ -135,7 +146,9 @@
                 <tr><td><code>lemlib::Drivetrain</code></td><td>left, right, trackWidth", diameter, rpm, drift</td></tr>
                 <tr><td><code>lemlib::TrackingWheel</code></td><td>encoder*, diameter, <strong>offset"</strong>, gearRatio</td></tr>
                 <tr><td><code>lemlib::OdomSensors</code></td><td>v1, v2, h1, h2, imu* (nullptr if unused)</td></tr>
-                <tr><td><code>ez_compat::unused_pid()</code></td><td>Placeholder for Chassis ctor</td></tr>
+                <tr class="hide-on-beta"><td><code>ez_compat::unused_pid()</code></td><td>Placeholder for Chassis ctor</td></tr>
+                <tr class="only-beta"><td><code>lemlib::ControllerSettings</code></td><td>Real Chassis lateral / angular gains (required on beta)</td></tr>
+                <tr class="only-beta"><td><code>ez_compat::unused_pid()</code></td><td>Legacy placeholder; not live gains</td></tr>
             </table>
             <p>Offset signs: vertical left− / right+; horizontal back− / front+. See tutorial <a href="/en.html#ch1-odom">OdomSensors</a>.</p>
 

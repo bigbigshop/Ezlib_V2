@@ -21,6 +21,7 @@
         <span class="version-bar-label">Version</span>
         <select id="docs-version" aria-label="Select EzLib docs version">
             <option value="stable" selected>stable</option>
+            <option value="beta">beta</option>
             <option value="2.0.1">2.0.1</option>
             <option value="2.0.0">2.0.0</option>
         </select>
@@ -103,7 +104,8 @@
                 <tr><td><code>turn(angle_deg, max_speed, timeout=1500, async=false)</code></td><td>轉到<strong>絕對</strong>航向；兩邊 pivot、最短路。<strong>冇 direction／鎖邊</strong></td></tr>
                 <tr><td><code>set_drive_constants(kP, kI, kD, startI)</code></td><td>直行 PID</td></tr>
                 <tr><td><code>set_heading_constants(...)</code></td><td>直行時鎖向</td></tr>
-                <tr><td><code>set_turn_constants(...)</code></td><td>原地轉向（亦供 bind 後 LemLib 角向）</td></tr>
+                <tr class="hide-on-beta"><td><code>set_turn_constants(...)</code></td><td>原地轉向（亦供 bind 後 LemLib 角向）</td></tr>
+                <tr class="only-beta"><td><code>set_turn_constants(...)</code></td><td>只影響 <code>ezPID.turn</code>（LemLib 用 angular ControllerSettings）</td></tr>
                 <tr><td><code>set_drive_slew(v)</code> / <code>set_turn_slew(v)</code></td><td>加速度限制；turn≥250 約等於唔限</td></tr>
                 <tr><td><code>set_drive_exit_conditions(small, small_ms, big, big_ms, vel_t)</code></td><td>到位帶（吋）</td></tr>
                 <tr><td><code>set_turn_exit_conditions(...)</code></td><td>到位帶（度）</td></tr>
@@ -117,8 +119,17 @@
 
             <div class="section-divider"></div>
 
-            <h2 id="api-chassis">LemLib <code>chassis</code>（bind 後）</h2>
-            <p>建構後經 EzDrive bind，以下運動共用 <code>ezPID</code> 出力。完整參數見 <a href="https://lemlib.readthedocs.io/en/stable/api/chassis.html" target="_blank" style="color: var(--accent-blue);">LemLib Chassis API</a>。</p>
+            <div class="callout warning only-beta">
+                <div class="callout-icon">🧪</div>
+                <div class="callout-content">
+                    <h4>beta：唔再 bind</h4>
+                    <p><code>moveTo*</code>／<code>turnTo*</code>／<code>swing*</code> 用 Chassis <code>ControllerSettings</code>；<code>ezPID.set_*_constants</code> 只影響 <code>drive</code>／<code>turn</code>。詳見教學 <a href="/?v=beta#beta-split-pid">分拆 PID</a>。</p>
+                </div>
+            </div>
+            <h2 id="api-chassis" class="hide-on-beta">LemLib <code>chassis</code>（bind 後）</h2>
+            <p class="hide-on-beta">建構後經 EzDrive bind，以下運動共用 <code>ezPID</code> 出力。完整參數見 <a href="https://lemlib.readthedocs.io/en/stable/api/chassis.html" target="_blank" style="color: var(--accent-blue);">LemLib Chassis API</a>。</p>
+            <h2 id="api-chassis-beta" class="only-beta">LemLib <code>chassis</code>（原生 PID）</h2>
+            <p class="only-beta">運動走 lateral／angular <code>ControllerSettings</code>。完整參數見 <a href="https://lemlib.readthedocs.io/en/stable/api/chassis.html" target="_blank" style="color: var(--accent-blue);">LemLib Chassis API</a>。</p>
             <table class="notion-table">
                 <tr><th>方法</th><th>用途</th></tr>
                 <tr><td><code>calibrate()</code></td><td>校準 IMU／追蹤輪（EzLib 多用 <code>ez_init::calibrate()</code>）</td></tr>
@@ -142,7 +153,9 @@
                 <tr><td><code>lemlib::TrackingWheel</code></td><td>encoder*, diameter, <strong>offset"</strong>, gearRatio=1</td></tr>
                 <tr><td><code>lemlib::OdomSensors</code></td><td>vert1, vert2, horiz1, horiz2, imu*（冇就 nullptr）</td></tr>
                 <tr><td><code>lemlib::Chassis</code></td><td>drivetrain, lateralPID, angularPID, sensors, curves…</td></tr>
-                <tr><td><code>ez_compat::unused_pid()</code></td><td>填 Chassis 建構位；真 PID 用 ezPID setters</td></tr>
+                <tr class="hide-on-beta"><td><code>ez_compat::unused_pid()</code></td><td>填 Chassis 建構位；真 PID 用 ezPID setters</td></tr>
+                <tr class="only-beta"><td><code>lemlib::ControllerSettings</code></td><td>Chassis lateral／angular 真增益（beta 必填）</td></tr>
+                <tr class="only-beta"><td><code>ez_compat::unused_pid()</code></td><td>已不建議當正式增益；保留兼容</td></tr>
             </table>
             <p>Offset 符號：垂直左−／右＋；水平後−／前＋。詳見教學 <a href="/#ch1-odom">OdomSensors</a>。</p>
 

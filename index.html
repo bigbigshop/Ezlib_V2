@@ -21,6 +21,7 @@
         <span class="version-bar-label">Version</span>
         <select id="docs-version" aria-label="Select EzLib docs version">
             <option value="stable" selected>stable</option>
+            <option value="beta">beta</option>
             <option value="2.0.1">2.0.1</option>
             <option value="2.0.0">2.0.0</option>
         </select>
@@ -53,6 +54,7 @@
             <a href="#intro" class="nav-link">📘 序言：系統核心理念</a>
             <a href="#version-notes" class="nav-link">🏷️ 版本近況</a>
             <a href="#changelog" class="nav-link">📜 Changelog</a>
+            <a href="#beta-split-pid" class="nav-link only-beta">🧪 beta · 分拆 PID</a>
             <a href="#preface" class="nav-link">⚠️ 序章：使用前必讀警告</a>
             <a href="#ch0-start" class="nav-link">🚀 由零開始（推薦路徑）</a>
         </div>
@@ -64,7 +66,8 @@
             <a href="#ch1-declare" class="nav-link">🔌 宣告馬達／IMU</a>
             <a href="#ch1-drivetrain" class="nav-link">🛞 Drivetrain（輪距／輪徑）</a>
             <a href="#ch1-odom" class="nav-link">📡 OdomSensors／TrackingWheel</a>
-            <a href="#ch1-chassis" class="nav-link">🧩 Chassis＋EzDrive</a>
+            <a href="#ch1-chassis" class="nav-link hide-on-beta">🧩 Chassis＋EzDrive</a>
+            <a href="#ch1-chassis-beta" class="nav-link only-beta">🧩 Chassis＋EzDrive（分拆）</a>
             <a href="#ch1-setup" class="nav-link">⚙️ initialize() 開機設定</a>
         </div>
 
@@ -175,7 +178,14 @@
                     <div class="callout-icon">🏷️</div>
                     <div class="callout-content">
                         <h4>說明書版本</h4>
-                        <p>而家睇嘅係 <strong>stable</strong> 教學。改動摘要見<a href="#changelog">Changelog</a>；右上角可切去舊檔 <strong>2.0.1</strong>／<strong>2.0.0</strong> 說明頁。</p>
+                        <p>而家睇嘅係 <strong>stable</strong> 教學。改動摘要見<a href="#changelog">Changelog</a>；右上角可切 <strong>beta</strong>（分拆 PID／2.2.0）或舊檔 <strong>2.0.1</strong>／<strong>2.0.0</strong>。</p>
+                    </div>
+                </div>
+                <div class="callout warning only-beta">
+                    <div class="callout-icon">🧪</div>
+                    <div class="callout-content">
+                        <h4>beta 視圖（EzLib 2.2.0）</h4>
+                        <p>顯示<strong>分拆 PID</strong>寫法：LemLib <code>ControllerSettings</code> 同 <code>ezPID</code> 分開。詳見 <a href="#beta-split-pid">點解要分拆</a> 同第一章 Chassis。</p>
                     </div>
                 </div>
                 <div class="callout success only-v200">
@@ -481,6 +491,55 @@ lemlib::OdomSensors sensors(
 
             <div class="section-divider"></div>
 
+
+            <div class="callout warning only-beta" id="beta-split-pid">
+                <div class="callout-icon">🧪</div>
+                <div class="callout-content">
+                    <h4>beta：分拆 PID（EzLib 2.2.0）</h4>
+                    <p>右上角 <strong>beta</strong> 對應 branch <code>EzLib_2.2.0</code>。核心改動：<strong>唔再 bind EzDrive 去 LemLib 運動</strong>——兩套增益分開。</p>
+                    <ul>
+                        <li><code>ezPID.set_*_constants</code> → 只服務 <code>ezPID.drive</code>／<code>turn</code>（同 heading hold）</li>
+                        <li><code>lemlib::ControllerSettings</code>（lateral／angular）→ 服務 <code>moveTo*</code>／<code>turnTo*</code>／<code>swingTo*</code>／pursuit</li>
+                    </ul>
+                    <p><strong>點解要分拆？</strong></p>
+                    <ul>
+                        <li><strong>調校互搶</strong>：短距精準 <code>drive</code>／<code>turn</code> 同半場 <code>moveToPose</code> 需要嘅 P／D／settle／slew 差好遠；共用一套就會「直行啱咗、曲線亂咗」或相反。</li>
+                        <li><strong>到位邏輯對齊上游</strong>：LemLib 0.5.6 用自己嘅 small／large exit；bind 出去用 ezPID settle 會同官方行為唔一致。</li>
+                        <li><strong>責任清晰</strong>：Brain PID tuner 繼續調 ezPID；LemLib 曲線喺 <code>main.cpp</code> 嘅 <code>lateral_controller</code>／<code>angular_controller</code> 改數字。</li>
+                    </ul>
+                    <p>stable 教學仍寫「bind 後共用」——嗰套係舊行為。跟 beta／2.2.0 請用下面 Chassis 寫法。</p>
+                </div>
+            </div>
+
+            <div class="only-beta">
+            <h2 id="ch1-chassis-beta">Chassis ＋ EzDrive（分拆 PID）</h2>
+            <p>beta／2.2.0：Chassis 要填<strong>真實</strong> <code>ControllerSettings</code>（唔好再用全 0 嘅 <code>unused_pid()</code> 當正式增益）。<code>EzDrive</code> 仍然建構，但<strong>唔會</strong>再把 LemLib 運動綁去 ezPID。</p>
+            <div class="code-block-wrapper">
+                <div class="code-header">📁 Chassis → 兩套 PID</div>
+                <div class="code-block">
+<span class="c-co">// LemLib：moveTo*／turnTo*／swing*／pursuit</span>
+lemlib::ControllerSettings lateral_controller(<span class="c-st">8.9</span>, <span class="c-st">0</span>, <span class="c-st">3.2</span>, <span class="c-st">3</span>,
+    <span class="c-st">0.5</span>, <span class="c-st">100</span>, <span class="c-st">1.5</span>, <span class="c-st">500</span>, <span class="c-st">20</span>);
+lemlib::ControllerSettings angular_controller(<span class="c-st">4.7</span>, <span class="c-st">0</span>, <span class="c-st">32</span>, <span class="c-st">3</span>,
+    <span class="c-st">0.5</span>, <span class="c-st">100</span>, <span class="c-st">1</span>, <span class="c-st">500</span>, <span class="c-st">20</span>);
+
+lemlib::Chassis chassis(drivetrain, lateral_controller, angular_controller,
+                        sensors, &amp;throttleCurve, &amp;steerCurve);
+
+ez_compat::EzDrive ezPID(chassis, drivetrain);  <span class="c-co">// 自己一套 drive／turn</span>
+ez_compat::PidTuner pidTuner(ezPID);
+                </div>
+            </div>
+            <div class="callout info">
+                <div class="callout-icon">📌</div>
+                <div class="callout-content">
+                    <h4>initialize() 仍然調 ezPID</h4>
+                    <p><code>set_drive_constants</code>／<code>set_turn_constants</code>／<code>set_heading_constants</code> 只影響 <code>ezPID.drive</code>／<code>turn</code>。LemLib slew／exit 喺 <code>ControllerSettings</code> 嗰幾個參數改；兩套<strong>唔會互相覆蓋</strong>。</p>
+                </div>
+            </div>
+            </div>
+
+            <div class="hide-on-beta">
             <h2 id="ch1-chassis">Chassis ＋ EzDrive（綁定）</h2>
             <p>LemLib 需要 lateral／angular <code>ControllerSettings</code> 才能建構 <code>Chassis</code>。喺 EzLib，建構後 <code>EzDrive</code> 會 <code>bindEzDrive</code>——之後 <code>moveToPoint</code>／<code>moveToPose</code>／<code>turnTo*</code>／<code>swingTo*</code> <strong>實際出力走 <code>ezPID</code></strong>，唔使另外調一套 LemLib angular gains。常用寫法：用 <code>ez_compat::unused_pid()</code> 填建構位，真正數字喺 <code>initialize()</code> 用 <code>ezPID.set_*_constants</code>。</p>
 
@@ -502,6 +561,7 @@ lemlib::Chassis chassis(
 ez_compat::EzDrive ezPID(chassis, drivetrain);
 ez_compat::PidTuner pidTuner(ezPID);
                 </div>
+            </div>
             </div>
             <div class="callout info">
                 <div class="callout-icon">📘</div>
@@ -692,6 +752,24 @@ ezPID.<span class="c-fn">waitUntilDone</span>();
             <h2 id="ch3-lemlib">第三章：LemLib 移動指令</h2>
             <p>對於長距離、跨越半個場地、或者需要畫出優雅曲線的動作，我們交給 LemLib 處理。<code>async</code> 預設為 <strong>true</strong>；要阻塞可傳 <code>false</code> 或之後呼叫 <code>waitUntilDone()</code>。</p>
 
+
+            <div class="callout success only-beta">
+                <div class="callout-icon">🔀</div>
+                <div class="callout-content">
+                    <h4>beta：LemLib 用自己嘅 PID</h4>
+                    <p>下表運動走 Chassis <code>lateral</code>／<code>angular</code> <code>ControllerSettings</code>，<strong>唔再</strong>共用 <code>ezPID</code>。<code>ezPID.drive</code>／<code>turn</code> 仍然用 Brain tuner／<code>set_*_constants</code>。</p>
+                </div>
+            </div>
+            <table class="notion-table only-beta">
+                <tr><th>呼叫</th><th>PID（beta）</th><th>備註</th></tr>
+                <tr><td><code>turnToHeading</code>／<code>turnToPoint</code></td><td>angular</td><td>可設 direction／minSpeed／earlyExit</td></tr>
+                <tr><td><code>swingTo*</code></td><td>angular + swing</td><td>鎖定一側</td></tr>
+                <tr><td><code>moveToPoint</code></td><td>lateral + angular</td><td>近目標時角向會收</td></tr>
+                <tr><td><code>moveToPose</code></td><td>lateral + angular + lead</td><td>同 ezPID 增益無關</td></tr>
+                <tr><td><code>ezPID.drive</code>／<code>turn</code></td><td>ezPID</td><td>tuner 調呢套</td></tr>
+            </table>
+
+            <div class="hide-on-beta">
             <div class="callout info">
                 <div class="callout-icon">🔗</div>
                 <div class="callout-content">
@@ -707,6 +785,7 @@ ezPID.<span class="c-fn">waitUntilDone</span>();
                 <tr><td><code>moveToPoint</code></td><td>drive + turn</td><td>＜7.5in 時角向輸出降為 0</td></tr>
                 <tr><td><code>moveToPose</code></td><td>drive + turn + lead</td><td>無獨立 ezPID API 對等</td></tr>
             </table>
+            </div>
 
             <h3 id="ch3-movetopoint">1. moveToPoint (點對點直線移動)</h3>
             <p>最基礎的移動方式。車子會計算自身位置與目標點的直線距離，並驅動底盤前往。<strong>注意：它不會管你到達時車頭指著哪裡。</strong></p>
@@ -1541,14 +1620,23 @@ armLift.<span class="c-fn">waitUntilDone</span>();
 
             <section id="changelog">
                 <h2>Changelog</h2>
-                <p style="color: var(--text-muted); margin-bottom: 16px;">版本差異集中喺呢度睇。教學正文跟 <strong>stable</strong>；右上角可切去舊檔說明（2.0.1／2.0.0）。</p>
+                <p style="color: var(--text-muted); margin-bottom: 16px;">版本差異集中喺呢度睇。教學正文預設跟 <strong>stable</strong>；右上角可切 <strong>beta</strong> 或舊檔（2.0.1／2.0.0）。</p>
 
-                <h3 style="margin-top: 8px;">stable（現時預設）</h3>
+                <h3 style="margin-top: 8px;">beta（EzLib 2.2.0）</h3>
+                <ul>
+                    <li><strong>分拆 PID</strong>：取消 LemLib 運動 bind 去 ezPID；<code>moveTo*</code>／<code>turnTo*</code>／<code>swing*</code> 用原生 <code>ControllerSettings</code></li>
+                    <li><code>ezPID.drive</code>／<code>turn</code> 繼續用自己一套增益＋Brain tuner</li>
+                    <li>點解：短距精準同長距曲線唔好共用一套；settle／exit 對齊 LemLib 0.5.6</li>
+                    <li>場控／auton→driver：<code>force_idle</code> 邊界清 busy，避免每 tick <code>force_off</code> 拖慢底盤</li>
+                </ul>
+
+                <h3 style="margin-top: 24px;">stable（現時預設）</h3>
                 <ul>
                     <li>內建 <code>ezlib::LiftSys</code>（取代 liftlib 馬達升降）：soft limit、raise／lower gains、<code>alwaysCoast</code>、<code>setCoastBelow</code>、<code>teleop</code>／<code>teleopAnalog</code>、<code>moveTo</code>／hold</li>
                     <li>Dash 溫度改由 <code>customs/dash_config</code> 設定；支援 <code>LiftSys.getTemperature</code></li>
                     <li>教學改為由宣告／init 起順讀；內嵌 LemLib Drivetrain／OdomSensors／offset；獨立 <a href="/api.html">API 說明書</a></li>
                     <li>明確優先 <code>ezPID.turn</code>；PID 調校次序 turn → drive → head；場控／busy 用 <code>force_idle</code> 等實務說明</li>
+                    <li>仍然係 <strong>bind 後共用 ezPID</strong> 模型（見第一章）</li>
                 </ul>
 
                 <h3 style="margin-top: 24px;">2.0.1</h3>

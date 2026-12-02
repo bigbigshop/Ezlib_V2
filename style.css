@@ -585,6 +585,15 @@ html[data-docs-version="stable"] .only-v201,
 html[data-docs-version="2.0.2"] .only-v200,
 html[data-docs-version="2.0.2"] .only-v201 { display: none !important; }
 
+/* beta = stable panes + only-beta; hide shared-bind docs */
+html[data-docs-version="beta"] .only-v200,
+html[data-docs-version="beta"] .only-v201,
+html[data-docs-version="beta"] .hide-on-beta { display: none !important; }
+html[data-docs-version="stable"] .only-beta,
+html[data-docs-version="2.0.2"] .only-beta,
+html[data-docs-version="2.0.0"] .only-beta,
+html[data-docs-version="2.0.1"] .only-beta { display: none !important; }
+
 /* --- Docs version switcher (top-right) --- */
 .version-bar {
     position: fixed;
