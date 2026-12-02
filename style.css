@@ -586,13 +586,15 @@ html[data-docs-version="2.0.2"] .only-v200,
 html[data-docs-version="2.0.2"] .only-v201 { display: none !important; }
 
 /* beta = stable panes + only-beta; hide shared-bind docs */
+.only-beta { display: none !important; }
 html[data-docs-version="beta"] .only-v200,
 html[data-docs-version="beta"] .only-v201,
 html[data-docs-version="beta"] .hide-on-beta { display: none !important; }
-html[data-docs-version="stable"] .only-beta,
-html[data-docs-version="2.0.2"] .only-beta,
-html[data-docs-version="2.0.0"] .only-beta,
-html[data-docs-version="2.0.1"] .only-beta { display: none !important; }
+html[data-docs-version="beta"] .only-beta { display: revert !important; }
+html[data-docs-version="beta"] a.nav-link.only-beta { display: block !important; }
+html[data-docs-version="beta"] .callout.only-beta { display: flex !important; }
+html[data-docs-version="beta"] table.only-beta { display: table !important; }
+html[data-docs-version="beta"] div.only-beta { display: block !important; }
 
 /* --- Docs version switcher (top-right) --- */
 .version-bar {
