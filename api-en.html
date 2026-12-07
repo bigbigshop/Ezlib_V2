@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261207a">
+    <link rel="stylesheet" href="style.css?v=20261207c">
 </head>
 <body>
 
@@ -103,8 +103,8 @@
                 <tr class="hide-on-beta"><td><code>drive(inches, max_speed, timeout=1500, async=false)</code></td><td>Straight along current heading; negative = reverse</td></tr>
                 <tr class="hide-on-beta"><td><code>turn(angle_deg, max_speed, timeout=1500, async=false)</code></td><td><strong>Absolute</strong> heading; both-side pivot, shortest path. <strong>No direction / side lock</strong></td></tr>
                 <tr class="only-beta"><td><code>drive(inches, timeout=1500, params={}, async=false)</code></td><td>2.3.0. params: <code>{maxSpeed, minSpeed, early_exit}</code>. <code>early_exit=0</code> settles and stops; &gt;0 stretches the target, exits at the written distance, no stop</td></tr>
-                <tr class="only-beta"><td><code>turn(angle_deg, timeout=1500, params={}, async=false)</code></td><td>Absolute heading. Optional <code>TurnDir</code> (shortest / CW / CCW)</td></tr>
-                <tr class="only-beta"><td><code>swing(angle, timeout, LockSide, params={}, async=false)</code></td><td>Lock <code>Left</code> or <code>Right</code>; free side follows turn PID. Same early-exit rule as turn</td></tr>
+                <tr class="only-beta"><td><code>turn(angle_deg, timeout=1000, params={}, async=false)</code></td><td>Absolute heading. Optional <code>TurnDir</code> (shortest / CW / CCW)</td></tr>
+                <tr class="only-beta"><td><code>swing(angle, LockSide, timeout=1000, params={}, async=false)</code></td><td>Lock <code>Left</code> or <code>Right</code>; free side follows turn PID. Same early-exit rule as turn</td></tr>
                 <tr><td><code>set_drive_constants(kP, kI, kD, startI)</code></td><td>Linear PID</td></tr>
                 <tr><td><code>set_heading_constants(...)</code></td><td>Heading lock while driving</td></tr>
                 <tr class="hide-on-beta"><td><code>set_turn_constants(...)</code></td><td>In-place turn (+ LemLib angular after bind)</td></tr>
@@ -206,6 +206,6 @@
     </main>
 
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
-    <script src="script.js?v=20261207b"></script>
+    <script src="script.js?v=20261207c"></script>
 </body>
 </html>

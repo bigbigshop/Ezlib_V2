@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261207a">
+    <link rel="stylesheet" href="style.css?v=20261207c">
 </head>
 <body>
 
@@ -543,8 +543,8 @@ ezPID.<span class="c-fn">turn</span>(<span class="c-st">0</span>, <span class="c
                 <div class="code-header">📁 API signatures (2.3.0)</div>
                 <div class="code-block">
 <span class="c-kw">void</span> <span class="c-fn">drive</span>(<span class="c-ty">double</span> distance, <span class="c-ty">int</span> timeout = <span class="c-st">1500</span>, EzPIDMotionParams params = {}, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>);
-<span class="c-kw">void</span> <span class="c-fn">turn</span>(<span class="c-ty">double</span> angle, <span class="c-ty">int</span> timeout = <span class="c-st">1500</span>, EzPIDMotionParams params = {}, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>);
-<span class="c-kw">void</span> <span class="c-fn">swing</span>(<span class="c-ty">double</span> angle, <span class="c-ty">int</span> timeout, LockSide lock, EzPIDMotionParams params = {}, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>);
+<span class="c-kw">void</span> <span class="c-fn">turn</span>(<span class="c-ty">double</span> angle, <span class="c-ty">int</span> timeout = <span class="c-st">1000</span>, EzPIDMotionParams params = {}, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>);
+<span class="c-kw">void</span> <span class="c-fn">swing</span>(<span class="c-ty">double</span> angle, LockSide lock, <span class="c-ty">int</span> timeout = <span class="c-st">1000</span>, EzPIDMotionParams params = {}, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>);
 <span class="c-co">// Short form: {maxSpeed, minSpeed, early_exit}. PID only as named .kP .kI .kD .startI</span>
 <span class="c-co">// Old drive(24, 100, 2000) does not compile: the second number is timeout, not speed</span>
                 </div>
@@ -554,9 +554,9 @@ ezPID.<span class="c-fn">turn</span>(<span class="c-st">0</span>, <span class="c
                 <div class="code-block">
 ezPID.<span class="c-fn">drive</span>(<span class="c-st">24</span>, <span class="c-st">2000</span>, {<span class="c-st">100</span>});
 ezPID.<span class="c-fn">drive</span>(-<span class="c-st">12</span>, <span class="c-st">1800</span>, {<span class="c-st">90</span>});
-ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1500</span>, {<span class="c-st">100</span>});
-ezPID.<span class="c-fn">turn</span>(<span class="c-st">0</span>, <span class="c-st">1500</span>, {<span class="c-st">90</span>, <span class="c-st">0</span>, <span class="c-st">0</span>, TurnDir::CW});
-ezPID.<span class="c-fn">swing</span>(<span class="c-st">45</span>, <span class="c-st">1200</span>, LockSide::Left, {<span class="c-st">80</span>});
+ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1000</span>, {<span class="c-st">100</span>});
+ezPID.<span class="c-fn">turn</span>(<span class="c-st">0</span>, <span class="c-st">1000</span>, {<span class="c-st">90</span>, <span class="c-st">0</span>, <span class="c-st">0</span>, TurnDir::CW});
+ezPID.<span class="c-fn">swing</span>(<span class="c-st">45</span>, LockSide::Left, <span class="c-st">1200</span>, {<span class="c-st">80</span>});
                 </div>
             </div>
 
@@ -574,7 +574,7 @@ ezPID.<span class="c-fn">swing</span>(<span class="c-st">45</span>, <span class=
                 <div class="callout-content">
                     <h4>Prefer <code>ezPID.turn</code> for turns</h4>
                     <p>Default is <code>TurnDir::shortest</code>: both sides pivot along the short way.</p>
-                    <p>Force a direction in params: <code>turn(0, 1500, {90, 0, 0, TurnDir::CW})</code> or named <code>{.direction = TurnDir::CCW}</code>. Lock one side with <code>ezPID.swing(angle, timeout, LockSide::Left or Right, params)</code>.</p>
+                    <p>Force a direction in params: <code>turn(0, 1000, {90, 0, 0, TurnDir::CW})</code> or named <code>{.direction = TurnDir::CCW}</code>. Lock one side with <code>ezPID.swing(angle, LockSide::Left or Right, timeout, params)</code> (timeout defaults to 1000).</p>
                 </div>
             </div>
 
@@ -628,11 +628,11 @@ ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="
 <span class="c-co">// Do not mix named PID fields with the short form</span>
 
 <span class="c-co">// 1. Default gains, speed cap, async</span>
-ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1500</span>, {<span class="c-st">90</span>}, <span class="c-kw">true</span>);
+ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1000</span>, {<span class="c-st">90</span>}, <span class="c-kw">true</span>);
 
 <span class="c-co">// 2. One-shot kP/kI/kD (restored when the motion ends)</span>
 ezPID.<span class="c-fn">drive</span>(<span class="c-st">12</span>, <span class="c-st">1800</span>, {.<span class="c-vr">maxSpeed</span> = <span class="c-st">90</span>, .<span class="c-vr">kP</span> = <span class="c-st">8.25</span>, .<span class="c-vr">kI</span> = <span class="c-st">0</span>, .<span class="c-vr">kD</span> = <span class="c-st">42</span>});
-ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1500</span>, {.<span class="c-vr">maxSpeed</span> = <span class="c-st">90</span>, .<span class="c-vr">kP</span> = <span class="c-st">4.1</span>, .<span class="c-vr">kD</span> = <span class="c-st">30</span>});
+ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1000</span>, {.<span class="c-vr">maxSpeed</span> = <span class="c-st">90</span>, .<span class="c-vr">kP</span> = <span class="c-st">4.1</span>, .<span class="c-vr">kD</span> = <span class="c-st">30</span>});
 
 <span class="c-co">// 3. Chain: internally aims at 22", cuts at the written 17" without stopping</span>
 ezPID.<span class="c-fn">drive</span>(<span class="c-st">17</span>, <span class="c-st">1500</span>, {<span class="c-st">127</span>, <span class="c-st">40</span>, <span class="c-st">5</span>});
@@ -1556,7 +1556,7 @@ armLift.<span class="c-fn">waitUntilDone</span>();
                     <li>Short form <code>{maxSpeed}</code> or <code>{maxSpeed, minSpeed, early_exit}</code>. Default <code>early_exit = 0</code> still settles and stops, matching current preset autons.</li>
                     <li><code>early_exit &gt; 0</code> stretches the internal PID target by that many inches or degrees, exits at the <strong>written</strong> goal, and skips <code>stop_motors</code>. Example: <code>drive(17, 1500, {127, 40, 5})</code> aims at 22" and cuts at 17".</li>
                     <li><code>minSpeed</code> applies only when <code>early_exit &gt; 0</code>. <code>minSpeed == 0</code> does not turn early exit off (unlike LemLib).</li>
-                    <li>New <code>swing(angle, timeout, LockSide, params, async)</code>. Optional <code>TurnDir::shortest</code> / <code>CW</code> / <code>CCW</code> on the params struct.</li>
+                    <li>New <code>swing(angle, LockSide, timeout=1000, params, async)</code>. <code>turn</code> / <code>swing</code> default timeout is <strong>1000</strong> ms (drive stays 1500). Optional <code>TurnDir::shortest</code> / <code>CW</code> / <code>CCW</code> on the params struct.</li>
                     <li>Brain Dash has two buttons: <strong>ezPID</strong> (TURN → DRIVE → HEAD, kP/kI/kD only) and <strong>LemLib</strong> (ANG → LAT, kP/kI/kD). The top-left label shows the mode. B/Y test distance is ±24".</li>
                 </ul>
 
@@ -1627,6 +1627,6 @@ armLift.<span class="c-fn">waitUntilDone</span>();
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
 
     <!-- JavaScript Logic -->
-    <script src="script.js?v=20261207b"></script>
+    <script src="script.js?v=20261207c"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261207a">
+    <link rel="stylesheet" href="style.css?v=20261207c">
 </head>
 <body>
 
@@ -666,8 +666,8 @@ ezPID.<span class="c-fn">turn</span>(<span class="c-st">0</span>, <span class="c
                 <div class="code-header">📁 API 簽名（2.3.0）</div>
                 <div class="code-block">
 <span class="c-kw">void</span> <span class="c-fn">drive</span>(<span class="c-ty">double</span> distance, <span class="c-ty">int</span> timeout = <span class="c-st">1500</span>, EzPIDMotionParams params = {}, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>);
-<span class="c-kw">void</span> <span class="c-fn">turn</span>(<span class="c-ty">double</span> angle, <span class="c-ty">int</span> timeout = <span class="c-st">1500</span>, EzPIDMotionParams params = {}, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>);
-<span class="c-kw">void</span> <span class="c-fn">swing</span>(<span class="c-ty">double</span> angle, <span class="c-ty">int</span> timeout, LockSide lock, EzPIDMotionParams params = {}, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>);
+<span class="c-kw">void</span> <span class="c-fn">turn</span>(<span class="c-ty">double</span> angle, <span class="c-ty">int</span> timeout = <span class="c-st">1000</span>, EzPIDMotionParams params = {}, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>);
+<span class="c-kw">void</span> <span class="c-fn">swing</span>(<span class="c-ty">double</span> angle, LockSide lock, <span class="c-ty">int</span> timeout = <span class="c-st">1000</span>, EzPIDMotionParams params = {}, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>);
 <span class="c-co">// params 短寫：{maxSpeed, minSpeed, early_exit}；PID 只用具名 .kP .kI .kD .startI</span>
 <span class="c-co">// 舊寫法 drive(24, 100, 2000) 會編唔過：第二個數係 timeout，唔係速度</span>
                 </div>
@@ -677,9 +677,9 @@ ezPID.<span class="c-fn">turn</span>(<span class="c-st">0</span>, <span class="c
                 <div class="code-block">
 ezPID.<span class="c-fn">drive</span>(<span class="c-st">24</span>, <span class="c-st">2000</span>, {<span class="c-st">100</span>});
 ezPID.<span class="c-fn">drive</span>(-<span class="c-st">12</span>, <span class="c-st">1800</span>, {<span class="c-st">90</span>});
-ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1500</span>, {<span class="c-st">100</span>});
-ezPID.<span class="c-fn">turn</span>(<span class="c-st">0</span>, <span class="c-st">1500</span>, {<span class="c-st">90</span>, <span class="c-st">0</span>, <span class="c-st">0</span>, TurnDir::CW});
-ezPID.<span class="c-fn">swing</span>(<span class="c-st">45</span>, <span class="c-st">1200</span>, LockSide::Left, {<span class="c-st">80</span>});
+ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1000</span>, {<span class="c-st">100</span>});
+ezPID.<span class="c-fn">turn</span>(<span class="c-st">0</span>, <span class="c-st">1000</span>, {<span class="c-st">90</span>, <span class="c-st">0</span>, <span class="c-st">0</span>, TurnDir::CW});
+ezPID.<span class="c-fn">swing</span>(<span class="c-st">45</span>, LockSide::Left, <span class="c-st">1200</span>, {<span class="c-st">80</span>});
                 </div>
             </div>
 
@@ -697,7 +697,7 @@ ezPID.<span class="c-fn">swing</span>(<span class="c-st">45</span>, <span class=
                 <div class="callout-content">
                     <h4>轉向優先用 <code>ezPID.turn</code></h4>
                     <p>日常 auton 轉角請先用呢個。預設 <code>TurnDir::shortest</code>：兩邊 pivot、走最短路。</p>
-                    <p>要強制方向，寫喺 params：<code>turn(0, 1500, {90, 0, 0, TurnDir::CW})</code> 或具名 <code>{.direction = TurnDir::CCW}</code>。鎖一邊用 <code>ezPID.swing(angle, timeout, LockSide::Left 或 Right, params)</code>，唔好再當 <code>turn</code> 冇方向。</p>
+                    <p>要強制方向，寫喺 params：<code>turn(0, 1000, {90, 0, 0, TurnDir::CW})</code> 或具名 <code>{.direction = TurnDir::CCW}</code>。鎖一邊用 <code>ezPID.swing(angle, LockSide::Left 或 Right, timeout, params)</code>（timeout 預設 1000），唔好再當 <code>turn</code> 冇方向。</p>
                 </div>
             </div>
 
@@ -751,11 +751,11 @@ ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="
 <span class="c-co">// 具名 PID 唔好同短寫混用</span>
 
 <span class="c-co">// 1. 預設增益；只限最高速；async</span>
-ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1500</span>, {<span class="c-st">90</span>}, <span class="c-kw">true</span>);
+ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1000</span>, {<span class="c-st">90</span>}, <span class="c-kw">true</span>);
 
 <span class="c-co">// 2. 單次覆寫 kP/kI/kD（結束後還原）</span>
 ezPID.<span class="c-fn">drive</span>(<span class="c-st">12</span>, <span class="c-st">1800</span>, {.<span class="c-vr">maxSpeed</span> = <span class="c-st">90</span>, .<span class="c-vr">kP</span> = <span class="c-st">8.25</span>, .<span class="c-vr">kI</span> = <span class="c-st">0</span>, .<span class="c-vr">kD</span> = <span class="c-st">42</span>});
-ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1500</span>, {.<span class="c-vr">maxSpeed</span> = <span class="c-st">90</span>, .<span class="c-vr">kP</span> = <span class="c-st">4.1</span>, .<span class="c-vr">kD</span> = <span class="c-st">30</span>});
+ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1000</span>, {.<span class="c-vr">maxSpeed</span> = <span class="c-st">90</span>, .<span class="c-vr">kP</span> = <span class="c-st">4.1</span>, .<span class="c-vr">kD</span> = <span class="c-st">30</span>});
 
 <span class="c-co">// 3. 銜接：內部瞄 17+5=22"，行到 17" 切、唔刹停</span>
 ezPID.<span class="c-fn">drive</span>(<span class="c-st">17</span>, <span class="c-st">1500</span>, {<span class="c-st">127</span>, <span class="c-st">40</span>, <span class="c-st">5</span>});
@@ -1697,7 +1697,7 @@ armLift.<span class="c-fn">waitUntilDone</span>();
                     <li>短寫 <code>{maxSpeed}</code> 或 <code>{maxSpeed, minSpeed, early_exit}</code>。預設 <code>early_exit = 0</code>：settle 然後刹停，同而家 preset auton 一樣。</li>
                     <li><code>early_exit &gt; 0</code>：內部 PID 目標加長咁多吋／度，行到<strong>所寫目標</strong>先切走，而且<strong>唔</strong> <code>stop_motors</code>。例：<code>drive(17, 1500, {127, 40, 5})</code> 內部瞄 22"，到 17" 切。</li>
                     <li><code>minSpeed</code> 只喺 <code>early_exit &gt; 0</code> 生效；<code>minSpeed == 0</code> 唔會關閉 early exit（唔跟 LemLib）。</li>
-                    <li>新增 <code>swing(angle, timeout, LockSide, params, async)</code>。<code>TurnDir::shortest</code>／<code>CW</code>／<code>CCW</code> 可放 params。</li>
+                    <li>新增 <code>swing(angle, LockSide, timeout=1000, params, async)</code>。<code>turn</code>／<code>swing</code> 預設 timeout <strong>1000</strong> ms（drive 仍係 1500）。<code>TurnDir::shortest</code>／<code>CW</code>／<code>CCW</code> 可放 params。</li>
                     <li>Brain Dash 兩個掣：<strong>ezPID</strong>（只調 TURN → DRIVE → HEAD 嘅 kP／kI／kD）同 <strong>LemLib</strong>（ANG → LAT 嘅 kP／kI／kD）。左上角會標模式。測試距離 B/Y 為 ±24"。</li>
                 </ul>
 
@@ -1768,6 +1768,6 @@ armLift.<span class="c-fn">waitUntilDone</span>();
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
 
     <!-- JavaScript Logic -->
-    <script src="script.js?v=20261207b"></script>
+    <script src="script.js?v=20261207c"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261207a">
+    <link rel="stylesheet" href="style.css?v=20261207c">
 </head>
 <body>
 
@@ -103,8 +103,8 @@
                 <tr class="hide-on-beta"><td><code>drive(inches, max_speed, timeout=1500, async=false)</code></td><td>沿當前航向直線；負數＝後退</td></tr>
                 <tr class="hide-on-beta"><td><code>turn(angle_deg, max_speed, timeout=1500, async=false)</code></td><td>轉到<strong>絕對</strong>航向；兩邊 pivot、最短路。<strong>冇 direction／鎖邊</strong></td></tr>
                 <tr class="only-beta"><td><code>drive(inches, timeout=1500, params={}, async=false)</code></td><td>2.3.0。params：<code>{maxSpeed, minSpeed, early_exit}</code>。<code>early_exit=0</code> settle＋刹停；&gt;0 加長目標、到所寫距離切、唔刹</td></tr>
-                <tr class="only-beta"><td><code>turn(angle_deg, timeout=1500, params={}, async=false)</code></td><td>絕對航向。params 可加 <code>TurnDir</code>（shortest／CW／CCW）</td></tr>
-                <tr class="only-beta"><td><code>swing(angle, timeout, LockSide, params={}, async=false)</code></td><td>鎖 <code>Left</code> 或 <code>Right</code>；自由邊跟 turn PID。early exit 同 turn</td></tr>
+                <tr class="only-beta"><td><code>turn(angle_deg, timeout=1000, params={}, async=false)</code></td><td>絕對航向。params 可加 <code>TurnDir</code>（shortest／CW／CCW）</td></tr>
+                <tr class="only-beta"><td><code>swing(angle, LockSide, timeout=1000, params={}, async=false)</code></td><td>鎖 <code>Left</code> 或 <code>Right</code>；自由邊跟 turn PID。early exit 同 turn</td></tr>
                 <tr><td><code>set_drive_constants(kP, kI, kD, startI)</code></td><td>直行 PID</td></tr>
                 <tr><td><code>set_heading_constants(...)</code></td><td>直行時鎖向</td></tr>
                 <tr class="hide-on-beta"><td><code>set_turn_constants(...)</code></td><td>原地轉向（亦供 bind 後 LemLib 角向）</td></tr>
@@ -226,6 +226,6 @@
     </main>
 
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
-    <script src="script.js?v=20261207b"></script>
+    <script src="script.js?v=20261207c"></script>
 </body>
 </html>
