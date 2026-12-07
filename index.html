@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261207d">
+    <link rel="stylesheet" href="style.css?v=20261207e">
 </head>
 <body>
 
@@ -988,7 +988,7 @@ chassis.<span class="c-fn">swingToPoint</span>(<span class="c-st">7.5</span>, <s
                 <tr><td><code>async</code></td><td>預設 <code>true</code>；auton 想阻塞就傳 <code>false</code> 或之後 <code>waitUntilDone()</code></td></tr>
             </table>
 
-            <div class="callout warning">
+            <div class="callout warning hide-on-beta">
                 <div class="callout-icon">⚠️</div>
                 <div class="callout-content">
                     <h4>點揀轉向 API</h4>
@@ -996,6 +996,19 @@ chassis.<span class="c-fn">swingToPoint</span>(<span class="c-st">7.5</span>, <s
                         <li><strong>日常轉角</strong> → <code>ezPID.turn</code>（最短路、兩邊 pivot；<strong>唔可以揀左右</strong>）</li>
                         <li>要<strong>強制順／逆時針</strong> → <code>chassis.turnToHeading</code>＋<code>.direction</code></li>
                         <li>要<strong>鎖一邊擺弧</strong> → <code>swingTo*</code>＋<code>DriveSide</code></li>
+                        <li><code>swingToPoint</code>／<code>turnToPoint</code> 目標太近（&lt;~10"）會難準——距離遠啲較穩</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="callout warning only-beta">
+                <div class="callout-icon">⚠️</div>
+                <div class="callout-content">
+                    <h4>點揀轉向 API（2.3.0）</h4>
+                    <ul>
+                        <li><strong>日常短轉</strong> → <code>ezPID.turn</code>（預設 shortest；params 可加 <code>TurnDir::CW</code>／<code>CCW</code>）</li>
+                        <li><strong>短距鎖邊</strong> → <code>ezPID.swing(angle, LockSide, …)</code>（ezPID turn PID）</li>
+                        <li>要 LemLib <code>minSpeed</code>／<code>earlyExitRange</code>／面向場上點 → <code>chassis.turnTo*</code>／<code>swingTo*</code>（angular ControllerSettings）</li>
                         <li><code>swingToPoint</code>／<code>turnToPoint</code> 目標太近（&lt;~10"）會難準——距離遠啲較穩</li>
                     </ul>
                 </div>
@@ -1155,7 +1168,8 @@ chassis.<span class="c-fn">setPose</span>(
                     <ol>
                         <li>插 SD（可選）、<strong>拔場控</strong>。</li>
                         <li><strong>X+A</strong> 開 PID tuner（見第七章）。</li>
-                        <li>用 B／Y（±12″）、L1／R1（±90°）調到少震、到位準；<strong>Print</strong> 貼返 <code>initialize()</code>。</li>
+                        <li class="hide-on-beta">用 B／Y（±12″）、L1／R1（±90°）調到少震、到位準；<strong>Print</strong> 貼返 <code>initialize()</code>。</li>
+                        <li class="only-beta">用 B／Y（±24″）、L1／R1（±90°）調到少震、到位準；Brain 有 <strong>ezPID</strong>／<strong>LemLib</strong> 兩掣分開調。</li>
                         <li>可抽 CSV 同 AI 畫 error 曲線（見 SD 卡 CSV）。</li>
                         <li>線上輔助：<a href="https://pid.ykyle.eu" target="_blank" style="color: var(--accent-blue);">pid.ykyle.eu</a>。</li>
                     </ol>
@@ -1193,7 +1207,7 @@ chassis.<span class="c-fn">setPose</span>(
                 </div>
             </div>
 
-            <div class="code-block-wrapper">
+            <div class="code-block-wrapper hide-on-beta">
                 <div class="code-header">📁 註冊 auton（摘要）</div>
                 <div class="code-block">
 <span class="c-co">// include/customs/autons.hpp</span>
@@ -1204,6 +1218,27 @@ chassis.<span class="c-fn">setPose</span>(
     chassis.<span class="c-fn">setPose</span>(<span class="c-st">0</span>, <span class="c-st">0</span>, <span class="c-st">0</span>);
     ezPID.<span class="c-fn">drive</span>(<span class="c-st">24</span>, <span class="c-st">100</span>, <span class="c-st">2000</span>);
     ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">100</span>, <span class="c-st">1500</span>);
+    chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">24</span>, <span class="c-st">24</span>, <span class="c-st">90</span>, <span class="c-st">3000</span>, {.<span class="c-vr">lead</span> = <span class="c-st">0.4</span>, .<span class="c-vr">maxSpeed</span> = <span class="c-st">100</span>}, <span class="c-kw">false</span>);
+}
+
+<span class="c-co">// src/main.cpp — initialize() 內</span>
+auton_select::<span class="c-fn">init</span>({
+    {<span class="c-st">"My Route"</span>, &amp;myRoute},
+});
+                </div>
+            </div>
+
+            <div class="code-block-wrapper only-beta">
+                <div class="code-header">📁 註冊 auton（2.3.0）</div>
+                <div class="code-block">
+<span class="c-co">// include/customs/autons.hpp</span>
+<span class="c-kw">void</span> <span class="c-fn">myRoute</span>();
+
+<span class="c-co">// src/customs/autons.cpp — (目標, timeout, {maxSpeed})</span>
+<span class="c-kw">void</span> <span class="c-fn">myRoute</span>() {
+    chassis.<span class="c-fn">setPose</span>(<span class="c-st">0</span>, <span class="c-st">0</span>, <span class="c-st">0</span>);
+    ezPID.<span class="c-fn">drive</span>(<span class="c-st">24</span>, <span class="c-st">2000</span>, {<span class="c-st">100</span>});
+    ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1000</span>, {<span class="c-st">100</span>});
     chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">24</span>, <span class="c-st">24</span>, <span class="c-st">90</span>, <span class="c-st">3000</span>, {.<span class="c-vr">lead</span> = <span class="c-st">0.4</span>, .<span class="c-vr">maxSpeed</span> = <span class="c-st">100</span>}, <span class="c-kw">false</span>);
 }
 
@@ -1240,7 +1275,7 @@ auton_select::<span class="c-fn">init</span>({
             <p><strong>👑 頂級隊伍的標準開局：物理對位 (Physical Alignment)</strong></p>
             <p>最穩陣、最暴力的做法，是利用機器人平整的車尾或對位治具 <strong>死死地頂住場地牆壁</strong>，然後直接將座標寫死為 0。</p>
 
-            <div class="code-block-wrapper">
+            <div class="code-block-wrapper hide-on-beta">
                 <div class="code-block">
 <span class="c-co">// 1. 物理靠實後牆，確保絕對垂直</span>
 <span class="c-co">// 2. 開機後直接將起步點定義為 (0, 0, 0)</span>
@@ -1254,11 +1289,25 @@ chassis.<span class="c-fn">moveToPoint</span>(<span class="c-st">0</span>, <span
                 </div>
             </div>
 
-            <h3 id="ch6-skills">2. 技能賽 (Skills) 的完美混合連招</h3>
-            <p>標準作業流程：「曲線走位」➔「撞牆重置」➔「相對距離校正」➔「高精度微調」。</p>
+            <div class="code-block-wrapper only-beta">
+                <div class="code-block">
+<span class="c-co">// 1. 物理靠實後牆，確保絕對垂直</span>
+<span class="c-co">// 2. 開機後直接將起步點定義為 (0, 0, 0)</span>
+chassis.<span class="c-fn">setPose</span>(<span class="c-st">0</span>, <span class="c-st">0</span>, <span class="c-st">0</span>);
 
-            <div class="code-block-wrapper">
-                <div class="code-header">📁 autons.cpp 摘錄（示意）</div>
+<span class="c-co">// 3. 微推前：drive(吋, timeout, {maxSpeed}) — 唔好寫 drive(6, 60, 800)</span>
+ezPID.<span class="c-fn">drive</span>(<span class="c-st">6</span>, <span class="c-st">800</span>, {<span class="c-st">60</span>});
+
+<span class="c-co">// 4. 開始執行 Auto 路線...</span>
+chassis.<span class="c-fn">moveToPoint</span>(<span class="c-st">0</span>, <span class="c-st">30.41</span>, <span class="c-st">800</span>, {.<span class="c-vr">forwards</span>=<span class="c-kw">true</span>, .<span class="c-vr">maxSpeed</span>=<span class="c-st">127</span>}, <span class="c-kw">false</span>);
+                </div>
+            </div>
+
+            <h3 id="ch6-skills">2. 技能賽 (Skills) 的完美混合連招</h3>
+            <p>標準作業流程：「曲線走位」➔「撞牆重置」➔「相對距離校正」➔「高精度微調」。<span class="only-beta">LemLib 曲線用 Chassis lateral／angular；短轉用 <code>ezPID.turn</code>（兩套 PID 唔共用）。</span></p>
+
+            <div class="code-block-wrapper hide-on-beta">
+                <div class="code-header">📁 autons.cpp 摘錄（stable）</div>
                 <div class="code-block">
 <span class="c-co">// 1. 利用 LemLib 畫出大曲線前往目標點</span>
 chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">115.05</span>, <span class="c-st">47.73</span>, <span class="c-st">-95.96</span>, <span class="c-st">2000</span>, {
@@ -1278,6 +1327,33 @@ chassis.<span class="c-fn">setPose</span>(
 
 <span class="c-co">// 4. ezPID 高精度原地旋轉（絕對航向）</span>
 ezPID.<span class="c-fn">turn</span>(<span class="c-st">77.44</span>, <span class="c-st">100</span>, <span class="c-st">700</span>);
+
+cover.<span class="c-fn">set_value</span>(<span class="c-kw">false</span>);
+intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
+                </div>
+            </div>
+
+            <div class="code-block-wrapper only-beta">
+                <div class="code-header">📁 autons.cpp 摘錄（2.3.0）</div>
+                <div class="code-block">
+<span class="c-co">// 1. LemLib 大曲線（angular／lateral ControllerSettings，唔經 ezPID）</span>
+chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">115.05</span>, <span class="c-st">47.73</span>, <span class="c-st">-95.96</span>, <span class="c-st">2000</span>, {
+    .<span class="c-vr">forwards</span>=<span class="c-kw">false</span>, .<span class="c-vr">earlyExitRange</span>=<span class="c-st">6</span>, .<span class="c-vr">minSpeed</span>=<span class="c-st">80</span>
+}, <span class="c-kw">false</span>);
+chassis.<span class="c-fn">waitUntilDone</span>();
+
+<span class="c-co">// 2. 撞牆硬重置（消滅累積誤差）</span>
+<span class="c-fn">wallReset</span>(<span class="c-st">'x'</span>, -<span class="c-st">40</span>, <span class="c-st">0</span>, <span class="c-st">500</span>);
+
+<span class="c-co">// 3. 相對校正：右／後感測器修 X／Y（golden 須事先量好）</span>
+chassis.<span class="c-fn">setPose</span>(
+    <span class="c-fn">getRealPose</span>(<span class="c-st">0</span>, <span class="c-st">17.61</span>, dist_right, <span class="c-st">1</span>),
+    <span class="c-fn">getRealPose</span>(<span class="c-st">0</span>, <span class="c-st">8.7</span>, dist_back, -<span class="c-st">1</span>),
+    <span class="c-st">0</span>
+);
+
+<span class="c-co">// 4. ezPID 高精度原地旋轉：turn(角度, timeout, {maxSpeed})</span>
+ezPID.<span class="c-fn">turn</span>(<span class="c-st">77.44</span>, <span class="c-st">700</span>, {<span class="c-st">100</span>});
 
 cover.<span class="c-fn">set_value</span>(<span class="c-kw">false</span>);
 intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
@@ -1376,10 +1452,12 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
                     <h4>調校次序（一定跟住）</h4>
                     <ol>
                         <li><strong>turnPID</strong>（<code>set_turn_constants</code>）— 先用 L1／R1 測 ±90°，令原地轉穩、唔震、唔超衝</li>
-                        <li><strong>drivePID</strong>（<code>set_drive_constants</code>）— 再用 B／Y 測 ±12″ 直行；轉已經穩先好調推／煞</li>
+                        <li class="hide-on-beta"><strong>drivePID</strong>（<code>set_drive_constants</code>）— 再用 B／Y 測 ±12″ 直行；轉已經穩先好調推／煞</li>
+                        <li class="only-beta"><strong>drivePID</strong>（<code>set_drive_constants</code>）— 再用 B／Y 測 ±24″ 直行；轉已經穩先好調推／煞</li>
                         <li><strong>headPID</strong>（<code>set_heading_constants</code>）— 最後調直行時嘅鎖向；drive 未穩就調 head 會互相拖累</li>
                     </ol>
                     <p>原因：直行會用到 heading hold；若 turn／drive 仲亂，你唔知係邊套 PID 搞事。</p>
+                    <p class="only-beta">2.3.0：上面三套只影響 <code>ezPID</code>。LemLib <code>moveTo*</code>／<code>turnTo*</code>／<code>swingTo*</code> 用 Brain <strong>LemLib</strong> 掣（ANG／LAT），<strong>唔共用</strong>。</p>
                 </div>
             </div>
             <div class="only-v200">
@@ -1401,7 +1479,8 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
                     <p>入咗 PID 頁之後，預設會停 arcade／鎖 tuner 按鍵，唔可以正常推車。撳 Brain 左邊嘅 <strong>Manual</strong> 掣即可<strong>暫時切去手控</strong>：</p>
                     <ul>
                         <li>開咗之後掣面顯示 <strong>Manual*</strong>、畫面有粗邊；搖桿恢復推底盤，mechanism 亦可動</li>
-                        <li>用途：測完一次 ±90°／±12″ 之後，用手掣把車推返原位／對牆，唔使退出 tuner</li>
+                        <li class="hide-on-beta">用途：測完一次 ±90°／±12″ 之後，用手掣把車推返原位／對牆，唔使退出 tuner</li>
+                        <li class="only-beta">用途：測完一次 ±90°／±24″ 之後，用手掣把車推返原位／對牆，唔使退出 tuner</li>
                         <li>再撳一次 <strong>Manual</strong> 關返，就繼續用 L1／R1／B／Y 等測 PID</li>
                         <li>退出 tuner（<strong>Dash</strong>／手掣 <strong>X</strong>）或接上場控會自動關 Manual</li>
                     </ul>
@@ -1415,7 +1494,8 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
                         <li>場地清空，拔裁判線；<strong>X+A</strong> 入 PID</li>
                         <li><strong>① turnPID</strong>：←→ 揀 turn P／D 等；L1／R1 測 ±90°，調到轉角準、收得定</li>
                         <li>需要移位就撳 <strong>Manual</strong> 用手掣推返位，再關 Manual 繼續測</li>
-                        <li><strong>② drivePID</strong>：再揀 drive field；B／Y 測 ±12″，睇超衝／震盪</li>
+                        <li class="hide-on-beta"><strong>② drivePID</strong>：再揀 drive field；B／Y 測 ±12″，睇超衝／震盪</li>
+                        <li class="only-beta"><strong>② drivePID</strong>：再揀 drive field；B／Y 測 ±24″，睇超衝／震盪。LemLib 曲線另用 Brain <strong>LemLib</strong> 掣調 ANG／LAT</li>
                         <li><strong>③ headPID</strong>：最後調 heading；直行時車頭唔好左右扭</li>
                         <li>滿意就 Print／抄畫面，貼返 <code>main.cpp</code> 嘅 <code>set_turn_constants</code>／<code>set_drive_constants</code>／<code>set_heading_constants</code></li>
                         <li>撳 Brain <strong>Dash</strong> 或手掣 <strong>X</strong> 離開</li>
@@ -1430,7 +1510,8 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
                 <tr><td>LEFT／RIGHT</td><td>上／下一個 PID field，並 <code>set_pose(0,0,0)</code></td></tr>
                 <tr><td>UP／DOWN</td><td>field 數值 ±step</td></tr>
                 <tr><td>A</td><td>pose (0,0,0)（Pose0）</td></tr>
-                <tr><td>B／Y</td><td><code>drive(+12)</code>／<code>drive(-12)</code> async → 寫 <code>pid_tune_log.csv</code></td></tr>
+                <tr class="hide-on-beta"><td>B／Y</td><td><code>drive(+12)</code>／<code>drive(-12)</code> async → 寫 <code>pid_tune_log.csv</code></td></tr>
+                <tr class="only-beta"><td>B／Y</td><td><code>drive(+24)</code>／<code>drive(-24)</code> async → 寫 <code>pid_tune_log.csv</code></td></tr>
                 <tr><td>L1／R1</td><td>絕對 turn −90°／+90°</td></tr>
                 <tr><td>L2／R2</td><td>左 CCW／右 CW 各轉 10 圈 → <code>findingOffset.csv</code></td></tr>
                 <tr><td>X（單獨）</td><td>退出 tuner</td></tr>
@@ -1771,6 +1852,6 @@ armLift.<span class="c-fn">waitUntilDone</span>();
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
 
     <!-- JavaScript Logic -->
-    <script src="script.js?v=20261207d"></script>
+    <script src="script.js?v=20261207e"></script>
 </body>
 </html>

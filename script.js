@@ -688,7 +688,7 @@ const questionBankZhEasy = [
             choices: [
                 "仍鎖死搖桿，只改畫面邊框",
                 "搖桿推底盤；mechanism 可用；掣面顯示 Manual*",
-                "自動跑 ±12″ drive",
+                "自動跑 ±24″ drive",
                 "等同接場控 teardown"
             ],
             answer: 1,
@@ -832,7 +832,7 @@ const questionBankZhEasy = [
             choices: [
                 "Sticks still locked; border only",
                 "Sticks drive chassis; mechanisms work; button shows Manual*",
-                "Auto-runs ±12″ drive",
+                "Auto-runs ±24″ drive",
                 "Same as field-control teardown"
             ],
             answer: 1,

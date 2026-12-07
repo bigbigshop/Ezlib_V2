@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261207d">
+    <link rel="stylesheet" href="style.css?v=20261207e">
 </head>
 <body>
 
@@ -855,7 +855,7 @@ chassis.<span class="c-fn">swingToPoint</span>(<span class="c-st">7.5</span>, <s
                 <tr><td><code>async</code></td><td>Default <code>true</code>; pass <code>false</code> to block in auton</td></tr>
             </table>
 
-            <div class="callout warning">
+            <div class="callout warning hide-on-beta">
                 <div class="callout-icon">⚠️</div>
                 <div class="callout-content">
                     <h4>Which turn API?</h4>
@@ -863,6 +863,19 @@ chassis.<span class="c-fn">swingToPoint</span>(<span class="c-st">7.5</span>, <s
                         <li><strong>Normal turns</strong> → <code>ezPID.turn</code> (shortest path, both sides; <strong>no L/R choice</strong>)</li>
                         <li><strong>Forced CW/CCW</strong> → <code>chassis.turnToHeading</code> + <code>.direction</code></li>
                         <li><strong>Lock one side / arc</strong> → <code>swingTo*</code> + <code>DriveSide</code></li>
+                        <li>Avoid facing points closer than ~10″</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="callout warning only-beta">
+                <div class="callout-icon">⚠️</div>
+                <div class="callout-content">
+                    <h4>Which turn API? (2.3.0)</h4>
+                    <ul>
+                        <li><strong>Short turns</strong> → <code>ezPID.turn</code> (default shortest; params can set <code>TurnDir::CW</code> / <code>CCW</code>)</li>
+                        <li><strong>Short locked-side</strong> → <code>ezPID.swing(angle, LockSide, …)</code> (ezPID turn PID)</li>
+                        <li>Need LemLib <code>minSpeed</code> / <code>earlyExitRange</code> / face a field point → <code>chassis.turnTo*</code> / <code>swingTo*</code> (angular ControllerSettings)</li>
                         <li>Avoid facing points closer than ~10″</li>
                     </ul>
                 </div>
@@ -1022,7 +1035,8 @@ chassis.<span class="c-fn">setPose</span>(
                     <ol>
                         <li>Insert SD (optional), <strong>unplug field control</strong>.</li>
                         <li><strong>X+A</strong> open PID tuner (see Chapter 7).</li>
-                        <li>Use B/Y (±12″), L1/R1 (±90°) until little oscillation and good settle; <strong>Print</strong> and paste numbers back into <code>initialize()</code>.</li>
+                        <li class="hide-on-beta">Use B/Y (±12″), L1/R1 (±90°) until little oscillation and good settle; <strong>Print</strong> and paste numbers back into <code>initialize()</code>.</li>
+                        <li class="only-beta">Use B/Y (±24″), L1/R1 (±90°) until little oscillation and good settle; Brain has separate <strong>ezPID</strong> / <strong>LemLib</strong> buttons.</li>
                         <li>Optionally pull CSV and plot error with AI (see SD CSV).</li>
                         <li>Online helper: <a href="https://pid.ykyle.eu" target="_blank" style="color: var(--accent-blue);">pid.ykyle.eu</a>.</li>
                     </ol>
@@ -1060,7 +1074,7 @@ chassis.<span class="c-fn">setPose</span>(
                 </div>
             </div>
 
-            <div class="code-block-wrapper">
+            <div class="code-block-wrapper hide-on-beta">
                 <div class="code-header">📁 Registering auton (summary)</div>
                 <div class="code-block">
 <span class="c-co">// include/customs/autons.hpp</span>
@@ -1071,6 +1085,27 @@ chassis.<span class="c-fn">setPose</span>(
     chassis.<span class="c-fn">setPose</span>(<span class="c-st">0</span>, <span class="c-st">0</span>, <span class="c-st">0</span>);
     ezPID.<span class="c-fn">drive</span>(<span class="c-st">24</span>, <span class="c-st">100</span>, <span class="c-st">2000</span>);
     ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">100</span>, <span class="c-st">1500</span>);
+    chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">24</span>, <span class="c-st">24</span>, <span class="c-st">90</span>, <span class="c-st">3000</span>, {.<span class="c-vr">lead</span> = <span class="c-st">0.4</span>, .<span class="c-vr">maxSpeed</span> = <span class="c-st">100</span>}, <span class="c-kw">false</span>);
+}
+
+<span class="c-co">// src/main.cpp — inside initialize()</span>
+auton_select::<span class="c-fn">init</span>({
+    {<span class="c-st">"My Route"</span>, &amp;myRoute},
+});
+                </div>
+            </div>
+
+            <div class="code-block-wrapper only-beta">
+                <div class="code-header">📁 Registering auton (2.3.0)</div>
+                <div class="code-block">
+<span class="c-co">// include/customs/autons.hpp</span>
+<span class="c-kw">void</span> <span class="c-fn">myRoute</span>();
+
+<span class="c-co">// src/customs/autons.cpp — (target, timeout, {maxSpeed})</span>
+<span class="c-kw">void</span> <span class="c-fn">myRoute</span>() {
+    chassis.<span class="c-fn">setPose</span>(<span class="c-st">0</span>, <span class="c-st">0</span>, <span class="c-st">0</span>);
+    ezPID.<span class="c-fn">drive</span>(<span class="c-st">24</span>, <span class="c-st">2000</span>, {<span class="c-st">100</span>});
+    ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1000</span>, {<span class="c-st">100</span>});
     chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">24</span>, <span class="c-st">24</span>, <span class="c-st">90</span>, <span class="c-st">3000</span>, {.<span class="c-vr">lead</span> = <span class="c-st">0.4</span>, .<span class="c-vr">maxSpeed</span> = <span class="c-st">100</span>}, <span class="c-kw">false</span>);
 }
 
@@ -1107,7 +1142,7 @@ auton_select::<span class="c-fn">init</span>({
             <p><strong>👑 Top teams’ standard opening: physical alignment</strong></p>
             <p>The most stable, blunt approach: jam a flat bumper or alignment jig <strong>hard against the field wall</strong>, then hard-write pose to 0.</p>
 
-            <div class="code-block-wrapper">
+            <div class="code-block-wrapper hide-on-beta">
                 <div class="code-block">
 <span class="c-co">// 1. Physically square against the back wall</span>
 <span class="c-co">// 2. After boot, define start as (0, 0, 0)</span>
@@ -1121,10 +1156,24 @@ chassis.<span class="c-fn">moveToPoint</span>(<span class="c-st">0</span>, <span
                 </div>
             </div>
 
-            <h3 id="ch6-skills">2. Skills: the perfect hybrid combo</h3>
-            <p>Standard flow: “curve path” → “wall reset” → “relative distance correct” → “high-precision fine move.”</p>
+            <div class="code-block-wrapper only-beta">
+                <div class="code-block">
+<span class="c-co">// 1. Physically square against the back wall</span>
+<span class="c-co">// 2. After boot, define start as (0, 0, 0)</span>
+chassis.<span class="c-fn">setPose</span>(<span class="c-st">0</span>, <span class="c-st">0</span>, <span class="c-st">0</span>);
 
-            <div class="code-block-wrapper">
+<span class="c-co">// 3. Nudge: drive(inches, timeout, {maxSpeed}) — not drive(6, 60, 800)</span>
+ezPID.<span class="c-fn">drive</span>(<span class="c-st">6</span>, <span class="c-st">800</span>, {<span class="c-st">60</span>});
+
+<span class="c-co">// 4. Start the auton route...</span>
+chassis.<span class="c-fn">moveToPoint</span>(<span class="c-st">0</span>, <span class="c-st">30.41</span>, <span class="c-st">800</span>, {.<span class="c-vr">forwards</span>=<span class="c-kw">true</span>, .<span class="c-vr">maxSpeed</span>=<span class="c-st">127</span>}, <span class="c-kw">false</span>);
+                </div>
+            </div>
+
+            <h3 id="ch6-skills">2. Skills: the perfect hybrid combo</h3>
+            <p>Standard flow: “curve path” → “wall reset” → “relative distance correct” → “high-precision fine move.” <span class="only-beta">LemLib curves use Chassis lateral/angular; short turns use <code>ezPID.turn</code> (two PID sets, not shared).</span></p>
+
+            <div class="code-block-wrapper hide-on-beta">
                 <div class="code-header">📁 autons.cpp excerpt (illustrative)</div>
                 <div class="code-block">
 <span class="c-co">// 1. LemLib large curve to the target</span>
@@ -1145,6 +1194,33 @@ chassis.<span class="c-fn">setPose</span>(
 
 <span class="c-co">// 4. ezPID precise in-place turn (absolute heading)</span>
 ezPID.<span class="c-fn">turn</span>(<span class="c-st">77.44</span>, <span class="c-st">100</span>, <span class="c-st">700</span>);
+
+cover.<span class="c-fn">set_value</span>(<span class="c-kw">false</span>);
+intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
+                </div>
+            </div>
+
+            <div class="code-block-wrapper only-beta">
+                <div class="code-header">📁 autons.cpp excerpt (2.3.0)</div>
+                <div class="code-block">
+<span class="c-co">// 1. LemLib large curve to the target</span>
+chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">115.05</span>, <span class="c-st">47.73</span>, <span class="c-st">-95.96</span>, <span class="c-st">2000</span>, {
+    .<span class="c-vr">forwards</span>=<span class="c-kw">false</span>, .<span class="c-vr">earlyExitRange</span>=<span class="c-st">6</span>, .<span class="c-vr">minSpeed</span>=<span class="c-st">80</span>
+}, <span class="c-kw">false</span>);
+chassis.<span class="c-fn">waitUntilDone</span>();
+
+<span class="c-co">// 2. Wall hard reset (wipe accumulated error)</span>
+<span class="c-fn">wallReset</span>(<span class="c-st">'x'</span>, -<span class="c-st">40</span>, <span class="c-st">0</span>, <span class="c-st">500</span>);
+
+<span class="c-co">// 3. Relative correct: right/back sensors fix X/Y (golden must be measured first)</span>
+chassis.<span class="c-fn">setPose</span>(
+    <span class="c-fn">getRealPose</span>(<span class="c-st">0</span>, <span class="c-st">17.61</span>, dist_right, <span class="c-st">1</span>),
+    <span class="c-fn">getRealPose</span>(<span class="c-st">0</span>, <span class="c-st">8.7</span>, dist_back, -<span class="c-st">1</span>),
+    <span class="c-st">0</span>
+);
+
+<span class="c-co">// 4. ezPID turn(heading, timeout, {maxSpeed}) — not turn(77.44, 100, 700)</span>
+ezPID.<span class="c-fn">turn</span>(<span class="c-st">77.44</span>, <span class="c-st">700</span>, {<span class="c-st">100</span>});
 
 cover.<span class="c-fn">set_value</span>(<span class="c-kw">false</span>);
 intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
@@ -1243,10 +1319,12 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
                     <h4>Tuning order (follow this)</h4>
                     <ol>
                         <li><strong>turnPID</strong> (<code>set_turn_constants</code>) — L1/R1 ±90° first; get in-place turns stable, no shake / overshoot</li>
-                        <li><strong>drivePID</strong> (<code>set_drive_constants</code>) — then B/Y ±12″ straight; only after turns are solid</li>
+                        <li class="hide-on-beta"><strong>drivePID</strong> (<code>set_drive_constants</code>) — then B/Y ±12″ straight; only after turns are solid</li>
+                        <li class="only-beta"><strong>drivePID</strong> (<code>set_drive_constants</code>) — then B/Y ±24″ straight; only after turns are solid</li>
                         <li><strong>headPID</strong> (<code>set_heading_constants</code>) — last: heading lock while driving; tuning head before drive/turn fights itself</li>
                     </ol>
                     <p>Drive uses heading hold. If turn/drive are still messy, you cannot tell which PID is at fault.</p>
+                    <p class="only-beta">2.3.0: these three only affect <code>ezPID</code>. LemLib <code>moveTo*</code> / <code>turnTo*</code> / <code>swingTo*</code> use the Brain <strong>LemLib</strong> button (ANG / LAT) — <strong>not shared</strong>.</p>
                 </div>
             </div>
             <div class="only-v200">
@@ -1268,7 +1346,8 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
                     <p>After you open the PID page, arcade is off and tuner buttons own the pad—you cannot drive normally. Tap <strong>Manual</strong> on the left of the Brain screen to <strong>temporarily switch to hand control</strong>:</p>
                     <ul>
                         <li>When on, the button shows <strong>Manual*</strong> and a thick border; sticks drive the chassis again and mechanisms work</li>
-                        <li>Use it between ±90° / ±12″ runs to drive back to the start / against a wall without leaving the tuner</li>
+                        <li class="hide-on-beta">Use it between ±90° / ±12″ runs to drive back to the start / against a wall without leaving the tuner</li>
+                        <li class="only-beta">Use it between ±90° / ±24″ runs to drive back to the start / against a wall without leaving the tuner</li>
                         <li>Tap <strong>Manual</strong> again to turn it off, then continue with L1/R1/B/Y tests</li>
                         <li>Leaving the tuner (<strong>Dash</strong> / controller <strong>X</strong>) or plugging in field control clears Manual automatically</li>
                     </ul>
@@ -1282,7 +1361,8 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
                         <li>Clear the field, unplug competition cable; <strong>X+A</strong> enter PID</li>
                         <li><strong>① turnPID</strong>: ←→ turn fields; L1/R1 ±90° until turns settle cleanly</li>
                         <li>Need to reposition? Tap <strong>Manual</strong>, drive back, then turn Manual off and keep testing</li>
-                        <li><strong>② drivePID</strong>: then drive fields; B/Y ±12″; watch overshoot / oscillation</li>
+                        <li class="hide-on-beta"><strong>② drivePID</strong>: then drive fields; B/Y ±12″; watch overshoot / oscillation</li>
+                        <li class="only-beta"><strong>② drivePID</strong>: then drive fields; B/Y ±24″; watch overshoot / oscillation. Tune LemLib curves separately with the Brain <strong>LemLib</strong> ANG / LAT button</li>
                         <li><strong>③ headPID</strong>: last, heading while driving so the nose does not weave</li>
                         <li>Copy Print / on-screen values into <code>set_turn_constants</code> / <code>set_drive_constants</code> / <code>set_heading_constants</code></li>
                         <li>Press Brain <strong>Dash</strong> or controller <strong>X</strong> to leave</li>
@@ -1297,7 +1377,8 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
                 <tr><td>LEFT / RIGHT</td><td>Previous / next PID field, and <code>set_pose(0,0,0)</code></td></tr>
                 <tr><td>UP / DOWN</td><td>Field value ±step</td></tr>
                 <tr><td>A</td><td>pose (0,0,0) (Pose0)</td></tr>
-                <tr><td>B / Y</td><td><code>drive(+12)</code> / <code>drive(-12)</code> async → write <code>pid_tune_log.csv</code></td></tr>
+                <tr class="hide-on-beta"><td>B / Y</td><td><code>drive(+12)</code> / <code>drive(-12)</code> async → write <code>pid_tune_log.csv</code></td></tr>
+                <tr class="only-beta"><td>B / Y</td><td><code>drive(+24)</code> / <code>drive(-24)</code> async → write <code>pid_tune_log.csv</code></td></tr>
                 <tr><td>L1 / R1</td><td>Absolute turn −90° / +90°</td></tr>
                 <tr><td>L2 / R2</td><td>Left CCW / right CW 10 revolutions → <code>findingOffset.csv</code></td></tr>
                 <tr><td>X (alone)</td><td>Exit tuner</td></tr>
@@ -1630,6 +1711,6 @@ armLift.<span class="c-fn">waitUntilDone</span>();
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
 
     <!-- JavaScript Logic -->
-    <script src="script.js?v=20261207d"></script>
+    <script src="script.js?v=20261207e"></script>
 </body>
 </html>
