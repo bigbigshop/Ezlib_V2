@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261203b">
+    <link rel="stylesheet" href="style.css?v=20261207a">
 </head>
 <body>
 
@@ -21,7 +21,7 @@
         <span class="version-bar-label">Version</span>
         <select id="docs-version" aria-label="Select EzLib docs version">
             <option value="stable" selected>stable</option>
-            <option value="beta">beta (2.2.0)</option>
+            <option value="beta">beta (2.3.0)</option>
             <option value="2.0.1">2.0.1</option>
             <option value="2.0.0">2.0.0</option>
         </select>
@@ -178,14 +178,14 @@
                     <div class="callout-icon">🏷️</div>
                     <div class="callout-content">
                         <h4>Docs channel</h4>
-                        <p>You are on the <strong>stable</strong> tutorial. See the <a href="#changelog">Changelog</a>; top-right also has <strong>beta</strong> (split PID / 2.2.0) and archives <strong>2.0.1</strong> / <strong>2.0.0</strong>.</p>
+                        <p>You are on the <strong>stable</strong> tutorial. See the <a href="#changelog">Changelog</a>; top-right also has <strong>beta</strong> (2.3.0: early exit / split PID) and archives <strong>2.0.1</strong> / <strong>2.0.0</strong>.</p>
                     </div>
                 </div>
                 <div class="callout warning only-beta">
                     <div class="callout-icon">🧪</div>
                     <div class="callout-content">
-                        <h4>beta view (EzLib 2.2.0)</h4>
-                        <p>Shows the <strong>split PID</strong> model: LemLib <code>ControllerSettings</code> separate from <code>ezPID</code>. See <a href="#beta-split-pid">why we split</a> and Chapter 1 Chassis.</p>
+                        <h4>beta view (EzLib 2.3.0)</h4>
+                        <p>Keeps the 2.2.0 <strong>split PID</strong> model, and adds <code>drive</code> / <code>turn</code> / <code>swing</code> early exit plus separate ezPID and LemLib Brain tuners. See the <a href="#changelog">Changelog</a>.</p>
                     </div>
                 </div>
                 <div class="callout success only-v200">
@@ -426,8 +426,8 @@ lemlib::OdomSensors sensors(
             <div class="callout warning only-beta" id="beta-split-pid">
                 <div class="callout-icon">🧪</div>
                 <div class="callout-content">
-                    <h4>beta: Split PID (EzLib 2.2.0)</h4>
-                    <p>Top-right <strong>beta</strong> matches branch <code>EzLib_2.2.0</code>. Key change: <strong>LemLib motions no longer bind through EzDrive</strong> — two gain sets.</p>
+                    <h4>beta: Split PID (since 2.2.0, now 2.3.0)</h4>
+                    <p>Top-right <strong>beta</strong> matches branch <code>EzLib_2.3.0_exit</code> (split since 2.2.0). Key change: <strong>LemLib motions no longer bind through EzDrive</strong> — two gain sets.</p>
                     <ul>
                         <li><code>ezPID.set_*_constants</code> → only <code>ezPID.drive</code> / <code>turn</code> (and heading hold)</li>
                         <li><code>lemlib::ControllerSettings</code> (lateral / angular) → <code>moveTo*</code> / <code>turnTo*</code> / <code>swingTo*</code> / pursuit</li>
@@ -438,13 +438,13 @@ lemlib::OdomSensors sensors(
                         <li><strong>Upstream settle</strong>: LemLib 0.5.6 uses its own small/large exits; routing through ezPID settle diverged from stock LemLib.</li>
                         <li><strong>Clear ownership</strong>: Brain PID tuner still tunes ezPID; curve motions use <code>lateral_controller</code> / <code>angular_controller</code> in <code>main.cpp</code>.</li>
                     </ul>
-                    <p>stable docs still describe the old shared-bind model. On beta / 2.2.0 use the Chassis pattern below.</p>
+                    <p>stable docs still describe the old shared-bind model. On beta / 2.3.0 use the Chassis pattern below.</p>
                 </div>
             </div>
 
             <div class="only-beta">
             <h2 id="ch1-chassis-beta">Chassis + EzDrive (split PID)</h2>
-            <p>On beta / 2.2.0: pass <strong>real</strong> <code>ControllerSettings</code> into Chassis (do not rely on zeroed <code>unused_pid()</code> as live gains). <code>EzDrive</code> still constructs, but LemLib motions are <strong>not</strong> bound through ezPID.</p>
+            <p>On beta / 2.3.0: pass <strong>real</strong> <code>ControllerSettings</code> into Chassis (do not rely on zeroed <code>unused_pid()</code> as live gains). <code>EzDrive</code> still constructs, but LemLib motions are <strong>not</strong> bound through ezPID.</p>
             <div class="code-block-wrapper">
                 <div class="code-header">📁 Chassis → two gain sets</div>
                 <div class="code-block">
@@ -1481,7 +1481,18 @@ armLift.<span class="c-fn">waitUntilDone</span>();
                 <h2>Changelog</h2>
                 <p style="color: var(--text-muted); margin-bottom: 16px;">Version differences live here. Tutorials default to <strong>stable</strong>; use top-right for <strong>beta</strong> or archives 2.0.1 / 2.0.0.</p>
 
-                <h3 style="margin-top: 8px;">beta (EzLib 2.2.0)</h3>
+                <h3 style="margin-top: 8px;">beta (EzLib 2.3.0)</h3>
+                <p style="color: var(--text-muted);">Branch <code>EzLib_2.3.0_exit</code>. The 2.2.0 split-PID model still applies; this release adds the items below.</p>
+                <ul>
+                    <li><strong>Breaking:</strong> <code>drive</code> / <code>turn</code> are now <code>(goal, timeout, EzPIDMotionParams, async)</code>. Old <code>drive(17, 127)</code> does not compile (127 is no longer speed).</li>
+                    <li>Short form <code>{maxSpeed}</code> or <code>{maxSpeed, minSpeed, early_exit}</code>. Default <code>early_exit = 0</code> still settles and stops, matching current preset autons.</li>
+                    <li><code>early_exit &gt; 0</code> stretches the internal PID target by that many inches or degrees, exits at the <strong>written</strong> goal, and skips <code>stop_motors</code>. Example: <code>drive(17, 1500, {127, 40, 5})</code> aims at 22" and cuts at 17".</li>
+                    <li><code>minSpeed</code> applies only when <code>early_exit &gt; 0</code>. <code>minSpeed == 0</code> does not turn early exit off (unlike LemLib).</li>
+                    <li>New <code>swing(angle, timeout, LockSide, params, async)</code>. Optional <code>TurnDir::shortest</code> / <code>CW</code> / <code>CCW</code> on the params struct.</li>
+                    <li>Brain Dash has two buttons: <strong>ezPID</strong> (TURN → DRIVE → HEAD, kP/kI/kD only) and <strong>LemLib</strong> (ANG → LAT, kP/kI/kD). The top-left label shows the mode. B/Y test distance is ±24".</li>
+                </ul>
+
+                <h3 style="margin-top: 24px;">2.2.0 (previous beta)</h3>
                 <ul>
                     <li><strong>Split PID</strong>: LemLib motions no longer bind through ezPID; <code>moveTo*</code> / <code>turnTo*</code> / <code>swing*</code> use native <code>ControllerSettings</code></li>
                     <li><code>ezPID.drive</code> / <code>turn</code> keep their own gains + Brain tuner</li>
@@ -1548,6 +1559,6 @@ armLift.<span class="c-fn">waitUntilDone</span>();
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
 
     <!-- JavaScript Logic -->
-    <script src="script.js?v=20261203b"></script>
+    <script src="script.js?v=20261207a"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261203b">
+    <link rel="stylesheet" href="style.css?v=20261207a">
 </head>
 <body>
 
@@ -21,7 +21,7 @@
         <span class="version-bar-label">Version</span>
         <select id="docs-version" aria-label="Select EzLib docs version">
             <option value="stable" selected>stable</option>
-            <option value="beta">beta (2.2.0)</option>
+            <option value="beta">beta (2.3.0)</option>
             <option value="2.0.1">2.0.1</option>
             <option value="2.0.0">2.0.0</option>
         </select>
@@ -178,14 +178,14 @@
                     <div class="callout-icon">🏷️</div>
                     <div class="callout-content">
                         <h4>說明書版本</h4>
-                        <p>而家睇嘅係 <strong>stable</strong> 教學。改動摘要見<a href="#changelog">Changelog</a>；右上角可切 <strong>beta</strong>（分拆 PID／2.2.0）或舊檔 <strong>2.0.1</strong>／<strong>2.0.0</strong>。</p>
+                        <p>而家睇嘅係 <strong>stable</strong> 教學。改動摘要見<a href="#changelog">Changelog</a>；右上角可切 <strong>beta</strong>（2.3.0：early exit／分拆 PID）或舊檔 <strong>2.0.1</strong>／<strong>2.0.0</strong>。</p>
                     </div>
                 </div>
                 <div class="callout warning only-beta">
                     <div class="callout-icon">🧪</div>
                     <div class="callout-content">
-                        <h4>beta 視圖（EzLib 2.2.0）</h4>
-                        <p>顯示<strong>分拆 PID</strong>寫法：LemLib <code>ControllerSettings</code> 同 <code>ezPID</code> 分開。詳見 <a href="#beta-split-pid">點解要分拆</a> 同第一章 Chassis。</p>
+                        <h4>beta 視圖（EzLib 2.3.0）</h4>
+                        <p>沿用 2.2.0 <strong>分拆 PID</strong>，再加 <code>drive</code>／<code>turn</code>／<code>swing</code> early exit，同 Brain 上分開嘅 ezPID／LemLib tuner。詳見 <a href="#changelog">Changelog</a>。</p>
                     </div>
                 </div>
                 <div class="callout success only-v200">
@@ -495,8 +495,8 @@ lemlib::OdomSensors sensors(
             <div class="callout warning only-beta" id="beta-split-pid">
                 <div class="callout-icon">🧪</div>
                 <div class="callout-content">
-                    <h4>beta：分拆 PID（EzLib 2.2.0）</h4>
-                    <p>右上角 <strong>beta</strong> 對應 branch <code>EzLib_2.2.0</code>。核心改動：<strong>唔再 bind EzDrive 去 LemLib 運動</strong>——兩套增益分開。</p>
+                    <h4>beta：分拆 PID（由 2.2.0 起，而家 2.3.0）</h4>
+                    <p>右上角 <strong>beta</strong> 對應 branch <code>EzLib_2.3.0_exit</code>（2.2.0 起已分拆）。核心改動：<strong>唔再 bind EzDrive 去 LemLib 運動</strong>——兩套增益分開。</p>
                     <ul>
                         <li><code>ezPID.set_*_constants</code> → 只服務 <code>ezPID.drive</code>／<code>turn</code>（同 heading hold）</li>
                         <li><code>lemlib::ControllerSettings</code>（lateral／angular）→ 服務 <code>moveTo*</code>／<code>turnTo*</code>／<code>swingTo*</code>／pursuit</li>
@@ -507,13 +507,13 @@ lemlib::OdomSensors sensors(
                         <li><strong>到位邏輯對齊上游</strong>：LemLib 0.5.6 用自己嘅 small／large exit；bind 出去用 ezPID settle 會同官方行為唔一致。</li>
                         <li><strong>責任清晰</strong>：Brain PID tuner 繼續調 ezPID；LemLib 曲線喺 <code>main.cpp</code> 嘅 <code>lateral_controller</code>／<code>angular_controller</code> 改數字。</li>
                     </ul>
-                    <p>stable 教學仍寫「bind 後共用」——嗰套係舊行為。跟 beta／2.2.0 請用下面 Chassis 寫法。</p>
+                    <p>stable 教學仍寫「bind 後共用」——嗰套係舊行為。跟 beta／2.3.0 請用下面 Chassis 寫法。</p>
                 </div>
             </div>
 
             <div class="only-beta">
             <h2 id="ch1-chassis-beta">Chassis ＋ EzDrive（分拆 PID）</h2>
-            <p>beta／2.2.0：Chassis 要填<strong>真實</strong> <code>ControllerSettings</code>（唔好再用全 0 嘅 <code>unused_pid()</code> 當正式增益）。<code>EzDrive</code> 仍然建構，但<strong>唔會</strong>再把 LemLib 運動綁去 ezPID。</p>
+            <p>beta／2.3.0：Chassis 要填<strong>真實</strong> <code>ControllerSettings</code>（唔好再用全 0 嘅 <code>unused_pid()</code> 當正式增益）。<code>EzDrive</code> 仍然建構，但<strong>唔會</strong>再把 LemLib 運動綁去 ezPID。</p>
             <div class="code-block-wrapper">
                 <div class="code-header">📁 Chassis → 兩套 PID</div>
                 <div class="code-block">
@@ -1622,7 +1622,18 @@ armLift.<span class="c-fn">waitUntilDone</span>();
                 <h2>Changelog</h2>
                 <p style="color: var(--text-muted); margin-bottom: 16px;">版本差異集中喺呢度睇。教學正文預設跟 <strong>stable</strong>；右上角可切 <strong>beta</strong> 或舊檔（2.0.1／2.0.0）。</p>
 
-                <h3 style="margin-top: 8px;">beta（EzLib 2.2.0）</h3>
+                <h3 style="margin-top: 8px;">beta（EzLib 2.3.0）</h3>
+                <p style="color: var(--text-muted);">Branch <code>EzLib_2.3.0_exit</code>。2.2.0 嘅分拆 PID 仍然有效；下面係今次新增。</p>
+                <ul>
+                    <li><strong>Breaking：</strong><code>drive</code>／<code>turn</code> 改成 <code>(目標, timeout, EzPIDMotionParams, async)</code>。舊寫法 <code>drive(17, 127)</code> 會編唔過（127 唔再係速度）。</li>
+                    <li>短寫 <code>{maxSpeed}</code> 或 <code>{maxSpeed, minSpeed, early_exit}</code>。預設 <code>early_exit = 0</code>：settle 然後刹停，同而家 preset auton 一樣。</li>
+                    <li><code>early_exit &gt; 0</code>：內部 PID 目標加長咁多吋／度，行到<strong>所寫目標</strong>先切走，而且<strong>唔</strong> <code>stop_motors</code>。例：<code>drive(17, 1500, {127, 40, 5})</code> 內部瞄 22"，到 17" 切。</li>
+                    <li><code>minSpeed</code> 只喺 <code>early_exit &gt; 0</code> 生效；<code>minSpeed == 0</code> 唔會關閉 early exit（唔跟 LemLib）。</li>
+                    <li>新增 <code>swing(angle, timeout, LockSide, params, async)</code>。<code>TurnDir::shortest</code>／<code>CW</code>／<code>CCW</code> 可放 params。</li>
+                    <li>Brain Dash 兩個掣：<strong>ezPID</strong>（只調 TURN → DRIVE → HEAD 嘅 kP／kI／kD）同 <strong>LemLib</strong>（ANG → LAT 嘅 kP／kI／kD）。左上角會標模式。測試距離 B/Y 為 ±24"。</li>
+                </ul>
+
+                <h3 style="margin-top: 24px;">2.2.0（上一個 beta）</h3>
                 <ul>
                     <li><strong>分拆 PID</strong>：取消 LemLib 運動 bind 去 ezPID；<code>moveTo*</code>／<code>turnTo*</code>／<code>swing*</code> 用原生 <code>ControllerSettings</code></li>
                     <li><code>ezPID.drive</code>／<code>turn</code> 繼續用自己一套增益＋Brain tuner</li>
@@ -1689,6 +1700,6 @@ armLift.<span class="c-fn">waitUntilDone</span>();
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
 
     <!-- JavaScript Logic -->
-    <script src="script.js?v=20261203b"></script>
+    <script src="script.js?v=20261207a"></script>
 </body>
 </html>
