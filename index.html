@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261207e">
+    <link rel="stylesheet" href="style.css?v=20261207f">
 </head>
 <body>
 
@@ -331,6 +331,8 @@
                 <tr><td>底盤／odom／開機 PID</td><td><code>src/main.cpp</code>（本章）</td></tr>
                 <tr><td>升降臂（LiftSys）</td><td><code>main.cpp</code> 宣告 <code>ezlib::LiftSys</code>；見<a href="#ch8-liftsys">第八章</a></td></tr>
                 <tr><td>Dash 溫度列</td><td><code>customs/dash_config.cpp</code>（唔好改庫檔）</td></tr>
+                <tr><td>Loading／Dash 主題</td><td><code>src/ezlib/theme.cpp</code>（<code>k_loading_theme</code>／<code>k_dash_theme</code>）</td></tr>
+                <tr><td>遙控底盤／tuner 快捷</td><td><code>src/ezlib/driver.cpp</code>（<code>main</code> 只留機構）</td></tr>
                 <tr><td>Brain CONSOLE</td><td><code>ezlib::printf</code></td></tr>
             </table>
             </div>
@@ -1361,23 +1363,23 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
             </div>
 
             <h3 id="ch6-opcontrol">3. 極度乾淨的遙控期 (Opcontrol)</h3>
-            <p>一個專業的 Opcontrol 應該只扮演「翻譯員」：讀取手掣訊號 ➔ 改變全域狀態 ➔ 結束。絕對不要在裡面寫死耗時邏輯。注意：用 <code>pidTuner.suppress_arcade()</code> 決定是否關 arcade；氣動掣僅在 <code>!pidTuner.controller_mode()</code> 時處理。</p>
+            <p>底盤遙控／PID tuner／練習快捷鍵已收入 <code>src/ezlib/driver.cpp</code>（<code>driver::tick()</code>）。<code>main.cpp</code> 嘅 <code>opcontrol</code> 只負責：開 driver、設 mode／steer scale、每圈 <code>driver::tick()</code>，再用 <code>driver::mechanisms_allowed()</code> 跑你自己嘅機構（氣動喺 <code>customs/controls.cpp</code>）。</p>
 
             <div class="code-block-wrapper">
-                <div class="code-header">📁 main.cpp -> opcontrol()（示意）</div>
+                <div class="code-header">📁 main.cpp → opcontrol()（而家寫法）</div>
                 <div class="code-block">
 <span class="c-kw">void</span> <span class="c-fn">opcontrol</span>() {
+    ezPID.<span class="c-fn">force_idle</span>();
+    driver::<span class="c-fn">begin</span>(); <span class="c-co">// 開 telemetry task（Dash）</span>
+    driver::<span class="c-fn">set_control_mode</span>(static_cast&lt;driver::ControlMode&gt;(k_control_mode));
+    driver::<span class="c-fn">set_steer_scale</span>(k_steer_scale);
+
     <span class="c-kw">while</span> (<span class="c-kw">true</span>) {
-        <span class="c-ty">int</span> <span class="c-vr">leftY</span> = controller.<span class="c-fn">get_analog</span>(pros::E_CONTROLLER_ANALOG_LEFT_Y);
-        <span class="c-ty">int</span> <span class="c-vr">leftX</span> = controller.<span class="c-fn">get_analog</span>(pros::E_CONTROLLER_ANALOG_LEFT_X);
+        driver::<span class="c-fn">tick</span>(); <span class="c-co">// arcade／tuner／場控 teardown／練習快捷鍵</span>
 
-        <span class="c-co">// suppress_arcade：tuner 佔用搖桿，或任何 Ez／chassis 運動進行中</span>
-        <span class="c-kw">if</span> (!pidTuner.<span class="c-fn">suppress_arcade</span>()) {
-            chassis.<span class="c-fn">arcade</span>(<span class="c-vr">leftY</span>, (<span class="c-vr">leftX</span> * <span class="c-st">0.85</span>));
-        }
-
-        <span class="c-kw">if</span> (!pidTuner.<span class="c-fn">controller_mode</span>()) {
-            <span class="c-fn">pneumaticsBtn</span>(); <span class="c-co">// 僅 tuner 關閉時，避免與 X/A 衝突</span>
+        <span class="c-kw">if</span> (driver::<span class="c-fn">mechanisms_allowed</span>()) {
+            <span class="c-fn">pneumaticsBtn</span>(); <span class="c-co">// customs/controls.cpp</span>
+            <span class="c-co">// 臂／claw／intake… 只放呢度</span>
         }
 
         pros::<span class="c-fn">delay</span>(<span class="c-st">20</span>);
@@ -1385,8 +1387,20 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
 }
                 </div>
             </div>
+
+            <div class="callout info">
+                <div class="callout-icon">📂</div>
+                <div class="callout-content">
+                    <h4>遙控相關檔案</h4>
+                    <ul>
+                        <li><code>main.cpp</code>：<code>k_control_mode</code>／<code>k_steer_scale</code>；機構掣</li>
+                        <li><code>src/ezlib/driver.cpp</code>：搖桿、X+A tuner、suppress arcade、練習 LEFT／RIGHT／DOWN+B</li>
+                        <li><code>customs/controls.cpp</code>：氣動等手制</li>
+                    </ul>
+                </div>
+            </div>
             
-            <p>耗時運算（防卡死、UI、遙測）應放在 <code>initialize()</code> 啟動的背景 Task。<code>opcontrol</code> 每一轉飛快完成，才能保證手掣<strong>零延遲</strong>反應。</p>
+            <p>耗時運算（防卡死、UI）應放背景 Task。<code>opcontrol</code> 每一轉飛快完成，手掣先有<strong>零延遲</strong>。</p>
 
             <div class="section-divider"></div>
 
@@ -1395,7 +1409,7 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
             <p>練車階段內建 <strong>Brain Dash</strong>（可揀主題）、PID 調校器、SD CSV、Controller monitor、動畫與場控 teardown。auton 用 headless <code>auton_select</code>。</p>
 
             <h3 id="ch7-dash">🖥️ Brain Dash（<code>telem_dash</code>）</h3>
-            <p>喺 <code>src/main.cpp</code> 用兩個 constexpr 揀主題（<code>initialize()</code> 會呼叫 <code>set_loading_theme</code>／<code>set_dash_theme</code>）。Loading 同 Dash <strong>分開揀</strong>。</p>
+            <p>主題<strong>唔再</strong>寫喺 <code>main.cpp</code>。改 <code>src/ezlib/theme.cpp</code> 兩個 constexpr；<code>ez_init::begin()</code> 會 <code>ez_theme::apply()</code> → <code>set_loading_theme</code>／<code>set_dash_theme</code>。Loading 同 Dash <strong>分開揀</strong>。</p>
 
             <table class="notion-table only-v200">
                 <tr><th>參數</th><th>值</th><th>效果</th></tr>
@@ -1420,9 +1434,11 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
             </table>
 
             <div class="code-block-wrapper">
-                <div class="code-header">📁 main.cpp 例</div>
+                <div class="code-header">📁 src/ezlib/theme.cpp</div>
                 <div class="code-block">
+<span class="c-co">// Loading：1 none / 2 Type R / 3 Spear / 4 KeeTa</span>
 <span class="c-kw">constexpr</span> <span class="c-kw">int</span> k_loading_theme = <span class="c-st">2</span>;
+<span class="c-co">// Dash：1 Type R / 2 Terminal / 3 Light / 4 V5Console</span>
 <span class="c-kw">constexpr</span> <span class="c-kw">int</span> k_dash_theme = <span class="c-st">1</span>;
                 </div>
             </div>
@@ -1434,7 +1450,7 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
                     <p>全屏文字，例如：<code>auton=...</code>、<code>batt=87%</code>、<code>ram=0.12M</code>、pose／dist／drv／mch。右下角隱形 <code>pid</code> 可撳入 PID 頁。</p>
                 </div>
             </div>
-            <p>溫度對應改 <code>include/customs/dash_config.hpp</code>（唔使改 <code>telem_dash.cpp</code>）。Type R 主題下 batt／DIST 顏色按電量與 confidence 提示狀態。</p>
+            <p>溫度對應改 <code>src/customs/dash_config.cpp</code>（宣言喺 <code>include/customs/dash_config.hpp</code>；唔使改 <code>telem_dash.cpp</code>）。Type R 主題下 batt／DIST 顏色按電量與 confidence 提示狀態。</p>
 
             <h3>📊 量距離：For PID Distance（英吋）</h3>
             <div class="callout info">
@@ -1466,10 +1482,11 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
             <p><strong>建議流程（練習場）</strong>：拔場控 → 開機 → <strong>X+A</strong> 開 tuner → <strong>先 turn → 再 drive → 最後 head</strong> → 滿意抄返 <code>initialize()</code> → <strong>X</strong> 退出。</p>
             </div>
             <div class="since-v201">
-            <p>想調底盤「推幾硬／煞幾急」：拔場控，手掣 <strong>X+A</strong>（或者 Brain Dash 上嘅 PID 掣）。</p>
+            <p class="hide-on-beta">想調底盤「推幾硬／煞幾急」：拔場控，手掣 <strong>X+A</strong>（或者 Brain Dash 上嘅 PID 掣）。</p>
+            <p class="only-beta">拔場控後用 Brain 兩個掣分開調：<strong>ezPID</strong>（TURN → DRIVE → HEAD）同 <strong>LemLib</strong>（ANG → LAT）。手掣 <strong>X+A</strong> 亦開 tuner（跟而家模式）。兩套增益<strong>唔共用</strong>；同一套按鍵 B／Y／L1／R1，測試目標跟模式切換（ezPID＝<code>drive</code>／<code>turn</code>；LemLib＝<code>moveToPoint</code>／<code>turnToHeading</code>）。</p>
             <p>Brain 畫面大概係：</p>
             <ul>
-                <li><strong>左邊</strong>：而家調緊邊個數、live 讀數、<strong>Dash</strong>（返主畫面）、<strong>Manual</strong>（見下）</li>
+                <li><strong>左邊</strong>：而家調緊邊個數、live 讀數、<strong>Dash</strong>（返主畫面）、<strong>Manual</strong>（見下）；<span class="only-beta">左上角標 <strong>ezPID</strong>／<strong>LemLib</strong></span></li>
                 <li><strong>右邊 CONSOLE</strong>：你用程式印出嚟嘅字（見下一節）</li>
             </ul>
             <div class="callout success">
@@ -1497,7 +1514,8 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
                         <li class="hide-on-beta"><strong>② drivePID</strong>：再揀 drive field；B／Y 測 ±12″，睇超衝／震盪</li>
                         <li class="only-beta"><strong>② drivePID</strong>：再揀 drive field；B／Y 測 ±24″，睇超衝／震盪。LemLib 曲線另用 Brain <strong>LemLib</strong> 掣調 ANG／LAT</li>
                         <li><strong>③ headPID</strong>：最後調 heading；直行時車頭唔好左右扭</li>
-                        <li>滿意就 Print／抄畫面，貼返 <code>main.cpp</code> 嘅 <code>set_turn_constants</code>／<code>set_drive_constants</code>／<code>set_heading_constants</code></li>
+                        <li class="hide-on-beta">滿意就 Print／抄畫面，貼返 <code>main.cpp</code> 嘅 <code>set_turn_constants</code>／<code>set_drive_constants</code>／<code>set_heading_constants</code></li>
+                        <li class="only-beta">ezPID 滿意 → Print 貼 <code>set_*_constants</code>；再撳 Brain <strong>LemLib</strong> → 調 ANG／LAT → Print 貼 <code>angular_controller</code>／<code>lateral_controller</code></li>
                         <li>撳 Brain <strong>Dash</strong> 或手掣 <strong>X</strong> 離開</li>
                     </ol>
                 </div>
@@ -1511,9 +1529,10 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
                 <tr><td>UP／DOWN</td><td>field 數值 ±step</td></tr>
                 <tr><td>A</td><td>pose (0,0,0)（Pose0）</td></tr>
                 <tr class="hide-on-beta"><td>B／Y</td><td><code>drive(+12)</code>／<code>drive(-12)</code> async → 寫 <code>pid_tune_log.csv</code></td></tr>
-                <tr class="only-beta"><td>B／Y</td><td><code>drive(+24)</code>／<code>drive(-24)</code> async → 寫 <code>pid_tune_log.csv</code></td></tr>
-                <tr><td>L1／R1</td><td>絕對 turn −90°／+90°</td></tr>
-                <tr><td>L2／R2</td><td>左 CCW／右 CW 各轉 10 圈 → <code>findingOffset.csv</code></td></tr>
+                <tr class="only-beta"><td>B／Y</td><td>ezPID：<code>drive(±24)</code>；LemLib：<code>moveToPoint</code> ±24″ → 都寫 <code>pid_tune_log.csv</code></td></tr>
+                <tr class="hide-on-beta"><td>L1／R1</td><td>絕對 turn −90°／+90°</td></tr>
+                <tr class="only-beta"><td>L1／R1</td><td>ezPID：絕對 <code>turn</code> ±90°；LemLib：<code>turnToHeading</code> ±90°</td></tr>
+                <tr><td>L2／R2</td><td>左 CCW／右 CW 各轉 10 圈 → <code>findingOffset.csv</code><span class="only-beta">（只喺 ezPID 模式）</span></td></tr>
                 <tr><td>X（單獨）</td><td>退出 tuner</td></tr>
             </table>
             <p>十圈實作：每圈 4×(±90°) 絕對 turn（避開 wrap 無法一次轉 360°）。開始時會 <code>set_pose(0,0,0)</code>。調校開啟時肩鍵讓給 L1／R1／L2／R2；關閉後恢復。</p>
@@ -1546,17 +1565,24 @@ ezlib::<span class="c-fn">printf</span>(<span class="c-st">"color %d\n"</span>, 
             </div>
             </div>
 
-            <h3 id="ch7-sd" style="margin-top: 30px;">💾 SD 卡 CSV</h3>
-            <p>路徑前綴 <code>/usd/</code>（PROS），需插入 microSD。輔助 API 在 <code>sd_log</code>（<code>src/ezlib/sd_log.cpp</code>）：檔案不存在或為空時自動寫 header，之後 <strong>append 累積</strong>。</p>
+            <h3 id="ch7-sd" style="margin-top: 30px;">💾 SD 卡 CSV（PID tuner 記錄）</h3>
+            <p>路徑前綴 <code>/usd/</code>（PROS），需插入 microSD。輔助 API 在 <code>sd_log</code>（<code>src/ezlib/sd_log.cpp</code>）：檔案不存在或為空時自動寫 header，之後 <strong>append 累積</strong>。Tuner 測 B／Y／L1／R1／Print 會寫入；唔使自己 call。</p>
             <ul>
-                <li><code>/usd/pid_tune_log.csv</code>：tuner drive／turn 時約每 <strong>15ms</strong> 寫一行 <code>drive_tick</code>／<code>turn_tick</code>（整段誤差曲線），結束再寫 <code>drive</code>／<code>turn</code>；Print 寫一行 <code>print</code>。欄位含增益、odom、IMU、<code>traveled</code> 等。</li>
-                <li><code>/usd/findingOffset.csv</code>：L2／R2 十圈測試（<code>dir</code>＝CW／CCW、<code>rev</code>、<code>quarter</code>、odom／IMU）。可用每圈 (x,y) fit 圓估 tracking／旋轉中心偏移。建議 CW 與 CCW 都跑。</li>
+                <li><code>/usd/pid_tune_log.csv</code>（<strong>ezPID 同 LemLib 共用呢個檔</strong>）：
+                    <ul>
+                        <li class="hide-on-beta">約每 <strong>15ms</strong> 一行 <code>drive_tick</code>／<code>turn_tick</code>，結束再寫 <code>drive</code>／<code>turn</code>；Print → <code>print</code>。欄位：增益、error／exit、odom、IMU、<code>traveled</code>。</li>
+                        <li class="only-beta"><strong>ezPID 模式</strong>：約每 <strong>15ms</strong> 一行 <code>drive_tick</code>／<code>turn_tick</code>，結束 <code>drive</code>／<code>turn</code>；欄位 <code>drive_*</code>／<code>turn_*</code>／<code>head_*</code>＝三套 ezPID（含 error）。</li>
+                        <li class="only-beta"><strong>LemLib 模式</strong>：同樣檔案；event 改為 <code>lem_lat_tick</code>／<code>lem_ang_tick</code>，結束 <code>lem_lat</code>／<code>lem_ang</code>。<code>drive_kp/ki/kd</code> 欄位＝<strong>LAT</strong>，<code>turn_kp/ki/kd</code>＝<strong>ANG</strong>；error／head 欄為 0（LemLib settle 喺 <code>ControllerSettings</code>）。Print 亦寫入當前模式增益。</li>
+                    </ul>
+                </li>
+                <li><code>/usd/findingOffset.csv</code>：L2／R2 十圈（<code>dir</code>＝CW／CCW、<code>rev</code>、<code>quarter</code>、odom／IMU）<span class="only-beta">——只喺 <strong>ezPID</strong> 模式</span>。可用每圈 (x,y) fit 圓估 tracking／旋轉中心偏移。建議 CW 與 CCW 都跑。</li>
             </ul>
             <p><strong>取出</strong>：測完關 Brain 電源 → 抽卡 → 複製 CSV（可改名備份）→ 再插卡繼續測。若改過程式 CSV header，請刪 Brain 卡上舊檔再跑。V5 常無 RTC：<code>wall_time</code> 可能是 <code>boot_&lt;millis&gt;</code>；畫圖用 <code>timestamp_ms</code>。</p>
-            <p><strong>自己畫圖</strong>：篩 <code>event == drive_tick</code>（或 <code>turn_tick</code>），X＝<code>timestamp_ms</code>，Y＝誤差欄；可另畫 <code>traveled</code>／odom／IMU。<strong>同 AI 合作</strong>：把 CSV 交俾 AI，請出 Python（pandas + matplotlib）畫 error vs 時間、比較兩次 +12″ run、或 fit CW／CCW 圓心——圖是輔助，最終以車行為準。</p>
+            <p class="hide-on-beta"><strong>自己畫圖</strong>：篩 <code>event == drive_tick</code>（或 <code>turn_tick</code>），X＝<code>timestamp_ms</code>，Y＝誤差欄；可另畫 <code>traveled</code>／odom／IMU。<strong>同 AI 合作</strong>：把 CSV 交俾 AI，請出 Python（pandas + matplotlib）畫 error vs 時間、比較兩次 +12″ run、或 fit CW／CCW 圓心——圖是輔助，最終以車行為準。</p>
+            <p class="only-beta"><strong>自己畫圖</strong>：ezPID 篩 <code>drive_tick</code>／<code>turn_tick</code>（Y＝對應 error 欄）；LemLib 篩 <code>lem_lat_tick</code>／<code>lem_ang_tick</code>（睇 pose／增益時間序列）。<strong>同 AI 合作</strong>：交 CSV 請出 Python 畫曲線、比較兩次 ±24″、或 fit CW／CCW 圓心——圖是輔助，最終以車行為準。</p>
 
             <h3 id="ch7-monitor" style="margin-top: 30px;">📱 Controller monitor 與場控 teardown</h3>
-            <p><code>initialize()</code> 開兩條 task：<code>uiTask_fn</code>（controller 三行 + robot 動畫）、<code>telemetry_fn</code> 刷新 <strong>Dash</strong>。Controller <strong>只在字變了才 print 一行</strong>（dirty + round-robin），不定時 <code>clear()</code>——減少 V5 controller 丟字／卡死。Dash／PID 用 <code>ui_pages</code> 切（standalone LVGL）。</p>
+            <p><code>ez_init::finish()</code> 開 <code>uiTask_fn</code>（controller 三行 + robot 動畫）；Dash 刷新 <code>telemetry_fn</code> 由 <code>driver::begin()</code>（入 <code>opcontrol</code> 時）啟動。Controller <strong>只在字變了才 print 一行</strong>（dirty + round-robin），不定時 <code>clear()</code>——減少 V5 controller 丟字／卡死。Dash／PID 用 <code>ui_pages</code> 切（standalone LVGL）。</p>
 
             <table class="notion-table">
                 <tr><th>模式</th><th>L0／L1／L2 摘要</th></tr>
@@ -1782,7 +1808,8 @@ armLift.<span class="c-fn">waitUntilDone</span>();
                     <li><code>early_exit &gt; 0</code>：內部 PID 目標加長咁多吋／度，行到<strong>所寫目標</strong>先切走，而且<strong>唔</strong> <code>stop_motors</code>。例：<code>drive(17, 1500, {127, 40, 5})</code> 內部瞄 22"，到 17" 切。</li>
                     <li><code>minSpeed</code> 只喺 <code>early_exit &gt; 0</code> 生效；<code>minSpeed == 0</code> 唔會關閉 early exit（唔跟 LemLib）。</li>
                     <li>新增 <code>swing(angle, LockSide, timeout=1000, params, async)</code>。<code>turn</code>／<code>swing</code> 預設 timeout <strong>1000</strong> ms（drive 仍係 1500）。<code>TurnDir::shortest</code>／<code>CW</code>／<code>CCW</code> 可放 params。</li>
-                    <li>Brain Dash 兩個掣：<strong>ezPID</strong>（只調 TURN → DRIVE → HEAD 嘅 kP／kI／kD）同 <strong>LemLib</strong>（ANG → LAT 嘅 kP／kI／kD）。左上角會標模式。測試距離 B/Y 為 ±24"。</li>
+                    <li>Brain Dash 兩個掣：<strong>ezPID</strong>（只調 TURN → DRIVE → HEAD 嘅 kP／kI／kD）同 <strong>LemLib</strong>（ANG → LAT 嘅 kP／kI／kD）。左上角會標模式。測試距離 B/Y 為 ±24"。兩套共用 <code>/usd/pid_tune_log.csv</code>（LemLib event：<code>lem_lat*</code>／<code>lem_ang*</code>）。</li>
+                    <li>Docs：opcontrol 用 <code>driver::tick</code>；主題喺 <code>theme.cpp</code>；Ch.7 補齊 LemLib 同調／SD CSV。</li>
                 </ul>
 
                 <h3 style="margin-top: 24px;">2.2.0（上一個 beta）</h3>
@@ -1852,6 +1879,6 @@ armLift.<span class="c-fn">waitUntilDone</span>();
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
 
     <!-- JavaScript Logic -->
-    <script src="script.js?v=20261207e"></script>
+    <script src="script.js?v=20261207f"></script>
 </body>
 </html>

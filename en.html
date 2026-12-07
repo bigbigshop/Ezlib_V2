@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261207e">
+    <link rel="stylesheet" href="style.css?v=20261207f">
 </head>
 <body>
 
@@ -312,6 +312,8 @@
                 <tr><td>chassis / odom / boot PID</td><td><code>src/main.cpp</code> (this chapter)</td></tr>
                 <tr><td>LiftSys arm</td><td><code>main.cpp</code>; see <a href="#ch8-liftsys">Ch.8</a></td></tr>
                 <tr><td>Dash temps</td><td><code>customs/dash_config.cpp</code></td></tr>
+                <tr><td>Loading / Dash themes</td><td><code>src/ezlib/theme.cpp</code> (<code>k_loading_theme</code> / <code>k_dash_theme</code>)</td></tr>
+                <tr><td>Driver / tuner shortcuts</td><td><code>src/ezlib/driver.cpp</code> (<code>main</code> keeps mechanisms)</td></tr>
             </table>
             </div>
             <div class="only-v201">
@@ -1228,23 +1230,23 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
             </div>
 
             <h3 id="ch6-opcontrol">3. Extremely clean driver period (opcontrol)</h3>
-            <p>A pro opcontrol is only a “translator”: read controller → change global state → return. Never bury long-blocking logic inside it. Note: use <code>pidTuner.suppress_arcade()</code> to decide whether arcade is off; handle pneumatics only when <code>!pidTuner.controller_mode()</code>.</p>
+            <p>Chassis drive / PID tuner / practice shortcuts live in <code>src/ezlib/driver.cpp</code> (<code>driver::tick()</code>). <code>main.cpp</code> <code>opcontrol</code> only: start driver, set mode / steer scale, call <code>driver::tick()</code> each loop, then run your mechanisms when <code>driver::mechanisms_allowed()</code> (pneumatics in <code>customs/controls.cpp</code>).</p>
 
             <div class="code-block-wrapper">
-                <div class="code-header">📁 main.cpp -> opcontrol() (illustrative)</div>
+                <div class="code-header">📁 main.cpp → opcontrol() (current pattern)</div>
                 <div class="code-block">
 <span class="c-kw">void</span> <span class="c-fn">opcontrol</span>() {
+    ezPID.<span class="c-fn">force_idle</span>();
+    driver::<span class="c-fn">begin</span>(); <span class="c-co">// start telemetry task (Dash)</span>
+    driver::<span class="c-fn">set_control_mode</span>(static_cast&lt;driver::ControlMode&gt;(k_control_mode));
+    driver::<span class="c-fn">set_steer_scale</span>(k_steer_scale);
+
     <span class="c-kw">while</span> (<span class="c-kw">true</span>) {
-        <span class="c-ty">int</span> <span class="c-vr">leftY</span> = controller.<span class="c-fn">get_analog</span>(pros::E_CONTROLLER_ANALOG_LEFT_Y);
-        <span class="c-ty">int</span> <span class="c-vr">leftX</span> = controller.<span class="c-fn">get_analog</span>(pros::E_CONTROLLER_ANALOG_LEFT_X);
+        driver::<span class="c-fn">tick</span>(); <span class="c-co">// arcade / tuner / field teardown / practice keys</span>
 
-        <span class="c-co">// suppress_arcade: tuner owns sticks, or any Ez/chassis motion is running</span>
-        <span class="c-kw">if</span> (!pidTuner.<span class="c-fn">suppress_arcade</span>()) {
-            chassis.<span class="c-fn">arcade</span>(<span class="c-vr">leftY</span>, (<span class="c-vr">leftX</span> * <span class="c-st">0.85</span>));
-        }
-
-        <span class="c-kw">if</span> (!pidTuner.<span class="c-fn">controller_mode</span>()) {
-            <span class="c-fn">pneumaticsBtn</span>(); <span class="c-co">// only when tuner off — avoid X/A conflict</span>
+        <span class="c-kw">if</span> (driver::<span class="c-fn">mechanisms_allowed</span>()) {
+            <span class="c-fn">pneumaticsBtn</span>(); <span class="c-co">// customs/controls.cpp</span>
+            <span class="c-co">// arm / claw / intake… only here</span>
         }
 
         pros::<span class="c-fn">delay</span>(<span class="c-st">20</span>);
@@ -1252,8 +1254,20 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
 }
                 </div>
             </div>
+
+            <div class="callout info">
+                <div class="callout-icon">📂</div>
+                <div class="callout-content">
+                    <h4>Driver-related files</h4>
+                    <ul>
+                        <li><code>main.cpp</code>: <code>k_control_mode</code> / <code>k_steer_scale</code>; mechanism buttons</li>
+                        <li><code>src/ezlib/driver.cpp</code>: sticks, X+A tuner, suppress arcade, practice LEFT/RIGHT/DOWN+B</li>
+                        <li><code>customs/controls.cpp</code>: pneumatics etc.</li>
+                    </ul>
+                </div>
+            </div>
             
-            <p>Heavy work (anti-jam, UI, telemetry) belongs in background tasks started from <code>initialize()</code>. Keep each <code>opcontrol</code> loop pass fast so the controller stays <strong>zero-latency</strong>.</p>
+            <p>Heavy work (anti-jam, UI) belongs in background tasks. Keep each <code>opcontrol</code> pass fast for <strong>zero-latency</strong> sticks.</p>
 
             <div class="section-divider"></div>
 
@@ -1262,7 +1276,7 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
             <p>Practice tools include <strong>Brain Dash</strong> (themeable), PID tuner, SD CSV, controller monitor, animations, and field-control teardown. Auton uses headless <code>auton_select</code>.</p>
 
             <h3 id="ch7-dash">🖥️ Brain Dash (<code>telem_dash</code>)</h3>
-            <p>In <code>src/main.cpp</code>, pick themes with two constexprs (<code>initialize()</code> calls <code>set_loading_theme</code> / <code>set_dash_theme</code>). Loading and Dash are <strong>chosen separately</strong>.</p>
+            <p>Themes are <strong>not</strong> in <code>main.cpp</code>. Edit two constexprs in <code>src/ezlib/theme.cpp</code>; <code>ez_init::begin()</code> calls <code>ez_theme::apply()</code> → <code>set_loading_theme</code> / <code>set_dash_theme</code>. Loading and Dash are <strong>chosen separately</strong>.</p>
 
             <table class="notion-table only-v200">
                 <tr><th>Parameter</th><th>Value</th><th>Effect</th></tr>
@@ -1287,9 +1301,11 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
             </table>
 
             <div class="code-block-wrapper">
-                <div class="code-header">📁 main.cpp example</div>
+                <div class="code-header">📁 src/ezlib/theme.cpp</div>
                 <div class="code-block">
+<span class="c-co">// Loading: 1 none / 2 Type R / 3 Spear / 4 KeeTa</span>
 <span class="c-kw">constexpr</span> <span class="c-kw">int</span> k_loading_theme = <span class="c-st">2</span>;
+<span class="c-co">// Dash: 1 Type R / 2 Terminal / 3 Light / 4 V5Console</span>
 <span class="c-kw">constexpr</span> <span class="c-kw">int</span> k_dash_theme = <span class="c-st">1</span>;
                 </div>
             </div>
@@ -1301,7 +1317,7 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
                     <p>Full-screen text, e.g. <code>auton=...</code>, <code>batt=87%</code>, <code>ram=0.12M</code>, pose / dist / drv / mch. Invisible bottom-right <code>pid</code> opens the PID page.</p>
                 </div>
             </div>
-            <p>Map temperatures in <code>include/customs/dash_config.hpp</code>. On Type R, batt/DIST colors hint status from battery and confidence.</p>
+            <p>Map temperatures in <code>src/customs/dash_config.cpp</code> (declared in <code>include/customs/dash_config.hpp</code>; do not edit <code>telem_dash.cpp</code>). On Type R, batt/DIST colors hint status from battery and confidence.</p>
 
             <h3>📊 Measuring distance: For PID Distance (inches)</h3>
             <div class="callout info">
@@ -1333,10 +1349,11 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
             <p><strong>Suggested practice flow</strong>: unplug field control → power on → <strong>X+A</strong> open tuner → <strong>turn → drive → head</strong> → copy into <code>initialize()</code> → <strong>X</strong> to exit.</p>
             </div>
             <div class="since-v201">
-            <p>To tune chassis “how hard it pushes / how hard it brakes”: unplug field control, press controller <strong>X+A</strong> (or the PID button on Brain Dash).</p>
+            <p class="hide-on-beta">To tune chassis “how hard it pushes / how hard it brakes”: unplug field control, press controller <strong>X+A</strong> (or the PID button on Brain Dash).</p>
+            <p class="only-beta">Unplug field control, then use two Brain buttons: <strong>ezPID</strong> (TURN → DRIVE → HEAD) and <strong>LemLib</strong> (ANG → LAT). Controller <strong>X+A</strong> also opens the tuner (current mode). The two gain sets are <strong>not shared</strong>; the same B/Y/L1/R1 keys run different motions per mode (ezPID = <code>drive</code>/<code>turn</code>; LemLib = <code>moveToPoint</code>/<code>turnToHeading</code>).</p>
             <p>Brain layout roughly:</p>
             <ul>
-                <li><strong>Left</strong>: which value you are tuning, live readout, <strong>Dash</strong> (back to main), <strong>Manual</strong> (see below)</li>
+                <li><strong>Left</strong>: which value you are tuning, live readout, <strong>Dash</strong> (back to main), <strong>Manual</strong> (see below); <span class="only-beta">top-left shows <strong>ezPID</strong> / <strong>LemLib</strong></span></li>
                 <li><strong>Right CONSOLE</strong>: text your program prints (see next section)</li>
             </ul>
             <div class="callout success">
@@ -1364,7 +1381,8 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
                         <li class="hide-on-beta"><strong>② drivePID</strong>: then drive fields; B/Y ±12″; watch overshoot / oscillation</li>
                         <li class="only-beta"><strong>② drivePID</strong>: then drive fields; B/Y ±24″; watch overshoot / oscillation. Tune LemLib curves separately with the Brain <strong>LemLib</strong> ANG / LAT button</li>
                         <li><strong>③ headPID</strong>: last, heading while driving so the nose does not weave</li>
-                        <li>Copy Print / on-screen values into <code>set_turn_constants</code> / <code>set_drive_constants</code> / <code>set_heading_constants</code></li>
+                        <li class="hide-on-beta">Copy Print / on-screen values into <code>set_turn_constants</code> / <code>set_drive_constants</code> / <code>set_heading_constants</code></li>
+                        <li class="only-beta">When ezPID looks good → Print into <code>set_*_constants</code>; then Brain <strong>LemLib</strong> → tune ANG/LAT → Print into <code>angular_controller</code> / <code>lateral_controller</code></li>
                         <li>Press Brain <strong>Dash</strong> or controller <strong>X</strong> to leave</li>
                     </ol>
                 </div>
@@ -1378,9 +1396,10 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
                 <tr><td>UP / DOWN</td><td>Field value ±step</td></tr>
                 <tr><td>A</td><td>pose (0,0,0) (Pose0)</td></tr>
                 <tr class="hide-on-beta"><td>B / Y</td><td><code>drive(+12)</code> / <code>drive(-12)</code> async → write <code>pid_tune_log.csv</code></td></tr>
-                <tr class="only-beta"><td>B / Y</td><td><code>drive(+24)</code> / <code>drive(-24)</code> async → write <code>pid_tune_log.csv</code></td></tr>
-                <tr><td>L1 / R1</td><td>Absolute turn −90° / +90°</td></tr>
-                <tr><td>L2 / R2</td><td>Left CCW / right CW 10 revolutions → <code>findingOffset.csv</code></td></tr>
+                <tr class="only-beta"><td>B / Y</td><td>ezPID: <code>drive(±24)</code>; LemLib: <code>moveToPoint</code> ±24″ → both append <code>pid_tune_log.csv</code></td></tr>
+                <tr class="hide-on-beta"><td>L1 / R1</td><td>Absolute turn −90° / +90°</td></tr>
+                <tr class="only-beta"><td>L1 / R1</td><td>ezPID: absolute <code>turn</code> ±90°; LemLib: <code>turnToHeading</code> ±90°</td></tr>
+                <tr><td>L2 / R2</td><td>Left CCW / right CW 10 revolutions → <code>findingOffset.csv</code><span class="only-beta"> (ezPID mode only)</span></td></tr>
                 <tr><td>X (alone)</td><td>Exit tuner</td></tr>
             </table>
             <p>Ten-rev implementation: each rev is 4×(±90°) absolute turns (avoids wrap so you cannot spin 360° in one command). Starts with <code>set_pose(0,0,0)</code>. While tuning, shoulders are for L1/R1/L2/R2; they return after exit.</p>
@@ -1413,17 +1432,24 @@ ezlib::<span class="c-fn">printf</span>(<span class="c-st">"color %d\n"</span>, 
             </div>
             </div>
 
-            <h3 id="ch7-sd" style="margin-top: 30px;">💾 SD card CSV</h3>
-            <p>Path prefix <code>/usd/</code> (PROS); needs a microSD. Helper API is <code>sd_log</code> (<code>src/ezlib/sd_log.cpp</code>): if the file is missing or empty it writes a header, then <strong>appends</strong>.</p>
+            <h3 id="ch7-sd" style="margin-top: 30px;">💾 SD card CSV (PID tuner logging)</h3>
+            <p>Path prefix <code>/usd/</code> (PROS); needs a microSD. Helper API is <code>sd_log</code> (<code>src/ezlib/sd_log.cpp</code>): if the file is missing or empty it writes a header, then <strong>appends</strong>. Tuner B/Y/L1/R1/Print write automatically—you do not call this yourself.</p>
             <ul>
-                <li><code>/usd/pid_tune_log.csv</code>: during tuner drive/turn, writes a <code>drive_tick</code> / <code>turn_tick</code> row about every <strong>15ms</strong> (full error curve), then a final <code>drive</code> / <code>turn</code> row; Print writes one <code>print</code> row. Columns include gains, odom, IMU, <code>traveled</code>, etc.</li>
-                <li><code>/usd/findingOffset.csv</code>: L2/R2 ten-rev test (<code>dir</code>=CW/CCW, <code>rev</code>, <code>quarter</code>, odom/IMU). Fit a circle from per-rev (x,y) to estimate tracking/rotation-center offset. Run both CW and CCW.</li>
+                <li><code>/usd/pid_tune_log.csv</code> (<strong>shared by ezPID and LemLib</strong>):
+                    <ul>
+                        <li class="hide-on-beta">About every <strong>15ms</strong>: <code>drive_tick</code> / <code>turn_tick</code>, then end rows <code>drive</code> / <code>turn</code>; Print → <code>print</code>. Columns: gains, error/exit, odom, IMU, <code>traveled</code>.</li>
+                        <li class="only-beta"><strong>ezPID mode</strong>: ~every <strong>15ms</strong> <code>drive_tick</code> / <code>turn_tick</code>, end <code>drive</code> / <code>turn</code>; columns <code>drive_*</code> / <code>turn_*</code> / <code>head_*</code> = the three ezPID sets (with error).</li>
+                        <li class="only-beta"><strong>LemLib mode</strong>: same file; events <code>lem_lat_tick</code> / <code>lem_ang_tick</code>, end <code>lem_lat</code> / <code>lem_ang</code>. Columns <code>drive_kp/ki/kd</code> = <strong>LAT</strong>, <code>turn_kp/ki/kd</code> = <strong>ANG</strong>; error/head columns are 0 (LemLib settle is in <code>ControllerSettings</code>). Print also logs the active-mode gains.</li>
+                    </ul>
+                </li>
+                <li><code>/usd/findingOffset.csv</code>: L2/R2 ten-rev (<code>dir</code>=CW/CCW, <code>rev</code>, <code>quarter</code>, odom/IMU)<span class="only-beta"> — <strong>ezPID mode only</strong></span>. Fit a circle from per-rev (x,y) to estimate tracking/rotation-center offset. Run both CW and CCW.</li>
             </ul>
             <p><strong>Retrieve</strong>: after a test, power off Brain → pull card → copy CSV (rename to keep backups) → reinsert to continue. If you change CSV headers in code, delete the old file on the card first. V5 often has no RTC: <code>wall_time</code> may be <code>boot_&lt;millis&gt;</code>; plot with <code>timestamp_ms</code>.</p>
-            <p><strong>Plot yourself</strong>: filter <code>event == drive_tick</code> (or <code>turn_tick</code>), X=<code>timestamp_ms</code>, Y=error column; also plot <code>traveled</code> / odom / IMU. <strong>With AI</strong>: hand the CSV over and ask for Python (pandas + matplotlib) for error vs time, compare two +12″ runs, or fit CW/CCW centers—plots help, but the robot’s behavior is the ground truth.</p>
+            <p class="hide-on-beta"><strong>Plot yourself</strong>: filter <code>event == drive_tick</code> (or <code>turn_tick</code>), X=<code>timestamp_ms</code>, Y=error column; also plot <code>traveled</code> / odom / IMU. <strong>With AI</strong>: hand the CSV over and ask for Python (pandas + matplotlib) for error vs time, compare two +12″ runs, or fit CW/CCW centers—plots help, but the robot’s behavior is the ground truth.</p>
+            <p class="only-beta"><strong>Plot yourself</strong>: ezPID → <code>drive_tick</code> / <code>turn_tick</code> (Y = matching error column); LemLib → <code>lem_lat_tick</code> / <code>lem_ang_tick</code> (pose / gain time series). <strong>With AI</strong>: hand over the CSV for Python plots, compare two ±24″ runs, or fit CW/CCW centers—plots help; on-field feel is ground truth.</p>
 
             <h3 id="ch7-monitor" style="margin-top: 30px;">📱 Controller monitor &amp; field-control teardown</h3>
-            <p><code>initialize()</code> starts two tasks: <code>uiTask_fn</code> (controller three lines + robot anim), <code>telemetry_fn</code> refreshing <strong>Dash</strong>. Controller <strong>prints a line only when text changes</strong> (dirty + round-robin), no timed <code>clear()</code>—reduces V5 controller dropped text / freezes. Dash/PID switch via <code>ui_pages</code> (standalone LVGL).</p>
+            <p><code>ez_init::finish()</code> starts <code>uiTask_fn</code> (controller three lines + robot anim); Dash refresh <code>telemetry_fn</code> starts from <code>driver::begin()</code> (when entering <code>opcontrol</code>). Controller <strong>prints a line only when text changes</strong> (dirty + round-robin), no timed <code>clear()</code>—reduces V5 controller dropped text / freezes. Dash/PID switch via <code>ui_pages</code> (standalone LVGL).</p>
 
             <table class="notion-table">
                 <tr><th>Mode</th><th>L0 / L1 / L2 summary</th></tr>
@@ -1711,6 +1737,6 @@ armLift.<span class="c-fn">waitUntilDone</span>();
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
 
     <!-- JavaScript Logic -->
-    <script src="script.js?v=20261207e"></script>
+    <script src="script.js?v=20261207f"></script>
 </body>
 </html>
