@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261207g">
+    <link rel="stylesheet" href="style.css?v=20261207h">
 </head>
 <body>
 
@@ -1396,9 +1396,9 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
                 <tr><td>UP / DOWN</td><td>Field value ±step</td></tr>
                 <tr><td>A</td><td>pose (0,0,0) (Pose0)</td></tr>
                 <tr class="hide-on-beta"><td>B / Y</td><td><code>drive(+12)</code> / <code>drive(-12)</code> async → write <code>pid_tune_log.csv</code></td></tr>
-                <tr class="only-beta"><td>B / Y</td><td>ezPID: <code>drive(±24)</code> → <code>pid_tune_log.csv</code>; LemLib: <code>moveToPoint</code> ±24″ → <code>lemlib_tune_log.csv</code></td></tr>
+                <tr class="only-beta"><td>B / Y</td><td>ezPID: <code>drive(±24)</code> → <code>ezpid_tune.csv</code>; LemLib: <code>moveToPoint</code> ±24″ → <code>lemlib_tune.csv</code></td></tr>
                 <tr class="hide-on-beta"><td>L1 / R1</td><td>Absolute turn −90° / +90°</td></tr>
-                <tr class="only-beta"><td>L1 / R1</td><td>ezPID: absolute <code>turn</code> ±90°; LemLib: <code>turnToHeading</code> ±90°</td></tr>
+                <tr class="only-beta"><td>L1 / R1</td><td>Absolute heading −90° / +90° (ezPID = <code>turn</code>; LemLib = <code>turnToHeading</code>)</td></tr>
                 <tr><td>L2 / R2</td><td>Left CCW / right CW 10 revolutions → <code>findingOffset.csv</code><span class="only-beta"> (ezPID mode only)</span></td></tr>
                 <tr><td>X (alone)</td><td>Exit tuner</td></tr>
             </table>
@@ -1436,13 +1436,16 @@ ezlib::<span class="c-fn">printf</span>(<span class="c-st">"color %d\n"</span>, 
             <p>Path prefix <code>/usd/</code> (PROS); needs a microSD. Helper API is <code>sd_log</code> (<code>src/ezlib/sd_log.cpp</code>): if the file is missing or empty it writes a header, then <strong>appends</strong>. Tuner B/Y/L1/R1/Print write automatically—you do not call this yourself.</p>
             <ul>
                 <li class="hide-on-beta"><code>/usd/pid_tune_log.csv</code>: about every <strong>15ms</strong> <code>drive_tick</code> / <code>turn_tick</code>, then end <code>drive</code> / <code>turn</code>; Print → <code>print</code>. Columns: gains, error/exit, odom, IMU, <code>traveled</code>.</li>
-                <li class="only-beta"><code>/usd/pid_tune_log.csv</code> (<strong>ezPID only</strong>): ~every <strong>15ms</strong> <code>drive_tick</code> / <code>turn_tick</code>, end <code>drive</code> / <code>turn</code>; columns <code>drive_*</code> / <code>turn_*</code> / <code>head_*</code> (with error). Print goes here.</li>
-                <li class="only-beta"><code>/usd/lemlib_tune_log.csv</code> (<strong>LemLib only</strong>): ~every <strong>15ms</strong> <code>lat_tick</code> / <code>ang_tick</code>, end <code>lat</code> / <code>ang</code>; columns <code>lat_kp/ki/kd</code>, <code>ang_kp/ki/kd</code>, odom, IMU, <code>traveled</code>. Print goes here.</li>
+                <li class="only-beta"><code>/usd/ezpid_tune.csv</code> (ezPID) and <code>/usd/lemlib_tune.csv</code> (LemLib) have <strong>identical columns</strong>, so you can read them separately or merge them for an AI. Every row names its function in <code>func</code>: <code>ezPID.drive</code>, <code>ezPID.turn</code>, <code>lemlib.moveToPoint</code>, <code>lemlib.turnToHeading</code>.</li>
+                <li class="only-beta"><code>phase</code>: <code>tick</code> = one row about every 15ms while moving; <code>end</code> = one summary row per test (<code>result</code> = settled / timeout / cancelled, <code>duration_ms</code>, <code>final_error</code>, <code>overshoot</code>); <code>gains</code> = gains at the moment you press Print.</li>
+                <li class="only-beta"><code>session</code> + <code>run</code> = which power-up and which test (<code>/usd/tune_session.txt</code> adds 1 per boot); read a run's tick and end rows together. <code>t_ms</code> starts at 0 for each test.</li>
+                <li class="only-beta"><code>kp/ki/kd</code> = the PID under test; <code>head_kp/ki/kd</code> = the steering PID that runs during a drive (ezPID heading / LemLib angular), empty for turns. Also <code>exit_*</code>, <code>slew</code>, <code>max_speed</code>, <code>timeout_ms</code>.</li>
+                <li class="only-beta"><code>error</code> / <code>progress</code> use <code>unit</code> (in or deg); <code>heading_drift</code> = how far the heading wandered during a drive; <code>left_mv/right_mv</code>, <code>left_rpm/right_rpm</code> = motor voltage and speed. Columns that don't apply are left empty—never stale values from an earlier run.</li>
                 <li><code>/usd/findingOffset.csv</code>: L2/R2 ten-rev (<code>dir</code>=CW/CCW, <code>rev</code>, <code>quarter</code>, odom/IMU)<span class="only-beta"> — <strong>ezPID mode only</strong></span>. Fit a circle from per-rev (x,y) to estimate tracking/rotation-center offset. Run both CW and CCW.</li>
             </ul>
             <p><strong>Retrieve</strong>: after a test, power off Brain → pull card → copy CSV (rename to keep backups) → reinsert to continue. If you change CSV headers in code, delete the old file on the card first. V5 often has no RTC: <code>wall_time</code> may be <code>boot_&lt;millis&gt;</code>; plot with <code>timestamp_ms</code>.</p>
             <p class="hide-on-beta"><strong>Plot yourself</strong>: filter <code>event == drive_tick</code> (or <code>turn_tick</code>), X=<code>timestamp_ms</code>, Y=error column; also plot <code>traveled</code> / odom / IMU. <strong>With AI</strong>: hand the CSV over and ask for Python (pandas + matplotlib) for error vs time, compare two +12″ runs, or fit CW/CCW centers—plots help, but the robot’s behavior is the ground truth.</p>
-            <p class="only-beta"><strong>Plot yourself</strong>: ezPID → <code>pid_tune_log.csv</code> (<code>drive_tick</code> / <code>turn_tick</code>); LemLib → <code>lemlib_tune_log.csv</code> (<code>lat_tick</code> / <code>ang_tick</code>). <strong>With AI</strong>: hand over the matching CSV for Python plots, compare two ±24″ runs, or fit CW/CCW centers—plots help; on-field feel is ground truth.</p>
+            <p class="only-beta"><strong>Plot yourself</strong>: filter by <code>func</code> and <code>phase == tick</code>, group by <code>session</code> + <code>run</code>, X = <code>t_ms</code>, Y = <code>error</code>. <strong>Tune with AI</strong>: hand over the CSV and ask it to compare each run's <code>end</code> row (overshoot, duration, final_error) and tick curve per <code>func</code>, then suggest the next <code>kp/ki/kd</code>—plots help; on-field behavior is ground truth. The old <code>pid_tune_log.csv</code> / <code>lemlib_tune_log.csv</code> are no longer written and can be deleted.</p>
 
             <h3 id="ch7-monitor" style="margin-top: 30px;">📱 Controller monitor &amp; field-control teardown</h3>
             <p><code>ez_init::finish()</code> starts <code>uiTask_fn</code> (controller three lines + robot anim); Dash refresh <code>telemetry_fn</code> starts from <code>driver::begin()</code> (when entering <code>opcontrol</code>). Controller <strong>prints a line only when text changes</strong> (dirty + round-robin), no timed <code>clear()</code>—reduces V5 controller dropped text / freezes. Dash/PID switch via <code>ui_pages</code> (standalone LVGL).</p>
@@ -1629,6 +1632,16 @@ armLift.<span class="c-fn">waitUntilDone</span>();
                     </div>
                 </div>
 
+                <div class="only-beta">
+                <p><strong>2.3.0: speed-limited moveTo</strong> — <code>moveTo(target, speed, async, timeout)</code>. Speed 0–127 caps voltage for this move only (never above the gains' <code>maxV</code>); Hold after settle uses the normal cap. Old <code>moveTo(40, false, 1500)</code> still works.</p>
+                <div class="code-block-wrapper">
+                    <div class="code-block">
+armLift.<span class="c-fn">moveTo</span>(<span class="c-st">40</span>, <span class="c-st">80</span>, <span class="c-kw">false</span>, <span class="c-st">1500</span>);  <span class="c-co">// 40°, max 80, blocking, 1.5 s timeout</span>
+armLift.<span class="c-fn">moveTo</span>(<span class="c-st">"mid"</span>, <span class="c-st">60</span>, <span class="c-kw">true</span>, <span class="c-st">600</span>); <span class="c-co">// named positions too</span>
+                    </div>
+                </div>
+                </div>
+
                 <div class="callout warning">
                     <div class="callout-icon">⚠️</div>
                     <div class="callout-content">
@@ -1663,8 +1676,9 @@ armLift.<span class="c-fn">waitUntilDone</span>();
                     <li><code>early_exit &gt; 0</code> stretches the internal PID target by that many inches or degrees, exits at the <strong>written</strong> goal, and skips <code>stop_motors</code>. Example: <code>drive(17, 1500, {127, 40, 5})</code> aims at 22" and cuts at 17".</li>
                     <li><code>minSpeed</code> applies only when <code>early_exit &gt; 0</code>. <code>minSpeed == 0</code> does not turn early exit off (unlike LemLib).</li>
                     <li>New <code>swing(angle, LockSide, timeout=1000, params, async)</code>. <code>turn</code> / <code>swing</code> default timeout is <strong>1000</strong> ms (drive stays 1500). Optional <code>TurnDir::shortest</code> / <code>CW</code> / <code>CCW</code> on the params struct.</li>
-                    <li>Brain Dash has two buttons: <strong>ezPID</strong> (TURN → DRIVE → HEAD) and <strong>LemLib</strong> (ANG → LAT). B/Y ±24". Separate SD logs: ezPID → <code>/usd/pid_tune_log.csv</code>; LemLib → <code>/usd/lemlib_tune_log.csv</code>.</li>
+                    <li>Brain Dash has two buttons: <strong>ezPID</strong> (TURN → DRIVE → HEAD) and <strong>LemLib</strong> (ANG → LAT). B/Y ±24". Separate SD logs: ezPID → <code>/usd/ezpid_tune.csv</code>; LemLib → <code>/usd/lemlib_tune.csv</code> (same columns; every row has <code>func</code> / <code>phase</code> / <code>session</code> / <code>run</code>).</li>
                     <li>Docs: opcontrol via <code>driver::tick</code>; themes in <code>theme.cpp</code>; Ch.7 covers LemLib co-tune + SD CSV.</li>
+                    <li><code>LiftSys::moveTo(target, speed, async, timeout)</code>: speed 0–127 caps voltage for that move; old <code>moveTo(target, async, timeout)</code> unchanged.</li>
                 </ul>
 
                 <h3 style="margin-top: 24px;">2.2.0 (previous beta)</h3>
@@ -1734,6 +1748,6 @@ armLift.<span class="c-fn">waitUntilDone</span>();
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
 
     <!-- JavaScript Logic -->
-    <script src="script.js?v=20261207g"></script>
+    <script src="script.js?v=20261207h"></script>
 </body>
 </html>

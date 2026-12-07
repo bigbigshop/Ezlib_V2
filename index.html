@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261207g">
+    <link rel="stylesheet" href="style.css?v=20261207h">
 </head>
 <body>
 
@@ -1529,9 +1529,9 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
                 <tr><td>UP／DOWN</td><td>field 數值 ±step</td></tr>
                 <tr><td>A</td><td>pose (0,0,0)（Pose0）</td></tr>
                 <tr class="hide-on-beta"><td>B／Y</td><td><code>drive(+12)</code>／<code>drive(-12)</code> async → 寫 <code>pid_tune_log.csv</code></td></tr>
-                <tr class="only-beta"><td>B／Y</td><td>ezPID：<code>drive(±24)</code> → <code>pid_tune_log.csv</code>；LemLib：<code>moveToPoint</code> ±24″ → <code>lemlib_tune_log.csv</code></td></tr>
+                <tr class="only-beta"><td>B／Y</td><td>ezPID：<code>drive(±24)</code> → <code>ezpid_tune.csv</code>；LemLib：<code>moveToPoint</code> ±24″ → <code>lemlib_tune.csv</code></td></tr>
                 <tr class="hide-on-beta"><td>L1／R1</td><td>絕對 turn −90°／+90°</td></tr>
-                <tr class="only-beta"><td>L1／R1</td><td>ezPID：絕對 <code>turn</code> ±90°；LemLib：<code>turnToHeading</code> ±90°</td></tr>
+                <tr class="only-beta"><td>L1／R1</td><td>絕對 heading −90°／+90°（ezPID＝<code>turn</code>；LemLib＝<code>turnToHeading</code>）</td></tr>
                 <tr><td>L2／R2</td><td>左 CCW／右 CW 各轉 10 圈 → <code>findingOffset.csv</code><span class="only-beta">（只喺 ezPID 模式）</span></td></tr>
                 <tr><td>X（單獨）</td><td>退出 tuner</td></tr>
             </table>
@@ -1569,13 +1569,16 @@ ezlib::<span class="c-fn">printf</span>(<span class="c-st">"color %d\n"</span>, 
             <p>路徑前綴 <code>/usd/</code>（PROS），需插入 microSD。輔助 API 在 <code>sd_log</code>（<code>src/ezlib/sd_log.cpp</code>）：檔案不存在或為空時自動寫 header，之後 <strong>append 累積</strong>。Tuner 測 B／Y／L1／R1／Print 會寫入；唔使自己 call。</p>
             <ul>
                 <li class="hide-on-beta"><code>/usd/pid_tune_log.csv</code>：約每 <strong>15ms</strong> 一行 <code>drive_tick</code>／<code>turn_tick</code>，結束再寫 <code>drive</code>／<code>turn</code>；Print → <code>print</code>。欄位：增益、error／exit、odom、IMU、<code>traveled</code>。</li>
-                <li class="only-beta"><code>/usd/pid_tune_log.csv</code>（<strong>只 ezPID</strong>）：約每 <strong>15ms</strong> <code>drive_tick</code>／<code>turn_tick</code>，結束 <code>drive</code>／<code>turn</code>；欄位 <code>drive_*</code>／<code>turn_*</code>／<code>head_*</code>（含 error）。Print 亦寫呢個檔。</li>
-                <li class="only-beta"><code>/usd/lemlib_tune_log.csv</code>（<strong>只 LemLib</strong>）：約每 <strong>15ms</strong> <code>lat_tick</code>／<code>ang_tick</code>，結束 <code>lat</code>／<code>ang</code>；欄位 <code>lat_kp/ki/kd</code>、<code>ang_kp/ki/kd</code>、odom、IMU、<code>traveled</code>。Print 寫呢個檔。</li>
+                <li class="only-beta"><code>/usd/ezpid_tune.csv</code>（ezPID）同 <code>/usd/lemlib_tune.csv</code>（LemLib）：<strong>欄位完全一樣</strong>，可以分開睇亦可以合併交俾 AI。每行用 <code>func</code> 寫明邊個 function：<code>ezPID.drive</code>、<code>ezPID.turn</code>、<code>lemlib.moveToPoint</code>、<code>lemlib.turnToHeading</code>。</li>
+                <li class="only-beta"><code>phase</code>：<code>tick</code>＝郁緊時約每 15ms 一行；<code>end</code>＝每次測試最後一行總結（<code>result</code>＝settled／timeout／cancelled、<code>duration_ms</code>、<code>final_error</code>、<code>overshoot</code>）；<code>gains</code>＝撳 Print 時嘅增益。</li>
+                <li class="only-beta"><code>session</code>＋<code>run</code>＝邊次開機、第幾次測試（<code>/usd/tune_session.txt</code> 每次開機 +1），同一個 run 嘅 tick 同 end 一齊睇。<code>t_ms</code> 由該次測試開始計。</li>
+                <li class="only-beta"><code>kp/ki/kd</code>＝正在測嘅 PID；<code>head_kp/ki/kd</code>＝直行時一齊跑嘅轉向 PID（ezPID heading／LemLib angular），轉向測試留空。另有 <code>exit_*</code>、<code>slew</code>、<code>max_speed</code>、<code>timeout_ms</code>。</li>
+                <li class="only-beta"><code>error</code>／<code>progress</code> 單位跟 <code>unit</code>（in 或 deg）；<code>heading_drift</code>＝直行時車頭偏咗幾多度；<code>left_mv/right_mv</code>、<code>left_rpm/right_rpm</code>＝摩打電壓同轉速。唔適用嘅欄一律留空，唔會有上一次殘留嘅舊數。</li>
                 <li><code>/usd/findingOffset.csv</code>：L2／R2 十圈（<code>dir</code>＝CW／CCW、<code>rev</code>、<code>quarter</code>、odom／IMU）<span class="only-beta">——只喺 <strong>ezPID</strong> 模式</span>。可用每圈 (x,y) fit 圓估 tracking／旋轉中心偏移。建議 CW 與 CCW 都跑。</li>
             </ul>
             <p><strong>取出</strong>：測完關 Brain 電源 → 抽卡 → 複製 CSV（可改名備份）→ 再插卡繼續測。若改過程式 CSV header，請刪 Brain 卡上舊檔再跑。V5 常無 RTC：<code>wall_time</code> 可能是 <code>boot_&lt;millis&gt;</code>；畫圖用 <code>timestamp_ms</code>。</p>
             <p class="hide-on-beta"><strong>自己畫圖</strong>：篩 <code>event == drive_tick</code>（或 <code>turn_tick</code>），X＝<code>timestamp_ms</code>，Y＝誤差欄；可另畫 <code>traveled</code>／odom／IMU。<strong>同 AI 合作</strong>：把 CSV 交俾 AI，請出 Python（pandas + matplotlib）畫 error vs 時間、比較兩次 +12″ run、或 fit CW／CCW 圓心——圖是輔助，最終以車行為準。</p>
-            <p class="only-beta"><strong>自己畫圖</strong>：ezPID 用 <code>pid_tune_log.csv</code> 篩 <code>drive_tick</code>／<code>turn_tick</code>；LemLib 用 <code>lemlib_tune_log.csv</code> 篩 <code>lat_tick</code>／<code>ang_tick</code>。<strong>同 AI 合作</strong>：交對應 CSV 請出 Python 畫曲線、比較兩次 ±24″、或 fit CW／CCW 圓心——圖是輔助，最終以車行為準。</p>
+            <p class="only-beta"><strong>自己畫圖</strong>：篩 <code>func</code> 同 <code>phase == tick</code>，按 <code>session</code>＋<code>run</code> 分組，X＝<code>t_ms</code>，Y＝<code>error</code>。<strong>同 AI 調 PID</strong>：交 CSV 俾 AI，請佢按 <code>func</code> 分開比較每個 run 嘅 <code>end</code> 行（overshoot、duration、final_error）同 tick 曲線，再建議下一組 <code>kp/ki/kd</code>——圖是輔助，最終以車行為準。舊版 <code>pid_tune_log.csv</code>／<code>lemlib_tune_log.csv</code> 唔再寫入，可以刪走。</p>
 
             <h3 id="ch7-monitor" style="margin-top: 30px;">📱 Controller monitor 與場控 teardown</h3>
             <p><code>ez_init::finish()</code> 開 <code>uiTask_fn</code>（controller 三行 + robot 動畫）；Dash 刷新 <code>telemetry_fn</code> 由 <code>driver::begin()</code>（入 <code>opcontrol</code> 時）啟動。Controller <strong>只在字變了才 print 一行</strong>（dirty + round-robin），不定時 <code>clear()</code>——減少 V5 controller 丟字／卡死。Dash／PID 用 <code>ui_pages</code> 切（standalone LVGL）。</p>
@@ -1769,6 +1772,16 @@ armLift.<span class="c-fn">waitUntilDone</span>();
                     </div>
                 </div>
 
+                <div class="only-beta">
+                <p><strong>2.3.0：限速 moveTo</strong>——<code>moveTo(目標, 速度, async, timeout)</code>，速度 0–127 係今次 move 嘅最高電壓（唔會超過 gains 嘅 <code>maxV</code>）。到位轉 Hold 後恢復正常上限。舊寫法 <code>moveTo(40, false, 1500)</code> 照用。</p>
+                <div class="code-block-wrapper">
+                    <div class="code-block">
+armLift.<span class="c-fn">moveTo</span>(<span class="c-st">40</span>, <span class="c-st">80</span>, <span class="c-kw">false</span>, <span class="c-st">1500</span>);  <span class="c-co">// 40°，最高 80，阻塞，1.5s timeout</span>
+armLift.<span class="c-fn">moveTo</span>(<span class="c-st">"mid"</span>, <span class="c-st">60</span>, <span class="c-kw">true</span>, <span class="c-st">600</span>); <span class="c-co">// 具名位置都得</span>
+                    </div>
+                </div>
+                </div>
+
                 <div class="callout warning">
                     <div class="callout-icon">⚠️</div>
                     <div class="callout-content">
@@ -1804,8 +1817,9 @@ armLift.<span class="c-fn">waitUntilDone</span>();
                     <li><code>early_exit &gt; 0</code>：內部 PID 目標加長咁多吋／度，行到<strong>所寫目標</strong>先切走，而且<strong>唔</strong> <code>stop_motors</code>。例：<code>drive(17, 1500, {127, 40, 5})</code> 內部瞄 22"，到 17" 切。</li>
                     <li><code>minSpeed</code> 只喺 <code>early_exit &gt; 0</code> 生效；<code>minSpeed == 0</code> 唔會關閉 early exit（唔跟 LemLib）。</li>
                     <li>新增 <code>swing(angle, LockSide, timeout=1000, params, async)</code>。<code>turn</code>／<code>swing</code> 預設 timeout <strong>1000</strong> ms（drive 仍係 1500）。<code>TurnDir::shortest</code>／<code>CW</code>／<code>CCW</code> 可放 params。</li>
-                    <li>Brain Dash 兩個掣：<strong>ezPID</strong>（TURN → DRIVE → HEAD）同 <strong>LemLib</strong>（ANG → LAT）。B/Y ±24"。SD 分開：ezPID → <code>/usd/pid_tune_log.csv</code>；LemLib → <code>/usd/lemlib_tune_log.csv</code>。</li>
+                    <li>Brain Dash 兩個掣：<strong>ezPID</strong>（TURN → DRIVE → HEAD）同 <strong>LemLib</strong>（ANG → LAT）。B/Y ±24"。SD 分開：ezPID → <code>/usd/ezpid_tune.csv</code>；LemLib → <code>/usd/lemlib_tune.csv</code>（同一套欄位，每行有 <code>func</code>／<code>phase</code>／<code>session</code>／<code>run</code>）。</li>
                     <li>Docs：opcontrol 用 <code>driver::tick</code>；主題喺 <code>theme.cpp</code>；Ch.7 補齊 LemLib 同調／SD CSV。</li>
+                    <li><code>LiftSys::moveTo(目標, 速度, async, timeout)</code>：速度 0–127 限今次 move 最高電壓；舊 <code>moveTo(目標, async, timeout)</code> 不變。</li>
                 </ul>
 
                 <h3 style="margin-top: 24px;">2.2.0（上一個 beta）</h3>
@@ -1875,6 +1889,6 @@ armLift.<span class="c-fn">waitUntilDone</span>();
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
 
     <!-- JavaScript Logic -->
-    <script src="script.js?v=20261207g"></script>
+    <script src="script.js?v=20261207h"></script>
 </body>
 </html>

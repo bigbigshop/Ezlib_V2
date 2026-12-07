@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261207g">
+    <link rel="stylesheet" href="style.css?v=20261207h">
 </head>
 <body>
 
@@ -204,6 +204,7 @@
                     <tr><td><code>begin()</code></td><td>啟動背景 task</td></tr>
                     <tr><td><code>teleop(...)</code> / <code>teleopAnalog(...)</code></td><td>手動；soft limit。Analog：Move 忽略 stick；Hold 要過死區先接管</td></tr>
                     <tr><td><code>moveTo(deg_or_name)</code> / <code>waitUntilDone</code></td><td>PID 去位 → HOLD（唔受 alwaysCoast）</td></tr>
+                    <tr class="only-beta"><td><code>moveTo(deg_or_name, speed, async, timeout)</code></td><td>2.3.0：speed 0–127 限今次 move 最高電壓（≤ gains maxV）；Hold 恢復正常</td></tr>
                     <tr><td><code>hold()</code> / <code>holdAt</code></td><td>抗重力 FF hold</td></tr>
                     <tr><td><code>alwaysCoast(bool)</code> / <code>getAlwaysCoast()</code></td><td>手動永遠 COAST；閉環仍 HOLD</td></tr>
                     <tr><td><code>setCoastBelow(deg)</code></td><td>低於此角額外 coast</td></tr>
@@ -226,6 +227,6 @@
     </main>
 
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
-    <script src="script.js?v=20261207g"></script>
+    <script src="script.js?v=20261207h"></script>
 </body>
 </html>
