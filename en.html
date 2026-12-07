@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261207c">
+    <link rel="stylesheet" href="style.css?v=20261207d">
 </head>
 <body>
 
@@ -749,7 +749,8 @@ chassis.<span class="c-fn">moveToPoint</span>(<span class="c-st">24</span>, <spa
             </div>
 
             <h3 id="ch3-movetopose" style="margin-top: 30px;">2. moveToPose (curved pose move)</h3>
-            <p>Requires arriving at <code>(x, y)</code> with heading exactly <code>theta</code>. Angular control uses turn PID (not heading-hold PID).</p>
+            <p class="hide-on-beta">Requires arriving at <code>(x, y)</code> with heading exactly <code>theta</code>. Angular control uses turn PID (not heading-hold PID).</p>
+            <p class="only-beta">Requires arriving at <code>(x, y)</code> with heading exactly <code>theta</code>. On 2.3.0 angular control uses Chassis <strong>angular</strong> <code>ControllerSettings</code> (native LemLib) — <strong>not</strong> <code>ezPID.turn</code>, and <strong>not</strong> drive heading-hold PID. Lateral uses <strong>lateral</strong>. Tune curve heading with <code>angular_controller</code> / the Brain <strong>LemLib</strong> tuner.</p>
             
             <div class="callout info">
                 <div class="callout-icon">💻</div>
@@ -781,7 +782,8 @@ chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">24</span>, <span
             </table>
 
             <h3 id="ch3-turnto" style="margin-top: 30px;">3. turnToHeading &amp; turnToPoint</h3>
-            <p><strong>Prefer <code>ezPID.turn</code> for normal auton turns.</strong> Use these only when you need <code>direction</code> (forced CW/CCW), <code>minSpeed</code>/<code>earlyExitRange</code>, or facing a field point (<code>turnToPoint</code>). Both-side pivot; after bind, angular PID matches <code>ezPID.turn</code>.</p>
+            <p class="hide-on-beta"><strong>Prefer <code>ezPID.turn</code> for normal auton turns.</strong> Use these only when you need <code>direction</code> (forced CW/CCW), <code>minSpeed</code>/<code>earlyExitRange</code>, or facing a field point (<code>turnToPoint</code>). Both-side pivot; after bind, angular PID matches <code>ezPID.turn</code>.</p>
+            <p class="only-beta"><strong>Prefer <code>ezPID.turn</code> for short auton turns</strong> (optional <code>TurnDir</code>). Use LemLib below when you need its <code>direction</code> / <code>minSpeed</code> / <code>earlyExitRange</code>, or <code>turnToPoint</code>. Both-side pivot; angular PID is <strong>angular ControllerSettings</strong>, <strong>separate</strong> from <code>ezPID.turn</code>.</p>
 
             <div class="code-block-wrapper">
                 <div class="code-block">
@@ -797,7 +799,8 @@ chassis.<span class="c-fn">turnToPoint</span>(<span class="c-st">24</span>, <spa
 
             <h3 id="ch3-swingto" style="margin-top: 30px;">4. swingToHeading &amp; swingToPoint</h3>
             <p>A <strong>swing</strong> drives only one half of the drivetrain while the other side is <strong>locked</strong> (pivot on the locked side). Different footprint than <code>turnTo*</code> — useful when you want an arc or to keep one side planted.</p>
-            <p>API: <a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis14swingToHeadingEf9DriveSidei20SwingToHeadingParamsb" target="_blank" style="color: var(--accent-blue);">swingToHeading</a> / <a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis12swingToPointEff9DriveSidei18SwingToPointParamsb" target="_blank" style="color: var(--accent-blue);">swingToPoint</a>. After EzLib bind, angular output still uses <code>ezPID</code> turn gains.</p>
+            <p class="hide-on-beta">API: <a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis14swingToHeadingEf9DriveSidei20SwingToHeadingParamsb" target="_blank" style="color: var(--accent-blue);">swingToHeading</a> / <a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis12swingToPointEff9DriveSidei18SwingToPointParamsb" target="_blank" style="color: var(--accent-blue);">swingToPoint</a>. After EzLib bind, angular output still uses <code>ezPID</code> turn gains.</p>
+            <p class="only-beta">API: <a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis14swingToHeadingEf9DriveSidei20SwingToHeadingParamsb" target="_blank" style="color: var(--accent-blue);">swingToHeading</a> / <a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis12swingToPointEff9DriveSidei18SwingToPointParamsb" target="_blank" style="color: var(--accent-blue);">swingToPoint</a>. On 2.3.0 there is <strong>no bind</strong>: angular uses Chassis <strong>angular</strong> PID. Short locked-side moves can use <code>ezPID.swing</code> (turn PID); LemLib params / longer arcs use <code>chassis.swingTo*</code>.</p>
 
             <figure class="docs-figure">
                 <img src="assets/lemlib/swing-turn.svg" alt="LemLib swing turn diagram: one side locked, other side drives an arc" loading="lazy">
@@ -1627,6 +1630,6 @@ armLift.<span class="c-fn">waitUntilDone</span>();
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
 
     <!-- JavaScript Logic -->
-    <script src="script.js?v=20261207c"></script>
+    <script src="script.js?v=20261207d"></script>
 </body>
 </html>

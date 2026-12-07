@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261207c">
+    <link rel="stylesheet" href="style.css?v=20261207d">
 </head>
 <body>
 
@@ -872,7 +872,8 @@ chassis.<span class="c-fn">moveToPoint</span>(<span class="c-st">24</span>, <spa
             </div>
 
             <h3 id="ch3-movetopose" style="margin-top: 30px;">2. moveToPose (曲線姿態移動)</h3>
-            <p>指令要求車子到達 <code>(x, y)</code> 時，車頭必須精確指著 <code>theta</code> 角度。角向使用 turn PID（不是 heading hold PID）。</p>
+            <p class="hide-on-beta">指令要求車子到達 <code>(x, y)</code> 時，車頭必須精確指著 <code>theta</code> 角度。角向使用 turn PID（不是 heading hold PID）。</p>
+            <p class="only-beta">指令要求車子到達 <code>(x, y)</code> 時，車頭必須精確指著 <code>theta</code> 角度。2.3.0 角向走 Chassis <strong>angular</strong> <code>ControllerSettings</code>（LemLib 原生），<strong>唔係</strong> <code>ezPID.turn</code>，亦<strong>唔係</strong> drive 嘅 heading hold PID。直行分量用 <strong>lateral</strong>。要調曲線角向，改 <code>angular_controller</code>／Brain <strong>LemLib</strong> tuner。</p>
             
             <div class="callout info">
                 <div class="callout-icon">💻</div>
@@ -904,7 +905,8 @@ chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">24</span>, <span
             </table>
 
             <h3 id="ch3-turnto" style="margin-top: 30px;">3. turnToHeading & turnToPoint</h3>
-            <p><strong>預設仍然優先 <code>ezPID.turn</code></strong>。只有需要 <code>direction</code>（強制 CW／CCW）、<code>minSpeed</code>／<code>earlyExitRange</code>、或面向場上點（<code>turnToPoint</code>）先用下面。兩邊 pivot；bind 後角向 PID 同 <code>ezPID.turn</code>。</p>
+            <p class="hide-on-beta"><strong>預設仍然優先 <code>ezPID.turn</code></strong>。只有需要 <code>direction</code>（強制 CW／CCW）、<code>minSpeed</code>／<code>earlyExitRange</code>、或面向場上點（<code>turnToPoint</code>）先用下面。兩邊 pivot；bind 後角向 PID 同 <code>ezPID.turn</code>。</p>
+            <p class="only-beta"><strong>日常短轉仍優先 <code>ezPID.turn</code></strong>（可用 <code>TurnDir</code>）。要用 LemLib 嘅 <code>direction</code>／<code>minSpeed</code>／<code>earlyExitRange</code>、或 <code>turnToPoint</code> 面向場上點，先用下面。兩邊 pivot；角向 PID 係 <strong>angular ControllerSettings</strong>，同 <code>ezPID.turn</code> <strong>分開</strong>。</p>
 
             <div class="code-block-wrapper">
                 <div class="code-block">
@@ -920,7 +922,8 @@ chassis.<span class="c-fn">turnToPoint</span>(<span class="c-st">24</span>, <spa
 
             <h3 id="ch3-swingto" style="margin-top: 30px;">4. swingToHeading &amp; swingToPoint</h3>
             <p><strong>Swing</strong>＝只郁一邊驅動輪，另一邊<strong>鎖死</strong>（pivot 喺鎖定側）。比起 <code>turnTo*</code> 佔位較小、弧線不同，適合貼牆／intake 側微轉、唔想兩邊都轉。</p>
-            <p>官方 API：<a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis14swingToHeadingEf9DriveSidei20SwingToHeadingParamsb" target="_blank" style="color: var(--accent-blue);">swingToHeading</a>／<a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis12swingToPointEff9DriveSidei18SwingToPointParamsb" target="_blank" style="color: var(--accent-blue);">swingToPoint</a>。EzLib bind 後角向仍走 <code>ezPID</code> turn PID。</p>
+            <p class="hide-on-beta">官方 API：<a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis14swingToHeadingEf9DriveSidei20SwingToHeadingParamsb" target="_blank" style="color: var(--accent-blue);">swingToHeading</a>／<a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis12swingToPointEff9DriveSidei18SwingToPointParamsb" target="_blank" style="color: var(--accent-blue);">swingToPoint</a>。EzLib bind 後角向仍走 <code>ezPID</code> turn PID。</p>
+            <p class="only-beta">官方 API：<a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis14swingToHeadingEf9DriveSidei20SwingToHeadingParamsb" target="_blank" style="color: var(--accent-blue);">swingToHeading</a>／<a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis12swingToPointEff9DriveSidei18SwingToPointParamsb" target="_blank" style="color: var(--accent-blue);">swingToPoint</a>。2.3.0 <strong>唔再 bind</strong>：角向走 Chassis <strong>angular</strong> PID。短距鎖邊亦可用 <code>ezPID.swing</code>（turn PID）；長距／LemLib params 用 <code>chassis.swingTo*</code>。</p>
 
             <figure class="docs-figure">
                 <img src="assets/lemlib/swing-turn.svg" alt="LemLib swing turn diagram: one side locked, other side drives an arc" loading="lazy">
@@ -1768,6 +1771,6 @@ armLift.<span class="c-fn">waitUntilDone</span>();
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
 
     <!-- JavaScript Logic -->
-    <script src="script.js?v=20261207c"></script>
+    <script src="script.js?v=20261207d"></script>
 </body>
 </html>
