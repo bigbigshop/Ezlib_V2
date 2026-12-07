@@ -522,7 +522,7 @@ ez_compat::PidTuner pidTuner(ezPID);
             
             <p>In auton, EzDrive (global <code>ezPID</code>) runs the most precise point-to-point moves and turns. Distance is in <strong>inches</strong>; turn targets <strong>absolute heading (degrees)</strong>.</p>
 
-            <div class="code-block-wrapper">
+            <div class="code-block-wrapper hide-on-beta">
                 <div class="code-header">📁 API signatures</div>
                 <div class="code-block">
 <span class="c-kw">void</span> <span class="c-fn">drive</span>(<span class="c-ty">double</span> distance_inches, <span class="c-ty">int</span> max_speed, <span class="c-ty">int</span> timeout = <span class="c-st">1500</span>, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>);
@@ -530,7 +530,7 @@ ez_compat::PidTuner pidTuner(ezPID);
                 </div>
             </div>
 
-            <div class="code-block-wrapper">
+            <div class="code-block-wrapper hide-on-beta">
                 <div class="code-block">
 ezPID.<span class="c-fn">drive</span>(<span class="c-st">24</span>, <span class="c-st">100</span>, <span class="c-st">2000</span>);
 ezPID.<span class="c-fn">drive</span>(-<span class="c-st">12</span>, <span class="c-st">90</span>, <span class="c-st">1800</span>);
@@ -539,12 +539,42 @@ ezPID.<span class="c-fn">turn</span>(<span class="c-st">0</span>, <span class="c
                 </div>
             </div>
 
-            <div class="callout success">
+            <div class="code-block-wrapper only-beta">
+                <div class="code-header">📁 API signatures (2.3.0)</div>
+                <div class="code-block">
+<span class="c-kw">void</span> <span class="c-fn">drive</span>(<span class="c-ty">double</span> distance, <span class="c-ty">int</span> timeout = <span class="c-st">1500</span>, EzPIDMotionParams params = {}, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>);
+<span class="c-kw">void</span> <span class="c-fn">turn</span>(<span class="c-ty">double</span> angle, <span class="c-ty">int</span> timeout = <span class="c-st">1500</span>, EzPIDMotionParams params = {}, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>);
+<span class="c-kw">void</span> <span class="c-fn">swing</span>(<span class="c-ty">double</span> angle, <span class="c-ty">int</span> timeout, LockSide lock, EzPIDMotionParams params = {}, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>);
+<span class="c-co">// Short form: {maxSpeed, minSpeed, early_exit}. PID only as named .kP .kI .kD .startI</span>
+<span class="c-co">// Old drive(24, 100, 2000) does not compile: the second number is timeout, not speed</span>
+                </div>
+            </div>
+
+            <div class="code-block-wrapper only-beta">
+                <div class="code-block">
+ezPID.<span class="c-fn">drive</span>(<span class="c-st">24</span>, <span class="c-st">2000</span>, {<span class="c-st">100</span>});
+ezPID.<span class="c-fn">drive</span>(-<span class="c-st">12</span>, <span class="c-st">1800</span>, {<span class="c-st">90</span>});
+ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1500</span>, {<span class="c-st">100</span>});
+ezPID.<span class="c-fn">turn</span>(<span class="c-st">0</span>, <span class="c-st">1500</span>, {<span class="c-st">90</span>, <span class="c-st">0</span>, <span class="c-st">0</span>, TurnDir::CW});
+ezPID.<span class="c-fn">swing</span>(<span class="c-st">45</span>, <span class="c-st">1200</span>, LockSide::Left, {<span class="c-st">80</span>});
+                </div>
+            </div>
+
+            <div class="callout success hide-on-beta">
                 <div class="callout-icon">✅</div>
                 <div class="callout-content">
                     <h4>Prefer <code>ezPID.turn</code> for turns</h4>
                     <p>Default auton turns should use this. It is a <strong>both-sides</strong> pivot; wrap180 → always the <strong>shortest path</strong>.</p>
                     <p><strong>No left/right / CW/CCW choice</strong>: no <code>direction</code> param, and it does <strong>not</strong> lock one side (not a swing). Forced CW/CCW → <code>chassis.turnToHeading(..., {.direction = ...})</code>; lock one side → <code>chassis.swingTo*</code> (Ch.3).</p>
+                </div>
+            </div>
+
+            <div class="callout success only-beta">
+                <div class="callout-icon">✅</div>
+                <div class="callout-content">
+                    <h4>Prefer <code>ezPID.turn</code> for turns</h4>
+                    <p>Default is <code>TurnDir::shortest</code>: both sides pivot along the short way.</p>
+                    <p>Force a direction in params: <code>turn(0, 1500, {90, 0, 0, TurnDir::CW})</code> or named <code>{.direction = TurnDir::CCW}</code>. Lock one side with <code>ezPID.swing(angle, timeout, LockSide::Left or Right, params)</code>.</p>
                 </div>
             </div>
 
@@ -566,7 +596,8 @@ ezPID.<span class="c-fn">turn</span>(<span class="c-st">0</span>, <span class="c
                 </div>
             </div>
 
-            <p>So <code>ezPID.drive</code> / <code>turn</code> support <strong>inline PID</strong> (one-shot gain override). After the move, global gains restore; <code>startI</code> stays unchanged. For a specific distance, pass custom <code>{.p, .i, .d}</code>.</p>
+            <p class="hide-on-beta">So <code>ezPID.drive</code> / <code>turn</code> support <strong>inline PID</strong> (one-shot gain override). After the move, global gains restore; <code>startI</code> stays unchanged. For a specific distance, pass custom <code>{.p, .i, .d}</code>.</p>
+            <p class="only-beta">On 2.3.0, override gains with <strong>named</strong> <code>.kP</code> / <code>.kI</code> / <code>.kD</code> / <code>.startI</code> inside <code>EzPIDMotionParams</code>. They restore when the motion actually ends. Do not use <code>{.p, .i, .d}</code>, and do not mix named fields with the <code>{127, 40, 5}</code> short form.</p>
             
             <div class="callout info">
                 <div class="callout-icon">💡</div>
@@ -578,7 +609,7 @@ ezPID.<span class="c-fn">turn</span>(<span class="c-st">0</span>, <span class="c
                 </div>
             </div>
 
-            <div class="code-block-wrapper">
+            <div class="code-block-wrapper hide-on-beta">
                 <div class="code-block">
 <span class="c-co">// Syntax: drive(inches, maxSpeed, timeoutMs, PIDGains, async)</span>
 
@@ -591,8 +622,27 @@ ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="
                 </div>
             </div>
 
+            <div class="code-block-wrapper only-beta">
+                <div class="code-block">
+<span class="c-co">// Syntax: drive(inches, timeoutMs, {maxSpeed, minSpeed, early_exit}, async)</span>
+<span class="c-co">// Do not mix named PID fields with the short form</span>
+
+<span class="c-co">// 1. Default gains, speed cap, async</span>
+ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1500</span>, {<span class="c-st">90</span>}, <span class="c-kw">true</span>);
+
+<span class="c-co">// 2. One-shot kP/kI/kD (restored when the motion ends)</span>
+ezPID.<span class="c-fn">drive</span>(<span class="c-st">12</span>, <span class="c-st">1800</span>, {.<span class="c-vr">maxSpeed</span> = <span class="c-st">90</span>, .<span class="c-vr">kP</span> = <span class="c-st">8.25</span>, .<span class="c-vr">kI</span> = <span class="c-st">0</span>, .<span class="c-vr">kD</span> = <span class="c-st">42</span>});
+ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1500</span>, {.<span class="c-vr">maxSpeed</span> = <span class="c-st">90</span>, .<span class="c-vr">kP</span> = <span class="c-st">4.1</span>, .<span class="c-vr">kD</span> = <span class="c-st">30</span>});
+
+<span class="c-co">// 3. Chain: internally aims at 22", cuts at the written 17" without stopping</span>
+ezPID.<span class="c-fn">drive</span>(<span class="c-st">17</span>, <span class="c-st">1500</span>, {<span class="c-st">127</span>, <span class="c-st">40</span>, <span class="c-st">5</span>});
+ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">600</span>, {<span class="c-st">110</span>});
+                </div>
+            </div>
+
             <h3 id="ch2-slew-exit" style="margin-top: 30px;">⏳ Async / sync control &amp; WaitUntil</h3>
-            <p>Set the last argument of <code>drive</code> or <code>turn</code> to <code>true</code> for <strong>async mode</strong>: the next line runs immediately (e.g. start intake early). Only one motion owns the drivetrain at a time; arcade is disabled while <code>pidTuner</code> is open or <code>ezPID.is_busy()</code>.</p>
+            <p class="hide-on-beta">Set the last argument of <code>drive</code> or <code>turn</code> to <code>true</code> for <strong>async mode</strong>: the next line runs immediately (e.g. start intake early). Only one motion owns the drivetrain at a time; arcade is disabled while <code>pidTuner</code> is open or <code>ezPID.is_busy()</code>.</p>
+            <p class="only-beta">The last argument <code>async = true</code> is background motion. <code>early_exit</code> is different: it chains segments without <code>stop_motors</code>. Only one motion owns the drivetrain; arcade is off while the tuner is open or <code>ezPID.is_busy()</code>.</p>
             
             <div class="callout danger">
                 <div class="callout-icon">⚠️</div>
@@ -603,7 +653,7 @@ ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="
                 </div>
             </div>
 
-            <div class="code-block-wrapper">
+            <div class="code-block-wrapper hide-on-beta">
                 <div class="code-block">
 <span class="c-co">// Example: drive 24" forward; at halfway (12") start intake early</span>
 ezPID.<span class="c-fn">drive</span>(<span class="c-st">24</span>, <span class="c-st">80</span>, <span class="c-st">2500</span>, <span class="c-kw">true</span>);
@@ -613,14 +663,32 @@ ezPID.<span class="c-fn">waitUntilDone</span>();
                 </div>
             </div>
 
+            <div class="code-block-wrapper only-beta">
+                <div class="code-block">
+<span class="c-co">// 24" at max speed 80, 2500 ms timeout; start intake at 12"</span>
+ezPID.<span class="c-fn">drive</span>(<span class="c-st">24</span>, <span class="c-st">2500</span>, {<span class="c-st">80</span>}, <span class="c-kw">true</span>);
+ezPID.<span class="c-fn">waitUntil</span>(<span class="c-st">12</span>);
+intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
+ezPID.<span class="c-fn">waitUntilDone</span>();
+                </div>
+            </div>
+
             <p><strong>Parameter reference:</strong></p>
-            <ul>
+            <ul class="hide-on-beta">
                 <li><code>distance_inches</code>: straight target distance (inches; can be negative).</li>
                 <li><code>angle</code>: turn target <strong>absolute heading</strong> (degrees).</li>
                 <li><code>max_speed</code>: max speed (0–127).</li>
                 <li><code>timeout</code>: forced exit time (ms). Safety net against waiting forever.</li>
                 <li><code>gains</code>: optional one-shot <code>{.p, .i, .d}</code> override.</li>
                 <li><code>async</code>: when <code>true</code>, chassis moves in the background and code continues.</li>
+            </ul>
+            <ul class="only-beta">
+                <li>Order: <strong>goal → timeout → params → async</strong>. Speed is not the second argument.</li>
+                <li>Short form: <code>{maxSpeed, minSpeed, early_exit}</code>; turn/swing may add <code>TurnDir</code>.</li>
+                <li><code>early_exit = 0</code> (default): settle, then stop. Preset autons stay this way.</li>
+                <li><code>early_exit &gt; 0</code>: stretch the internal target, exit at the <strong>written</strong> distance or angle, and skip <code>stop_motors</code>.</li>
+                <li>Named PID: <code>.kP</code> / <code>.kI</code> / <code>.kD</code> / <code>.startI</code>. Omitted fields keep the current constants.</li>
+                <li><code>async</code> runs in the background. <code>waitUntil</code> does not replace <code>early_exit</code> — the motion still settles and stops.</li>
             </ul>
 
             <div class="section-divider"></div>
@@ -1559,6 +1627,6 @@ armLift.<span class="c-fn">waitUntilDone</span>();
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
 
     <!-- JavaScript Logic -->
-    <script src="script.js?v=20261207a"></script>
+    <script src="script.js?v=20261207b"></script>
 </body>
 </html>

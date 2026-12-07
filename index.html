@@ -645,7 +645,7 @@ ez_compat::PidTuner pidTuner(ezPID);
             
             <p>在 Auto 階段，EzDrive（全域 <code>ezPID</code>）負責執行最高精度的點對點移動與轉向。距離以<strong>英吋</strong>計，轉向以<strong>絕對航向（度）</strong>計。</p>
 
-            <div class="code-block-wrapper">
+            <div class="code-block-wrapper hide-on-beta">
                 <div class="code-header">📁 API 簽名</div>
                 <div class="code-block">
 <span class="c-kw">void</span> <span class="c-fn">drive</span>(<span class="c-ty">double</span> distance_inches, <span class="c-ty">int</span> max_speed, <span class="c-ty">int</span> timeout = <span class="c-st">1500</span>, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>);
@@ -653,7 +653,7 @@ ez_compat::PidTuner pidTuner(ezPID);
                 </div>
             </div>
 
-            <div class="code-block-wrapper">
+            <div class="code-block-wrapper hide-on-beta">
                 <div class="code-block">
 ezPID.<span class="c-fn">drive</span>(<span class="c-st">24</span>, <span class="c-st">100</span>, <span class="c-st">2000</span>);
 ezPID.<span class="c-fn">drive</span>(-<span class="c-st">12</span>, <span class="c-st">90</span>, <span class="c-st">1800</span>);
@@ -662,12 +662,42 @@ ezPID.<span class="c-fn">turn</span>(<span class="c-st">0</span>, <span class="c
                 </div>
             </div>
 
-            <div class="callout success">
+            <div class="code-block-wrapper only-beta">
+                <div class="code-header">📁 API 簽名（2.3.0）</div>
+                <div class="code-block">
+<span class="c-kw">void</span> <span class="c-fn">drive</span>(<span class="c-ty">double</span> distance, <span class="c-ty">int</span> timeout = <span class="c-st">1500</span>, EzPIDMotionParams params = {}, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>);
+<span class="c-kw">void</span> <span class="c-fn">turn</span>(<span class="c-ty">double</span> angle, <span class="c-ty">int</span> timeout = <span class="c-st">1500</span>, EzPIDMotionParams params = {}, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>);
+<span class="c-kw">void</span> <span class="c-fn">swing</span>(<span class="c-ty">double</span> angle, <span class="c-ty">int</span> timeout, LockSide lock, EzPIDMotionParams params = {}, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>);
+<span class="c-co">// params 短寫：{maxSpeed, minSpeed, early_exit}；PID 只用具名 .kP .kI .kD .startI</span>
+<span class="c-co">// 舊寫法 drive(24, 100, 2000) 會編唔過：第二個數係 timeout，唔係速度</span>
+                </div>
+            </div>
+
+            <div class="code-block-wrapper only-beta">
+                <div class="code-block">
+ezPID.<span class="c-fn">drive</span>(<span class="c-st">24</span>, <span class="c-st">2000</span>, {<span class="c-st">100</span>});
+ezPID.<span class="c-fn">drive</span>(-<span class="c-st">12</span>, <span class="c-st">1800</span>, {<span class="c-st">90</span>});
+ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1500</span>, {<span class="c-st">100</span>});
+ezPID.<span class="c-fn">turn</span>(<span class="c-st">0</span>, <span class="c-st">1500</span>, {<span class="c-st">90</span>, <span class="c-st">0</span>, <span class="c-st">0</span>, TurnDir::CW});
+ezPID.<span class="c-fn">swing</span>(<span class="c-st">45</span>, <span class="c-st">1200</span>, LockSide::Left, {<span class="c-st">80</span>});
+                </div>
+            </div>
+
+            <div class="callout success hide-on-beta">
                 <div class="callout-icon">✅</div>
                 <div class="callout-content">
                     <h4>轉向優先用 <code>ezPID.turn</code></h4>
                     <p>日常 auton 轉角請先用呢個。佢係<strong>兩邊一齊</strong>嘅 pivot turn，誤差用 wrap180 → <strong>永遠走最短路徑</strong>。</p>
                     <p><strong>冇得揀左右／順逆時針</strong>：API 無 <code>direction</code>、亦<strong>唔會鎖單邊</strong>（唔係 swing）。若一定要強制 CW／CCW → <code>chassis.turnToHeading(..., {.direction = ...})</code>；若要鎖一邊擺弧 → <code>chassis.swingTo*</code>（見第三章）。</p>
+                </div>
+            </div>
+
+            <div class="callout success only-beta">
+                <div class="callout-icon">✅</div>
+                <div class="callout-content">
+                    <h4>轉向優先用 <code>ezPID.turn</code></h4>
+                    <p>日常 auton 轉角請先用呢個。預設 <code>TurnDir::shortest</code>：兩邊 pivot、走最短路。</p>
+                    <p>要強制方向，寫喺 params：<code>turn(0, 1500, {90, 0, 0, TurnDir::CW})</code> 或具名 <code>{.direction = TurnDir::CCW}</code>。鎖一邊用 <code>ezPID.swing(angle, timeout, LockSide::Left 或 Right, params)</code>，唔好再當 <code>turn</code> 冇方向。</p>
                 </div>
             </div>
 
@@ -689,7 +719,8 @@ ezPID.<span class="c-fn">turn</span>(<span class="c-st">0</span>, <span class="c
                 </div>
             </div>
 
-            <p>因此，我們的 <code>ezPID.drive</code>／<code>turn</code> 支援 <strong>Inline PID（單次增益覆寫）</strong>。結束後恢復全域值；<code>startI</code> 不變。針對特定距離，可傳入專屬的 <code>{.p, .i, .d}</code>。</p>
+            <p class="hide-on-beta">因此，我們的 <code>ezPID.drive</code>／<code>turn</code> 支援 <strong>Inline PID（單次增益覆寫）</strong>。結束後恢復全域值；<code>startI</code> 不變。針對特定距離，可傳入專屬的 <code>{.p, .i, .d}</code>。</p>
+            <p class="only-beta">因此，<code>drive</code>／<code>turn</code>／<code>swing</code> 可以喺 <code>EzPIDMotionParams</code> 用<strong>具名</strong> <code>.kP</code>／<code>.kI</code>／<code>.kD</code>／<code>.startI</code> 單次覆寫。結束（包括 async 真正完）後還原。唔好寫 <code>{.p, .i, .d}</code>，亦唔好同 <code>{127, 40, 5}</code> 短寫混喺同一組括號。</p>
             
             <div class="callout info">
                 <div class="callout-icon">💡</div>
@@ -701,7 +732,7 @@ ezPID.<span class="c-fn">turn</span>(<span class="c-st">0</span>, <span class="c
                 </div>
             </div>
 
-            <div class="code-block-wrapper">
+            <div class="code-block-wrapper hide-on-beta">
                 <div class="code-block">
 <span class="c-co">// 語法: drive(英吋, 最高速度, 逾時ms, PIDGains, 是否非同步)</span>
 
@@ -714,8 +745,27 @@ ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="
                 </div>
             </div>
 
+            <div class="code-block-wrapper only-beta">
+                <div class="code-block">
+<span class="c-co">// 語法: drive(英吋, 逾時ms, {最高速, 最低速, early_exit}, async)</span>
+<span class="c-co">// 具名 PID 唔好同短寫混用</span>
+
+<span class="c-co">// 1. 預設增益；只限最高速；async</span>
+ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1500</span>, {<span class="c-st">90</span>}, <span class="c-kw">true</span>);
+
+<span class="c-co">// 2. 單次覆寫 kP/kI/kD（結束後還原）</span>
+ezPID.<span class="c-fn">drive</span>(<span class="c-st">12</span>, <span class="c-st">1800</span>, {.<span class="c-vr">maxSpeed</span> = <span class="c-st">90</span>, .<span class="c-vr">kP</span> = <span class="c-st">8.25</span>, .<span class="c-vr">kI</span> = <span class="c-st">0</span>, .<span class="c-vr">kD</span> = <span class="c-st">42</span>});
+ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1500</span>, {.<span class="c-vr">maxSpeed</span> = <span class="c-st">90</span>, .<span class="c-vr">kP</span> = <span class="c-st">4.1</span>, .<span class="c-vr">kD</span> = <span class="c-st">30</span>});
+
+<span class="c-co">// 3. 銜接：內部瞄 17+5=22"，行到 17" 切、唔刹停</span>
+ezPID.<span class="c-fn">drive</span>(<span class="c-st">17</span>, <span class="c-st">1500</span>, {<span class="c-st">127</span>, <span class="c-st">40</span>, <span class="c-st">5</span>});
+ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">600</span>, {<span class="c-st">110</span>});
+                </div>
+            </div>
+
             <h3 id="ch2-slew-exit" style="margin-top: 30px;">⏳ 非同步／同步控制與 WaitUntil</h3>
-            <p>在 <code>drive</code> 或 <code>turn</code> 的最後一個參數設為 <code>true</code> 即可開啟<strong>非同步模式 (Async)</strong>，讓程式可以立刻執行下一行（例如提早啟動 Intake）。同一時間只有一個運動佔用底盤；<code>pidTuner</code> 開啟或 <code>ezPID.is_busy()</code> 時 arcade 會關閉。</p>
+            <p class="hide-on-beta">在 <code>drive</code> 或 <code>turn</code> 的最後一個參數設為 <code>true</code> 即可開啟<strong>非同步模式 (Async)</strong>，讓程式可以立刻執行下一行（例如提早啟動 Intake）。同一時間只有一個運動佔用底盤；<code>pidTuner</code> 開啟或 <code>ezPID.is_busy()</code> 時 arcade 會關閉。</p>
+            <p class="only-beta">最後一個參數 <code>async = true</code> 先係非同步（背景行、程式即刻往下）。<code>early_exit</code> 唔等於 async：佢係段與段之間唔刹停。同一時間只有一個運動佔用底盤；tuner 開住或 <code>ezPID.is_busy()</code> 時 arcade 會關閉。</p>
             
             <div class="callout danger">
                 <div class="callout-icon">⚠️</div>
@@ -726,7 +776,7 @@ ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="
                 </div>
             </div>
 
-            <div class="code-block-wrapper">
+            <div class="code-block-wrapper hide-on-beta">
                 <div class="code-block">
 <span class="c-co">// 例子：向前行 24 吋，去到一半 (12 吋) 提早開 Intake</span>
 ezPID.<span class="c-fn">drive</span>(<span class="c-st">24</span>, <span class="c-st">80</span>, <span class="c-st">2500</span>, <span class="c-kw">true</span>);
@@ -736,14 +786,32 @@ ezPID.<span class="c-fn">waitUntilDone</span>();
                 </div>
             </div>
 
+            <div class="code-block-wrapper only-beta">
+                <div class="code-block">
+<span class="c-co">// 向前 24"、最高速 80、逾時 2500ms；行到 12" 開 intake</span>
+ezPID.<span class="c-fn">drive</span>(<span class="c-st">24</span>, <span class="c-st">2500</span>, {<span class="c-st">80</span>}, <span class="c-kw">true</span>);
+ezPID.<span class="c-fn">waitUntil</span>(<span class="c-st">12</span>);
+intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
+ezPID.<span class="c-fn">waitUntilDone</span>();
+                </div>
+            </div>
+
             <p><strong>參數詳解：</strong></p>
-            <ul>
+            <ul class="hide-on-beta">
                 <li><code>distance_inches</code>：直行目標距離（英吋，可為負）。</li>
                 <li><code>angle</code>：轉向目標<strong>絕對航向</strong>（度）。</li>
                 <li><code>max_speed</code>：最高速度 (0–127)。</li>
                 <li><code>timeout</code>：強制退出時間 (毫秒)。安全網，防止死等。</li>
                 <li><code>gains</code>：可選 <code>{.p, .i, .d}</code> 單次覆寫。</li>
                 <li><code>async</code>：設為 <code>true</code> 時底盤在背景移動，程式立刻往下執行。</li>
+            </ul>
+            <ul class="only-beta">
+                <li>次序：<strong>目標 → timeout → params → async</strong>。速度唔再排第二。</li>
+                <li><code>params</code> 短寫：<code>{maxSpeed, minSpeed, early_exit}</code>，turn／swing 可再加 <code>TurnDir</code>。</li>
+                <li><code>early_exit = 0</code>（預設）：settle 然後刹停。Preset auton 維持呢個。</li>
+                <li><code>early_exit &gt; 0</code>：內部目標加長，到<strong>所寫</strong>距離／角度先切，而且唔 <code>stop_motors</code>。</li>
+                <li>具名 PID：<code>.kP</code>／<code>.kI</code>／<code>.kD</code>／<code>.startI</code>。未寫就用而家嘅常數。</li>
+                <li><code>async</code>：<code>true</code> 時背景行。唔好用 <code>waitUntil</code> 代替 <code>early_exit</code>——<code>waitUntil</code> 只係等距離，段尾仍然會 settle 刹停。</li>
             </ul>
 
             <div class="section-divider"></div>
@@ -1700,6 +1768,6 @@ armLift.<span class="c-fn">waitUntilDone</span>();
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
 
     <!-- JavaScript Logic -->
-    <script src="script.js?v=20261207a"></script>
+    <script src="script.js?v=20261207b"></script>
 </body>
 </html>

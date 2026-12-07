@@ -872,9 +872,118 @@ const questionBankZhEasy = [
 
     let difficulty = (localStorage.getItem('ezlib-quiz-difficulty') === 'hard') ? 'hard' : 'easy';
 
+    const betaPatchesZh = {
+        "ezPID.turn 可否指定順／逆時針或鎖一邊？": {
+            choices: [
+                "可以：params 用 TurnDir；鎖邊用 ezPID.swing(LockSide)",
+                "完全唔得，永遠最短路",
+                "只可以鎖左",
+                "一定要 chassis.turnToHeading"
+            ],
+            answer: 0,
+            explain: "預設 TurnDir::shortest。強制 CW／CCW 寫喺 params；鎖一邊用 swing，唔係舊 turn API。"
+        },
+        "bindEzDrive 之後 moveToPose／turnTo*／swingTo* 出力主要靠？": {
+            q: "2.3.0：moveToPose／turnTo*／swingTo* 出力主要靠？",
+            choices: ["ezPID 同一套", "Chassis lateral／angular ControllerSettings", "另一套 heading PID", "只改畫面"],
+            answer: 1,
+            explain: "2.2.0 起已分拆，LemLib 運動唔再 bind 去 ezPID。"
+        },
+        "ezPID.turn 內部對誤差大致點處理？": {
+            choices: ["永遠順時針", "預設 shortest；可改 TurnDir::CW／CCW", "永遠逆時針", "跟 LockSide"],
+            answer: 1,
+            explain: "唔寫 direction 就最短路；要單向就傳 TurnDir。"
+        },
+        "強制要逆時針轉到 −90°，應？": {
+            choices: [
+                "ezPID.turn(-90) 一定 CCW",
+                "ezPID.turn(-90, timeout, {.direction = TurnDir::CCW})",
+                "swing 一定 CCW",
+                "set_heading_constants"
+            ],
+            answer: 1,
+            explain: "方向寫喺 EzPIDMotionParams，唔好再當 turn 冇 direction。"
+        },
+        "inline PID {.p,.i,.d} 完之後？": {
+            q: "2.3.0 單次覆寫 PID 點寫，完之後？",
+            choices: [
+                "{.p,.i,.d} 而且永久改全域",
+                "具名 .kP／.kI／.kD，運動結束後還原",
+                "短寫第四個數就係 kP：{127, 40, 5, 12}",
+                "只改 UI"
+            ],
+            answer: 1,
+            explain: "PID 只用具名欄位，唔好同 {maxSpeed, minSpeed, early_exit} 短寫混用。"
+        },
+        "bind 後建構時 LemLib ControllerSettings？": {
+            q: "2.3.0 Chassis 的 ControllerSettings？",
+            choices: ["可以全 0，因為走 ezPID", "係 LemLib 運動嘅真增益", "只影響 ezPID.swing", "auton 完自動變返 ezPID"],
+            answer: 1,
+            explain: "lateral／angular 要填真實增益；ezPID.set_* 只影響 drive／turn／swing。"
+        }
+    };
+
+    const betaPatchesEn = {
+        "Can ezPID.turn pick CW/CCW or lock one side?": {
+            choices: [
+                "Yes: TurnDir in params; lock a side with ezPID.swing(LockSide)",
+                "No; always shortest, both sides",
+                "Left only",
+                "Only chassis.turnToHeading"
+            ],
+            answer: 0,
+            explain: "Default is TurnDir::shortest. CW/CCW go in params; a locked side uses swing."
+        },
+        "After bindEzDrive, moveToPose / turnTo* / swingTo* use?": {
+            q: "On 2.3.0, moveToPose / turnTo* / swingTo* use?",
+            choices: ["Shared ezPID", "Chassis lateral / angular ControllerSettings", "Heading PID", "UI only"],
+            answer: 1,
+            explain: "Since 2.2.0 those motions are not bound through ezPID."
+        },
+        "How does ezPID.turn treat heading error?": {
+            choices: ["Always CW", "shortest by default; TurnDir::CW / CCW optional", "Always CCW", "Follows LockSide"],
+            answer: 1,
+            explain: "Omit direction for the short way; pass TurnDir to force one side."
+        },
+        "Need forced CCW to −90°?": {
+            choices: [
+                "ezPID.turn(-90) guarantees CCW",
+                "ezPID.turn(-90, timeout, {.direction = TurnDir::CCW})",
+                "swing always CCW",
+                "set_heading_constants"
+            ],
+            answer: 1,
+            explain: "Direction lives on EzPIDMotionParams."
+        },
+        "After inline PID {.p,.i,.d}?": {
+            q: "On 2.3.0, how do you override PID for one move?",
+            choices: [
+                "{.p,.i,.d} and it sticks forever",
+                "Named .kP / .kI / .kD; restored when the motion ends",
+                "Fourth short-form number is kP: {127, 40, 5, 12}",
+                "UI only"
+            ],
+            answer: 1,
+            explain: "PID fields are named only. Do not mix them with {maxSpeed, minSpeed, early_exit}."
+        },
+        "After bind, ctor LemLib ControllerSettings?": {
+            q: "On 2.3.0, Chassis ControllerSettings are?",
+            choices: ["Zeros are fine; ezPID runs the motion", "The real gains for LemLib motions", "Only ezPID.swing", "Reset to ezPID after auton"],
+            answer: 1,
+            explain: "lateral / angular must be real. ezPID.set_* only affects drive / turn / swing."
+        }
+    };
+
     function currentBank() {
-        if (en) return difficulty === 'hard' ? questionBankEnHard : questionBankEnEasy;
-        return difficulty === 'hard' ? questionBankZhHard : questionBankZhEasy;
+        const bank = en
+            ? (difficulty === 'hard' ? questionBankEnHard : questionBankEnEasy)
+            : (difficulty === 'hard' ? questionBankZhHard : questionBankZhEasy);
+        if (document.documentElement.getAttribute('data-docs-version') !== 'beta') return bank;
+        const patches = en ? betaPatchesEn : betaPatchesZh;
+        return bank.map((item) => {
+            const patch = patches[item.q];
+            return patch ? Object.assign({}, item, patch) : item;
+        });
     }
 
     function leadForDifficulty() {
