@@ -21,6 +21,7 @@
         <span class="version-bar-label">Version</span>
         <select id="docs-version" aria-label="Select EzLib docs version">
             <option value="stable" selected>stable</option>
+            <option value="2.3.1">beta (2.3.1)</option>
             <option value="beta">beta (2.3.0)</option>
             <option value="2.0.1">2.0.1</option>
             <option value="2.0.0">2.0.0</option>
@@ -55,6 +56,7 @@
             <a href="#version-notes" class="nav-link">🏷️ Version notes</a>
             <a href="#changelog" class="nav-link">📜 Changelog</a>
             <a href="#beta-split-pid" class="nav-link only-beta">🧪 beta · Split PID</a>
+            <a href="#beta-231-motions" class="nav-link only-v231">🧪 2.3.1 · moveTo upgrades</a>
             <a href="#preface" class="nav-link">⚠️ Preface: Read before use</a>
             <a href="#ch0-start" class="nav-link">🚀 Start here (recommended)</a>
         </div>
@@ -178,7 +180,7 @@
                     <div class="callout-icon">🏷️</div>
                     <div class="callout-content">
                         <h4>Docs channel</h4>
-                        <p>You are on the <strong>stable</strong> tutorial. See the <a href="#changelog">Changelog</a>; top-right also has <strong>beta</strong> (2.3.0: early exit / split PID) and archives <strong>2.0.1</strong> / <strong>2.0.0</strong>.</p>
+                        <p>You are on the <strong>stable</strong> tutorial. See the <a href="#changelog">Changelog</a>; top-right also has <strong>beta (2.3.1)</strong> (moveTo upgrades), <strong>beta (2.3.0)</strong> (early exit / split PID), and archives <strong>2.0.1</strong> / <strong>2.0.0</strong>.</p>
                     </div>
                 </div>
                 <div class="callout warning only-beta">
@@ -186,6 +188,13 @@
                     <div class="callout-content">
                         <h4>beta view (EzLib 2.3.0)</h4>
                         <p>Keeps the 2.2.0 <strong>split PID</strong> model, and adds <code>drive</code> / <code>turn</code> / <code>swing</code> early exit plus separate ezPID and LemLib Brain tuners. See the <a href="#changelog">Changelog</a>.</p>
+                    </div>
+                </div>
+                <div class="callout warning only-v231">
+                    <div class="callout-icon">🧪</div>
+                    <div class="callout-content">
+                        <h4>beta view (EzLib 2.3.1)</h4>
+                        <p>On top of 2.3.0: faster/more accurate <code>moveToPose</code> / <code>moveToPoint</code> (carrot cap, aim-at-point near the target, slip-speed floor, stall exit); <code>ezPID.drive</code> keeps full heading authority at max speed. <strong>No</strong> stall exit on <code>ezPID.drive</code>. Branch <code>Ezlib_2.3.1</code>.</p>
                     </div>
                 </div>
                 <div class="callout success only-v200">
@@ -781,7 +790,32 @@ chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">24</span>, <span
                 <tr><td><code>minSpeed</code></td><td>Minimum speed. Non-zero switches exit logic to “less precise, smoother.”</td></tr>
                 <tr><td><code>earlyExitRange</code></td><td>Chaining trick. <strong>Best with minSpeed &gt; 0</strong>. Ends early once inside the range.</td></tr>
                 <tr><td><code>direction</code></td><td>Turn direction (common for turn/swing).</td></tr>
+                <tr class="only-v231"><td><code>maxLeadDist</code></td><td>2.3.1: max inches the carrot may sit behind the target (default 12). <code>0</code> = uncapped (stock). Lower = straighter; higher = wider arc.</td></tr>
+                <tr class="only-v231"><td><code>headingLockDist</code></td><td>2.3.1: after 7.5″, keep aiming at the point until this close, then final theta (default 4). <code>0</code> = turn to theta immediately (stock).</td></tr>
+                <tr class="only-v231"><td><code>minSlipSpeed</code></td><td>2.3.1: floor for the slip-speed clamp (default 40). <code>0</code> = stock; drop to 25–30 if it overshoots.</td></tr>
             </table>
+
+            <div class="callout info only-v231" id="beta-231-motions">
+                <div class="callout-icon">🧪</div>
+                <div class="callout-content">
+                    <h4>2.3.1: moveToPose / moveToPoint / ezPID.drive</h4>
+                    <p>Old short form still works: <code>{true, 3, 0.4, 127}</code> uses defaults <code>maxLeadDist=12</code>, <code>headingLockDist=4</code>, <code>minSlipSpeed=40</code>. Stock LemLib: set the last three to <code>0, 0, 0</code>.</p>
+                    <p><code>moveToPoint</code> adds trailing <code>headingLockDist</code> (default 4): keep aiming after 7.5″ until 4″. Both LemLib motions stall-exit if still for 300 ms inside 3″; <strong><code>ezPID.drive</code> has no stall exit</strong> (so wall/matchload pushes still work).</p>
+                    <p><code>ezPID.drive</code> clamps lateral first, then scales arcade so heading correction stays full authority at max speed. Heading target remains the start-of-move theta.</p>
+                </div>
+            </div>
+            <div class="code-block-wrapper only-v231">
+                <div class="code-header">📁 2.3.1 parameter examples</div>
+                <div class="code-block">
+<span class="c-co">// moveToPose: forwards, drift, lead, max, min, earlyExit, maxLeadDist, headingLockDist, minSlipSpeed</span>
+chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">24</span>, <span class="c-st">24</span>, <span class="c-st">90</span>, <span class="c-st">2000</span>,
+    {<span class="c-kw">true</span>, <span class="c-st">3</span>, <span class="c-st">0.4</span>, <span class="c-st">127</span>, <span class="c-st">0</span>, <span class="c-st">0</span>, <span class="c-st">12</span>, <span class="c-st">4</span>, <span class="c-st">40</span>}, <span class="c-kw">false</span>);
+
+<span class="c-co">// moveToPoint: forwards, max, min, earlyExit, headingLockDist</span>
+chassis.<span class="c-fn">moveToPoint</span>(<span class="c-st">24</span>, <span class="c-st">33</span>, <span class="c-st">1000</span>,
+    {<span class="c-kw">true</span>, <span class="c-st">127</span>, <span class="c-st">0</span>, <span class="c-st">0</span>, <span class="c-st">4</span>}, <span class="c-kw">false</span>);
+                </div>
+            </div>
 
             <h3 id="ch3-turnto" style="margin-top: 30px;">3. turnToHeading &amp; turnToPoint</h3>
             <p class="hide-on-beta"><strong>Prefer <code>ezPID.turn</code> for normal auton turns.</strong> Use these only when you need <code>direction</code> (forced CW/CCW), <code>minSpeed</code>/<code>earlyExitRange</code>, or facing a field point (<code>turnToPoint</code>). Both-side pivot; after bind, angular PID matches <code>ezPID.turn</code>.</p>
@@ -1668,7 +1702,17 @@ armLift.<span class="c-fn">moveTo</span>(<span class="c-st">"mid"</span>, <span 
                 <h2>Changelog</h2>
                 <p style="color: var(--text-muted); margin-bottom: 16px;">Version differences live here. Tutorials default to <strong>stable</strong>; use top-right for <strong>beta</strong> or archives 2.0.1 / 2.0.0.</p>
 
-                <h3 style="margin-top: 8px;">beta (EzLib 2.3.0)</h3>
+                <h3 style="margin-top: 8px;">beta (EzLib 2.3.1)</h3>
+                <p style="color: var(--text-muted);">Branch <code>Ezlib_2.3.1</code>. On top of 2.3.0 (split PID / early exit still apply).</p>
+                <ul>
+                    <li><code>moveToPose</code> trailing params (defaults; old call sites compatible): <code>maxLeadDist=12</code>, <code>headingLockDist=4</code>, <code>minSlipSpeed=40</code>. <code>0</code> = stock LemLib.</li>
+                    <li>Far-field cos turn bias; close stage no longer zeros lateral via overturn.</li>
+                    <li>Stall exit on <code>moveToPose</code> / <code>moveToPoint</code> (3″ / 300 ms). <strong>Not</strong> on <code>ezPID.drive</code>.</li>
+                    <li><code>moveToPoint</code> trailing <code>headingLockDist=4</code>: keep aiming after 7.5″.</li>
+                    <li><code>ezPID.drive</code>: clamp lateral then scale arcade so heading correction stays effective at max speed.</li>
+                </ul>
+
+                <h3 style="margin-top: 24px;">beta (EzLib 2.3.0)</h3>
                 <p style="color: var(--text-muted);">Branch <code>EzLib_2.3.0_exit</code>. The 2.2.0 split-PID model still applies; this release adds the items below.</p>
                 <ul>
                     <li><strong>Breaking:</strong> <code>drive</code> / <code>turn</code> are now <code>(goal, timeout, EzPIDMotionParams, async)</code>. Old <code>drive(17, 127)</code> does not compile (127 is no longer speed).</li>

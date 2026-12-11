@@ -9,7 +9,7 @@ Top-right controls:
 | Control | Default | Notes |
 | --- | --- | --- |
 | **Lang** | 中文 (`/`) | English = [`/en.html`](https://ezlib.ykyle.eu/en.html) |
-| **Version** | **stable** | Same-page panes (`only-v200` / `only-v201` / `only-v202` / `since-v201` / `only-beta`); `?v=beta` is EzLib **2.3.0**. `?v=2.0.1` / `?v=2.0.0` archives. `?v=2.0.2` aliases to stable. |
+| **Version** | **stable** | Same-page panes (`only-v200` / `only-v201` / `only-v202` / `since-v201` / `only-beta` / `only-v231`); `?v=2.3.1` is EzLib **2.3.1** beta; `?v=beta` is **2.3.0**. `?v=2.0.1` / `?v=2.0.0` archives. `?v=2.0.2` aliases to stable. |
 
 Lang switch keeps the current Version and `#hash`. Compat paths `/2.0.1/` and `/2.0.2/` redirect into the single-page docs.
 

@@ -21,6 +21,7 @@
         <span class="version-bar-label">Version</span>
         <select id="docs-version" aria-label="Select EzLib docs version">
             <option value="stable" selected>stable</option>
+            <option value="2.3.1">beta (2.3.1)</option>
             <option value="beta">beta (2.3.0)</option>
             <option value="2.0.1">2.0.1</option>
             <option value="2.0.0">2.0.0</option>
@@ -55,6 +56,7 @@
             <a href="#version-notes" class="nav-link">🏷️ 版本近況</a>
             <a href="#changelog" class="nav-link">📜 Changelog</a>
             <a href="#beta-split-pid" class="nav-link only-beta">🧪 beta · 分拆 PID</a>
+            <a href="#beta-231-motions" class="nav-link only-v231">🧪 2.3.1 · moveTo 改善</a>
             <a href="#preface" class="nav-link">⚠️ 序章：使用前必讀警告</a>
             <a href="#ch0-start" class="nav-link">🚀 由零開始（推薦路徑）</a>
         </div>
@@ -178,7 +180,7 @@
                     <div class="callout-icon">🏷️</div>
                     <div class="callout-content">
                         <h4>說明書版本</h4>
-                        <p>而家睇嘅係 <strong>stable</strong> 教學。改動摘要見<a href="#changelog">Changelog</a>；右上角可切 <strong>beta</strong>（2.3.0：early exit／分拆 PID）或舊檔 <strong>2.0.1</strong>／<strong>2.0.0</strong>。</p>
+                        <p>而家睇嘅係 <strong>stable</strong> 教學。改動摘要見<a href="#changelog">Changelog</a>；右上角可切 <strong>beta (2.3.1)</strong>（moveTo 改善）、<strong>beta (2.3.0)</strong>（early exit／分拆 PID）或舊檔 <strong>2.0.1</strong>／<strong>2.0.0</strong>。</p>
                     </div>
                 </div>
                 <div class="callout warning only-beta">
@@ -186,6 +188,13 @@
                     <div class="callout-content">
                         <h4>beta 視圖（EzLib 2.3.0）</h4>
                         <p>沿用 2.2.0 <strong>分拆 PID</strong>，再加 <code>drive</code>／<code>turn</code>／<code>swing</code> early exit，同 Brain 上分開嘅 ezPID／LemLib tuner。詳見 <a href="#changelog">Changelog</a>。</p>
+                    </div>
+                </div>
+                <div class="callout warning only-v231">
+                    <div class="callout-icon">🧪</div>
+                    <div class="callout-content">
+                        <h4>beta 視圖（EzLib 2.3.1）</h4>
+                        <p>喺 2.3.0 之上：<code>moveToPose</code>／<code>moveToPoint</code> 加快同準啲（carrot 上限、近距離持續瞄點、slip 最低速、stall exit）；<code>ezPID.drive</code> 全速時航向修正唔再被截一半。<strong>唔</strong>喺 <code>ezPID.drive</code> 加 stall exit。Branch <code>Ezlib_2.3.1</code>。</p>
                     </div>
                 </div>
                 <div class="callout success only-v200">
@@ -904,7 +913,32 @@ chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">24</span>, <span
                 <tr><td><code>minSpeed</code></td><td>最低速度。設為非零值時，退出條件會切換為「較不精確但更平滑」。</td></tr>
                 <tr><td><code>earlyExitRange</code></td><td>連貫動作神技。<strong>建議配合 minSpeed &gt; 0</strong>。車子進入範圍內即提早結束指令。</td></tr>
                 <tr><td><code>direction</code></td><td>轉向方向（turn／swing 常用）。</td></tr>
+                <tr class="only-v231"><td><code>maxLeadDist</code></td><td>2.3.1：carrot 最多落後目標幾多吋（預設 12）。<code>0</code>＝唔封頂（原版）。調低＝更直；調高＝更大弧。</td></tr>
+                <tr class="only-v231"><td><code>headingLockDist</code></td><td>2.3.1：入 7.5″ 後繼續對準目標點，細過呢個距離先轉最終 theta（預設 4）。<code>0</code>＝即刻轉角度（原版）。</td></tr>
+                <tr class="only-v231"><td><code>minSlipSpeed</code></td><td>2.3.1：slip clamp 最低速度（預設 40）。<code>0</code>＝原版；太衝就降到 25–30。</td></tr>
             </table>
+
+            <div class="callout info only-v231" id="beta-231-motions">
+                <div class="callout-icon">🧪</div>
+                <div class="callout-content">
+                    <h4>2.3.1：moveToPose／moveToPoint／ezPID.drive</h4>
+                    <p>舊短寫唔使改：<code>{true, 3, 0.4, 127}</code> 會用預設 <code>maxLeadDist=12</code>、<code>headingLockDist=4</code>、<code>minSlipSpeed=40</code>。要原版 LemLib：最後三個寫 <code>0, 0, 0</code>。</p>
+                    <p><code>moveToPoint</code> 多咗尾參數 <code>headingLockDist</code>（預設 4）：入 7.5″ 後繼續瞄點，到 4″ 先停轉向。兩邊 motion 喺目標 3″ 內停夠 300ms 會 stall exit；<strong><code>ezPID.drive</code> 冇 stall exit</strong>（方便頂牆／matchload）。</p>
+                    <p><code>ezPID.drive</code>：先 clamp 直行輸出再同 heading 按比例縮放，全速時航向修正唔會被截一半。heading 目標仍然係起步嗰刻嘅 theta。</p>
+                </div>
+            </div>
+            <div class="code-block-wrapper only-v231">
+                <div class="code-header">📁 2.3.1 參數例子</div>
+                <div class="code-block">
+<span class="c-co">// moveToPose：forwards, drift, lead, max, min, earlyExit, maxLeadDist, headingLockDist, minSlipSpeed</span>
+chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">24</span>, <span class="c-st">24</span>, <span class="c-st">90</span>, <span class="c-st">2000</span>,
+    {<span class="c-kw">true</span>, <span class="c-st">3</span>, <span class="c-st">0.4</span>, <span class="c-st">127</span>, <span class="c-st">0</span>, <span class="c-st">0</span>, <span class="c-st">12</span>, <span class="c-st">4</span>, <span class="c-st">40</span>}, <span class="c-kw">false</span>);
+
+<span class="c-co">// moveToPoint：forwards, max, min, earlyExit, headingLockDist</span>
+chassis.<span class="c-fn">moveToPoint</span>(<span class="c-st">24</span>, <span class="c-st">33</span>, <span class="c-st">1000</span>,
+    {<span class="c-kw">true</span>, <span class="c-st">127</span>, <span class="c-st">0</span>, <span class="c-st">0</span>, <span class="c-st">4</span>}, <span class="c-kw">false</span>);
+                </div>
+            </div>
 
             <h3 id="ch3-turnto" style="margin-top: 30px;">3. turnToHeading & turnToPoint</h3>
             <p class="hide-on-beta"><strong>預設仍然優先 <code>ezPID.turn</code></strong>。只有需要 <code>direction</code>（強制 CW／CCW）、<code>minSpeed</code>／<code>earlyExitRange</code>、或面向場上點（<code>turnToPoint</code>）先用下面。兩邊 pivot；bind 後角向 PID 同 <code>ezPID.turn</code>。</p>
@@ -1809,7 +1843,17 @@ armLift.<span class="c-fn">moveTo</span>(<span class="c-st">"mid"</span>, <span 
                 <h2>Changelog</h2>
                 <p style="color: var(--text-muted); margin-bottom: 16px;">版本差異集中喺呢度睇。教學正文預設跟 <strong>stable</strong>；右上角可切 <strong>beta</strong> 或舊檔（2.0.1／2.0.0）。</p>
 
-                <h3 style="margin-top: 8px;">beta（EzLib 2.3.0）</h3>
+                <h3 style="margin-top: 8px;">beta（EzLib 2.3.1）</h3>
+                <p style="color: var(--text-muted);">Branch <code>Ezlib_2.3.1</code>。喺 2.3.0 之上（分拆 PID／early exit 仍然有效）。</p>
+                <ul>
+                    <li><code>moveToPose</code> 新尾參數（有預設，舊寫法兼容）：<code>maxLeadDist=12</code>、<code>headingLockDist=4</code>、<code>minSlipSpeed=40</code>。設 <code>0</code>＝原版 LemLib。</li>
+                    <li>遠距離 cos 轉向偏置；近距離唔再扣 overturn（唔會被轉向食晒前進輸出）。</li>
+                    <li><code>moveToPose</code>／<code>moveToPoint</code> stall exit：目標 3″ 內 300ms 唔郁就結束。<strong><code>ezPID.drive</code> 不加</strong>。</li>
+                    <li><code>moveToPoint</code> 新尾參數 <code>headingLockDist=4</code>：入 7.5″ 後繼續瞄點。</li>
+                    <li><code>ezPID.drive</code>：clamp 直行後用 arcade 比例縮放，全速時航向修正完整。</li>
+                </ul>
+
+                <h3 style="margin-top: 24px;">beta（EzLib 2.3.0）</h3>
                 <p style="color: var(--text-muted);">Branch <code>EzLib_2.3.0_exit</code>。2.2.0 嘅分拆 PID 仍然有效；下面係今次新增。</p>
                 <ul>
                     <li><strong>Breaking：</strong><code>drive</code>／<code>turn</code> 改成 <code>(目標, timeout, EzPIDMotionParams, async)</code>。舊寫法 <code>drive(17, 127)</code> 會編唔過（127 唔再係速度）。</li>
